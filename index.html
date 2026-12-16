@@ -165,7 +165,7 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
     <canvas id="game"></canvas>
     <div id="overlay">
       <canvas id="title"></canvas>
-      <p id="ver">v105</p>
+      <p id="ver">v106</p>
       <p id="msg"></p>
       <div id="card" hidden></div>
       <p id="goal"></p>
@@ -280,7 +280,7 @@ const TYPES = {
   armor:    { name: 'PÁNCÉLOS', speed: .9, hp: 2, w: 24, h: 31, stop: 0, color: '#c3ccd8' },
   screamer: { name: 'SIKÍTÓ', speed: 1.1, hp: 1, w: 24, h: 31, stop: .62, color: '#d58bff' },
   kidobo:   { name: 'KIDOBÓ', speed: .5, hp: 5, max: 6, w: 40, h: 38, stop: 0, color: '#ff5a4d' },
-  boss:     { name: 'METRÓKIRÁLY', speed: .5, hp: 7, w: 40, h: 38, stop: 0, color: '#ffd34d' },
+  boss:     { name: 'METRÓKIRÁLY', speed: .7, hp: 7, w: 40, h: 38, stop: 0, color: '#ffd34d' },
   // LVL 3
   nurse:    { name: 'NŐVÉR', speed: 1, hp: 1, w: 24, h: 31, stop: 0, color: '#ff8fa8' },
   crawler:  { name: 'KÚSZÓ', speed: .85, hp: 1, w: 28, h: 16, stop: 0, color: '#9aa86a' },
@@ -302,7 +302,7 @@ const TYPES = {
   nuldi:    { name: 'NULDI VELED TART!', w: 27, h: 12, color: '#e8c890' }
 };
 const isBoss = z => z.type === 'kidobo' || z.type === 'boss' || z.type === 'doctor' || z.type === 'director';
-const shielded = z => z.type === 'boss' && zombies.some(o => o !== z); // the Metro King can be typed only when he is alone
+const shielded = z => (z.type === 'boss' || (isBoss(z) && z.hp <= 1)) && zombies.some(o => o !== z); // the Metro King can be typed only when he is alone; every other boss's last life only when he is alone
 // Real health: only bites take it, typing does not give it back. Damage per bite, every BITE_EVERY seconds
 const BITE = { kidobo: 30, tank: 20, boss: 35, doctor: 35, director: 35, nurse: 8, mutant: 8, police: 8, cat: 4 }, BITE_HIT = 5, BITE_EVERY = .8, WAVE_HEAL = 25, MED_HEAL = 35, MED_FROM = 70, MED_TIME = 8;
 const MEDKITS = ['kötszer', 'sebtapasz', 'gyógyszer', 'fásli', 'elsősegély', 'injekció', 'ragtapasz', 'vitamin'];
@@ -450,7 +450,7 @@ const FRESH = LOCAL && new URLSearchParams(location.search).has('uj'); // ?uj: a
 const NONULDI = LOCAL && new URLSearchParams(location.search).has('nuldinelkul'); // ?nuldinelkul: LVL 4 open, Nuldi not yet found, wiped on every load
 const DUALTEST = LOCAL && new URLSearchParams(location.search).has('dual'); // ?dual: one craft away from the 5th Dual Beretta, wiped on every load
 const SAVE_KEY = DUALTEST ? 'zombie-type-dual' : NONULDI ? 'zombie-type-nuldinelkul' : FRESH ? 'zombie-type-uj' : ALL ? 'zombie-type-minden' : TEST4 ? 'zombie-type-teszt4' : TEST3 ? 'zombie-type-teszt3' : TEST ? 'zombie-type-teszt' : 'zombie-type';
-let PARTNER = null; // the other player's sprite in the co-op mode
+let PARTNER = null, partnerShot = 0, partnerFace = 1; // the other player's sprite in the co-op mode, its recoil timer and facing
 let duel = { on: false, over: false, lvl: 1, coop: false }; // multiplayer duel; while on, the duel's level is used
 let save = { level: TEST4 ? 4 : TEST3 ? 3 : TEST ? 2 : 1, won2: TEST3, won3: TEST4, won4: false, guns: [1, 0, 0, 0, 0, 0, 0, 0, 0], skins: [0], chars: [], char: -1, perm: [], storySeen: false, story2Seen: false, story3Seen: false, heat: [0, 0, 0, 0], gun: 0, skin: 0, crates: 0, total: 0, seen: [], mute: false, volume: 80, code: '', points: 0, won: false };
 try { // storage can be blocked, for example in an embedded page
@@ -716,6 +716,7 @@ let armed = false, bomb = null, blasting = false, shake = 0; // a grenade ready 
  // easter egg: type "luna" once per run
 let waveLeft = 0, spLeft = 0, breakT = 0; // zombies and specials still to come in this wave
 let ammo = AMMO, cage = null, petWave = 0, petUsed = false, dogBusy = 0, saleT = 0, cartT = 0, shutT = 0, shutterT = 0; // LVL 4
+const TRAIN_TIME = 1.6; let trainT = 0; // LVL 2 boss: a train rushes past and hides the words for a moment
 let life = 100, medT = 6, infect = 0, pickup = null, cureT = 0, sickT = 0, typedLen = 0, doorOpen = [0, 0]; // LVL 3
 
 // ---------- Sprites ----------
@@ -1442,10 +1443,12 @@ function zPos(z) { // left top corner of the zombie sprite
   const mirror = 2 * (playerX() + 12) - near - 24; // the same spot on the left
   return [Math.round(z.side < 0 ? mirror - z.d * (mirror + 1) : near + z.d * (W - 23 - near)), groundY - 29 + (z.lane - 1) * 5];
 }
+let remoteKill = false; // co-op host: a kill the guest typed, so the host's own hero does not fire
+function coopKill(z) { remoteKill = true; try { kill(z); } finally { remoteKill = false; } }
 function kill(z, second) {
   if (duel.coop && !isHost) { // co-op guest: the host owns the zombies, so only tell it and show the shot
     if (second) return;
-    send({ t: 'kill', id: z.id }); const [x, y] = zPos(z); zombies.splice(zombies.indexOf(z), 1);
+    send({ t: 'kill', id: z.id, side: z.side }); const [x, y] = zPos(z); zombies.splice(zombies.indexOf(z), 1);
     shootT = .16; shot = { x: x + 10, y: y + 13, t: .09 }; sfx('shot', save.gun); sfx('hit'); face = z.side;
     for (let i = 0; i < 12; i++) parts.push({ x: x + 13, y: y + 12, vx: z.side * (15 + Math.random() * 60), vy: -50 + Math.random() * 60, t: .5, floor: y + 29, c: '#a3242a' });
     return;
@@ -1457,6 +1460,7 @@ function kill(z, second) {
     if (z.hp <= 1) { const c = cnt(); if (!c.types.includes(z.type)) c.types.push(z.type); if (z.type === 'tank') c.tank++; if (z.type === 'boss' && !run.bad && grenades === 2) unlock('king'); }
     feat.clean = true;
   }
+  if (!second && duel.coop && !remoteKill) send({ t: 'pshot', side: z.side }); // the other player sees you fire
   if (!second) { face = z.side; streak++; if (duel.on && !duel.coop && streak % 5 === 0) sendZombie(streak % 10 === 0); }
   if (!second && streak % COMBO_EVERY === 0 && combo() > 1 && streak <= COMBO_EVERY * (COMBO_MAX - 1)) { // the multiplier went up
     parts.push({ x: playerX() + 30, y: groundY - 60, vx: 0, vy: -8, t: 1.3, text: 'KOMBÓ x' + combo() + '!', c: '#ff8a2a' }); sfx('win', Math.min(4, combo() - 1));
@@ -1466,8 +1470,11 @@ function kill(z, second) {
   if (!second && dogOn() && streak % 10 === 0) dogBite();
   const long = z.word.length >= PIERCE_LEN, [x, y] = zPos(z), gain = Math.round(z.word.length * 10 * (save.gun >= 1 ? 1.2 : 1) * (z.type ? 2 : 1) * (1 + heat() * .2) * combo() * (save.gun === 16 && long ? 2 : 1)), t = typeOf(z);
   if (z.hp > 1) { // the tank needs several words
-    z.hp--; lastWord = z.word; z.word = z.type === 'boss' ? BOSS_SAYS[t.hp - z.hp] : pickWord(t); z.d = Math.min(1, z.d + .08);
-    if (z.type === 'boss') { sfx('call', 'boss', .7 * z.side); spawn('runner'); spawn(''); } // roars and calls two guards: his shield is back
+    z.hp--; lastWord = z.word; z.word = z.type === 'boss' ? BOSS_SAYS[t.hp - z.hp] : pickWord(t); if (z.type !== 'boss') z.d = Math.min(1, z.d + .08); // the Metrókirály is not pushed back
+    if (z.type === 'boss') { // roars and calls 3 guards and 1 special: his shield is back; every 2nd hit a train rushes through and hides the words
+      sfx('call', 'boss', .7 * z.side); for (let k = 0; k < 3; k++) spawn(''); spawn(Math.random() < .5 ? 'armor' : 'screamer');
+      if ((t.hp - z.hp) % 2 === 0) { trainT = TRAIN_TIME; sfx('step'); parts.push({ x: W / 2 - 40, y: 30, vx: 0, vy: 0, t: 1.4, text: 'SZERELVÉNY ÉRKEZIK!', c: '#ffd34d' }); }
+    }
     if (z.type === 'kidobo') sfx('call', 'kidobo', .7 * z.side); // roars when hit
     score += gain; if (!practice) save.points += gain; if (!blasting) shootT = .16; danger = 0; if (!second) { shots++; sfx('shot', save.gun); }
     sfx('hit');
@@ -1554,7 +1561,7 @@ function update(dt) {
   else if (level() === 3 && infect >= CURE_FROM && (cureT -= dt) <= 0) spawnCure();
   else if (life < MED_FROM && (medT -= dt) <= 0) spawnMed();
   if (bomb && (bomb.t += dt) >= bomb.dur) explode();
-  shutterT = Math.max(0, shutterT - dt);
+  shutterT = Math.max(0, shutterT - dt); trainT = Math.max(0, trainT - dt);
   if (cage && (cage.t -= dt) <= 0) { cage = null; parts.push({ x: W / 2 - 30, y: 30, vx: 0, vy: -6, t: 2, text: 'ELKÉSTÉL... LEGKÖZELEBB!', c: '#e8c890' }); if (matchLen && !findMatch(input.value)) clearInput(); }
   shake = Math.max(0, shake - dt);
   if (luna) { // the cat meows twice, then walks across and scratches every zombie it passes
@@ -1590,7 +1597,7 @@ function update(dt) {
     }
     if (z.type === 'screamer' && z.d <= t.stop) {
       if ((z.scream += dt) >= SCREAM_EVERY) { z.scream = 0; sfx('call', 'screamer', z.side * .5); for (let i = 0; i < 2 && zombies.length < 7; i++) spawn(''); }
-    } else if (z.d > t.stop && !shielded(z)) { z.d = Math.max(t.stop, z.d - dt / walk * t.speed); z.grab = 0; }
+    } else if (z.d > t.stop && !(z.type === 'boss' && shielded(z))) { z.d = Math.max(t.stop, z.d - dt / walk * t.speed); z.grab = 0; }
     else if (t.stop) { if (!z.grab) sfx('grab'); z.grab += dt; } // the tongue takes a moment to reach you
   }
   if ((moanT -= dt) <= 0 && zombies.length) { // now and then one of them groans
@@ -2501,7 +2508,8 @@ function onNet(m) {
   if (!m || typeof m !== 'object') return;
   if (m.t === 'start' && !isHost) { if (state === 'menu' || !$('mp').hidden) startDuel([1, 2, 3, 4].includes(m.lvl) ? m.lvl : 1, true, m.na === true, m.coop === true); }
   else if (m.t === 'look' && m.look && typeof m.look === 'object') { const lk = {}; for (const [k, , o] of LOOK_OPT) lk[k] = Math.max(0, Math.min(o.length - 1, m.look[k] | 0)); PARTNER = [false, true].map(f => makeSprite(38, 31, drawPlayer(f, -1, false, lk))); }
-  else if (m.t === 'kill' && duel.coop && isHost && state === 'play') { const z = zombies.find(o => o.id === m.id); if (z) kill(z); }
+  else if (m.t === 'kill' && duel.coop && isHost && state === 'play') { partnerShot = .16; partnerFace = m.side < 0 ? -1 : 1; sfx('shot', 0); const z = zombies.find(o => o.id === m.id); if (z) coopKill(z); }
+  else if (m.t === 'pshot' && duel.coop) { partnerShot = .16; partnerFace = m.side < 0 ? -1 : 1; sfx('shot', 0); }
   else if (m.t === 'co' && duel.coop && !isHost && Array.isArray(m.z)) { // the host's zombies: keep the old objects so they do not flicker
     const old = new Map(zombies.map(z => [z.id, z]));
     zombies = m.z.filter(a => Array.isArray(a) && (a[1] === '' || TYPES[a[1]] !== undefined)).map(a => Object.assign(old.get(a[0]) || { ph: Math.random() * 4, heal: 0, call: 0, scream: 0 }, { id: a[0], type: a[1], hp: +a[2] || 1, d: +a[3] || 0, lane: a[4] | 0, side: a[5] < 0 ? -1 : 1, word: String(a[6] || ''), skin: (a[7] | 0) % SKINS.length, grab: +a[8] || 0 }));
@@ -2699,7 +2707,7 @@ function render() {
   }
   const firing = shootT > 0, px = playerX(), py = groundY - 29;
   if (state === 'over') { g.save(); g.translate(px + 10, groundY); g.rotate(-Math.PI / 2); g.drawImage(PLAYER[0], -4, -14); g.restore(); }
-  if (duel.coop && PARTNER && state !== 'over') blit(PARTNER[0], px - 9, py - 4, 1); // the other player stands just behind
+  if (duel.coop && PARTNER && state !== 'over') { partnerShot -= 1 / 60; blit(PARTNER[partnerShot > 0 ? 1 : 0], partnerFace < 0 ? px - 23 : px - 9, py - 4 + (Math.sin(time * 4 + 1.5) > .6 ? 1 : 0), partnerFace); } // the other player stands just behind, breathes and fires
   if (state !== 'over') blit(PLAYER[firing ? 1 : 0], face < 0 && !walking ? px - 14 : px, py + (walking ? Math.floor(time * 8) % 2 : Math.sin(time * 4) > .6 ? 1 : 0), walking ? 1 : face);
   for (const z of [...zombies].sort((a, b) => a.lane - b.lane)) {
     const [x, y] = zPos(z), f = Math.floor(time * (z.d ? 5 : 9) + z.ph) % 4;
@@ -2728,6 +2736,14 @@ function render() {
   if (level() === 4 && state === 'play') for (let k = 0; k < AMMO; k++) { // the rounds left, above the hero
     if (!ammo && Math.floor(time * 4) % 2) break;
     g.fillStyle = k < ammo ? '#c8a040' : '#3a3f4c'; g.fillRect(playerX() + 20 + k * 3, groundY - 39, 2, 5); if (k < ammo) { g.fillStyle = '#e8c860'; g.fillRect(playerX() + 20 + k * 3, groundY - 40, 2, 1); }
+  }
+  if (trainT > 0) { // the train: a long carriage sliding from right to left over the track
+    // it runs on the near track, in front of the platform; tall enough to hide the zombies and their words
+    const len = W * 1.6, x = Math.round(W - (1 - trainT / TRAIN_TIME) * (W + len)), y = groundY - 74, h = g.canvas.height - y;
+    g.fillStyle = '#8a93a8'; g.fillRect(x, y, len, h); g.fillStyle = '#6a7388'; g.fillRect(x, y, len, 4);
+    g.fillStyle = '#c8302c'; g.fillRect(x, y + Math.round(h * .62), len, 4);
+    g.fillStyle = '#ffe9a0'; for (let wx = x + 8; wx < x + len - 16; wx += 26) g.fillRect(wx, y + 12, 16, Math.round(h * .3));
+    g.fillStyle = '#2a2a36'; for (let wx = x + 30; wx < x + len; wx += 120) { g.fillRect(wx, y, 3, h); g.fillRect(wx + 10, y + 10, 14, Math.round(h * .5)); } // joints and doors
   }
   if (shutterT > 0) { g.fillStyle = '#3a3f4c'; const h = Math.round(groundY * Math.min(1, shutterT / .3, (SHUTTER_TIME - shutterT) / .2 + .3)); for (let y = 0; y < h; y += 3) { g.fillRect(0, y, W, 2); } } // the shutter comes down
   if (luna) blit(CAT[luna.t > 1.3 ? Math.floor(time * 8) % 2 : 0], Math.round(luna.x), groundY - 11, 1);
@@ -2788,6 +2804,7 @@ function render() {
   }
   if (state === 'play' || state === 'paused') for (const z of [...zombies].sort((a, b) => (a.id ??= ++zid) - (b.id ??= ++zid))) { // fixed spawn order, so stacked labels do not swap places frame by frame
     if (shutterT > 0 && !isBoss(z)) continue; // behind the shutter
+    if (trainT > .2 && trainT < TRAIN_TIME - .2) continue; // the train hides every word
     if (fuse && z.d > .45 && !isBoss(z) && !(typed && typed.z === z)) continue; // too dark to read
     const hide = z.type === 'crawler' && z.d > CRAWL_SEE && !(typed && typed.z === z), word = hide ? '???' : z.word; // the crawler's word shows only up close
     const [x, y] = zPos(z), w = ctx.measureText(word).width + pad * 2;
