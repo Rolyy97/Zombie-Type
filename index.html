@@ -165,7 +165,7 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
     <canvas id="game"></canvas>
     <div id="overlay">
       <canvas id="title"></canvas>
-      <p id="ver">v109</p>
+      <p id="ver">v110</p>
       <p id="msg"></p>
       <div id="card" hidden></div>
       <p id="goal"></p>
@@ -302,7 +302,8 @@ const TYPES = {
   nuldi:    { name: 'NULDI VELED TART!', w: 27, h: 12, color: '#e8c890' }
 };
 const isBoss = z => z.type === 'kidobo' || z.type === 'boss' || z.type === 'doctor' || z.type === 'director';
-const shielded = z => z.type === 'boss' && zombies.some(o => o !== z); // the Metro King can be typed only when he is alone
+const lastShield = z => z.type === 'kidobo' && z.hp <= 1 && !z.broken; // the Kidobó's last life: a shield only a grenade can blow off
+const shielded = z => (z.type === 'boss' && zombies.some(o => o !== z)) || z.lockT > 0 || lastShield(z); // the Metro King can be typed only when he is alone; the Kidobó's word is locked for a moment after each hit
 // Real health: only bites take it, typing does not give it back. Damage per bite, every BITE_EVERY seconds
 const BITE = { kidobo: 30, tank: 20, boss: 35, doctor: 35, director: 35, nurse: 8, mutant: 8, police: 8, cat: 4 }, BITE_HIT = 5, BITE_EVERY = .8, WAVE_HEAL = 25, MED_HEAL = 35, MED_FROM = 70, MED_TIME = 8;
 const MEDKITS = ['kötszer', 'sebtapasz', 'gyógyszer', 'fásli', 'elsősegély', 'injekció', 'ragtapasz', 'vitamin'];
@@ -716,6 +717,7 @@ let armed = false, bomb = null, blasting = false, shake = 0; // a grenade ready 
  // easter egg: type "luna" once per run
 let waveLeft = 0, spLeft = 0, breakT = 0; // zombies and specials still to come in this wave
 let ammo = AMMO, cage = null, petWave = 0, petUsed = false, dogBusy = 0, saleT = 0, cartT = 0, shutT = 0, shutterT = 0; // LVL 4
+const KIDOBO_LOCK = 2.5; // seconds the Kidobó's word stays locked after a hit
 const TRAIN_TIME = 1.6; let trainT = 0; // LVL 2 boss: a train rushes past and hides the words for a moment
 let life = 100, medT = 6, infect = 0, pickup = null, cureT = 0, sickT = 0, typedLen = 0, doorOpen = [0, 0]; // LVL 3
 
@@ -982,7 +984,7 @@ function explode() {
   for (let i = 0; i < 36; i++) parts.push({ x: x1, y: y1, vx: -110 + Math.random() * 220, vy: -140 + Math.random() * 110, t: .4 + Math.random() * .5, floor: y1 + 9, c: ['#ffb020', '#ff5a20', '#fff3a0', '#3a3a3a'][i % 4] });
   blasting = true;
   const near = zombies.filter(o => o === z || (o.side === z.side && Math.abs(o.d - z.d) < BLAST * 1.3)).sort((a, b) => Math.abs(a.d - z.d) - Math.abs(b.d - z.d)).slice(0, 3); // at most 3, the closest ones
-  for (const o of near) if (zombies.includes(o)) { if (isBoss(o)) { if (!shielded(o)) kill(o, true); } else { o.hp = 1; kill(o, true); } }
+  for (const o of near) if (zombies.includes(o)) { if (lastShield(o)) { o.broken = true; o.lockT = 0; parts.push({ x: x1 - 20, y: y1 - 40, vx: 0, vy: -10, t: 1.5, text: 'PAJZS LEROBBANT!', c: '#ffb020' }); continue; } if (isBoss(o)) { if (!shielded(o)) kill(o, true); } else { o.hp = 1; kill(o, true); } }
   blasting = false; hud();
 }function callLuna() {
   unlock('cat'); lunaUsed = true; luna = { x: 2, t: 0 }; clearInput(); sfx('meow');
@@ -1483,7 +1485,10 @@ function kill(z, second) {
       sfx('call', 'boss', .7 * z.side); for (let k = 0; k < 3; k++) spawn(''); spawn(Math.random() < .5 ? 'armor' : 'screamer');
       if ((t.hp - z.hp) % 2 === 0) { trainT = TRAIN_TIME; sfx('step'); parts.push({ x: W / 2 - 40, y: 30, vx: 0, vy: 0, t: 1.4, text: 'SZERELVÉNY ÉRKEZIK!', c: '#ffd34d' }); }
     }
-    if (z.type === 'kidobo') sfx('call', 'kidobo', .7 * z.side); // roars when hit
+    if (z.type === 'kidobo') { // roars when hit, and his new word cannot be typed for a moment; on his last life only a grenade breaks the shield
+      sfx('call', 'kidobo', .7 * z.side); z.lockT = KIDOBO_LOCK;
+      if (z.hp <= 1) { if (!grenades) grenades = 1; sfx('dry'); } // the banner on the screen tells what to do
+    }
     score += gain; if (!practice) save.points += gain; if (!blasting) shootT = .16; danger = 0; if (!second) { shots++; sfx('shot', save.gun); }
     sfx('hit');
     if (!blasting) shot = { x: x + 10, y: y + 10, t: .09, also: second ? shot : null };
@@ -1594,6 +1599,7 @@ function update(dt) {
       for (let i = 0; i < 12; i++) parts.push({ x: x + 12, y: y + 10, vx: -50 + Math.random() * 100, vy: -60 + Math.random() * 40, t: .5, floor: y + 29, c: '#c27fd0' });
       if (matchLen && !findMatch(input.value)) clearInput();
     }
+    if (z.lockT > 0 && (z.lockT -= dt) <= 0 && matchLen && !findMatch(input.value)) clearInput(); // the Kidobó's word unlocks
     if (z.held > 0) { z.held -= dt; continue; } // Nuldi holds it by the leg
     if (z.type === 'director') { // sales on the speakers, trolleys, and the shutter when he is close
       if ((saleT -= dt) <= 0) { saleT = SALE_EVERY; sfx('sale'); parts.push({ x: W / 2 - 30, y: 26, vx: 0, vy: 0, t: 1.8, text: 'AKCIÓ! -30%', c: '#ffb020' }); for (let k = 0; k < 3 && zombies.filter(o => o.type === 'cat').length < 3; k++) spawn('cat'); }
@@ -1605,7 +1611,7 @@ function update(dt) {
     }
     if (z.type === 'screamer' && z.d <= t.stop) {
       if ((z.scream += dt) >= SCREAM_EVERY) { z.scream = 0; sfx('call', 'screamer', z.side * .5); for (let i = 0; i < 2 && zombies.length < 7; i++) spawn(''); }
-    } else if (z.d > t.stop && !shielded(z)) { z.d = Math.max(t.stop, z.d - dt / walk * t.speed); z.grab = 0; }
+    } else if (z.d > t.stop && !(z.type === 'boss' && shielded(z))) { z.d = Math.max(t.stop, z.d - dt / walk * t.speed * (z.type === 'kidobo' && shielded(z) ? .4 : 1)); z.grab = 0; } // the Kidobó walks slower while his shield is up
     else if (t.stop) { if (!z.grab) sfx('grab'); z.grab += dt; } // the tongue takes a moment to reach you
   }
   if ((moanT -= dt) <= 0 && zombies.length) { // now and then one of them groans
@@ -1670,7 +1676,7 @@ function onType(e) {
   if (text === 'agy') unlock('brain'); // another one
   if (text === 'tölt' && level() === 4 && ammo < AMMO) { reload(); return; }
   if (text === 'nuldi' && dogOn() && !petUsed) { petNuldi(); return; }
-  if (text === 'gránát' && grenades > 0 && !bomb && zombies.some(o => !shielded(o))) { const pool = zombies.filter(o => !shielded(o)); throwGrenade(pool[Math.floor(Math.random() * pool.length)]); return; } // thrown at a random zombie
+  if (text === 'gránát' && grenades > 0 && !bomb && zombies.some(o => !shielded(o) || lastShield(o))) { const ks = zombies.find(lastShield), pool = ks ? [ks] : zombies.filter(o => !shielded(o)); throwGrenade(pool[Math.floor(Math.random() * pool.length)]); return; } // thrown at a random zombie
   if (m && m.part === m.z.word && zombies.includes(m.z) && needAmmo()) { clearInput(); sfx('dry'); parts.push({ x: playerX() + 4, y: groundY - 46, vx: 0, vy: -10, t: .9, text: 'ÜRES A TÁR! tölt', c: '#ff5a4d' }); return; }
   if (m && m.part === m.z.word) { run.ok += m.part.length - matchLen; run.words++; clearInput(); if (m.z.cage) { rescueNuldi(); return; } if (armed && zombies.includes(m.z)) throwGrenade(m.z); else if (m.z.fuse) lightsOn(true); else if (m.z.antidote) takeCure(); else if (m.z.medkit) takeMed(); else kill(m.z); return; }
   if (/\s$/.test(raw)) { clearInput(); return; } // space = start again
@@ -2838,8 +2844,9 @@ function render() {
     }
     for (let i = 0; i < (t.hp > 1 ? z.hp : 0); i++) { ctx.fillStyle = t.color; ctx.fillRect(bx + i * fs * .6, by - edge - fs * .45, fs * .45, fs * .35); } // words left
   }
-  if (tutHold() && Math.sin(time * 6) > -.5) { // the reload tutorial banner
-    const big = Math.round(fs * 1.4), lines = ['ÜRES A TÁR!', 'Írd be: tölt'];
+  const kShield = state === 'play' && zombies.some(lastShield) && !bomb; // the Kidobó's last shield: a big blinking banner until a grenade is on its way
+  if ((tutHold() || kShield) && Math.sin(time * 6) > -.5) { // the reload tutorial banner, or the grenade hint
+    const big = Math.round(fs * 1.4), lines = kShield ? ['PAJZS A KIDOBÓN!', 'Írd be: gránát'] : ['ÜRES A TÁR!', 'Írd be: tölt'];
     ctx.font = 'bold ' + big + 'px "Courier New", monospace';
     const w = Math.max(...lines.map(l => ctx.measureText(l).width)) + big, h = big * 2.6, bx = (cv.width - w) / 2, by = cv.height * .1;
     ctx.fillStyle = '#ff5a4d'; ctx.fillRect(bx - 5, by - 5, w + 10, h + 10); ctx.fillStyle = '#05060a'; ctx.fillRect(bx, by, w, h);
