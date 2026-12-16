@@ -34,16 +34,10 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Write .env
-        env:
-          DB_PASS: ${{ secrets.DB_PASS }}
-          ZT_SALT: ${{ secrets.ZT_SALT }}
         run: |
           umask 077
           {
             echo "IMAGE_TAG=${{ github.sha }}"
-            echo "DB_PASS=$DB_PASS"
-            echo "ZT_SALT=$ZT_SALT"
-            echo "ZT_ORIGINS=${{ vars.ZT_ORIGINS }}"
             echo "APP_BIND=${{ vars.APP_BIND || '127.0.0.1' }}"
             echo "APP_PORT=${{ vars.APP_PORT || '8080' }}"
           } > .env
