@@ -160,7 +160,7 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
     <canvas id="game"></canvas>
     <div id="overlay">
       <canvas id="title"></canvas>
-      <p id="ver">v98</p>
+      <p id="ver">v100</p>
       <p id="msg"></p>
       <div id="card" hidden></div>
       <p id="goal"></p>
@@ -351,7 +351,8 @@ const FUSES = ['biztosíték', 'áramkör', 'kapcsoló', 'generátor', 'feszült
 const BLAST = .24, SLIME_TIME = 4, GRAB_TIME = 1.5;
 const GOAL_POINTS = 15000, GOAL_GUN = 4; // LVL 1 ends with this many points in total and a Dual Beretta
 const GOAL_INFO = ['goal', 'Gyűjts összesen ' + GOAL_POINTS.toLocaleString('hu') + ' pontot több meneten át, és szerezz 5 Dual Berettát (5/5). Az 5. hullám után jön a Kidobó: ha legyőzöd, ad egy Berettát!', 'A haladásodat minden menet végén látod. Ha villog a FEGYVEREK gomb, nyiss ládát vagy craftolj!'];
-const RUNS_INFO = ['runs', 'Minden pálya 5 hullámból és egy bossból áll. Egy hullám egy adag zombi, utána rövid szünet és +25 élet.', 'Minden sikeres játék után nehezebb lesz, de bónuszládát kapsz érte. Ha meghalsz, egy kicsit könnyebb lesz.'];
+const KIDOBO_TUT = ['kidobo', 'Az 1. pálya bossza: egy hatalmas kidobó. 5 szót kibír, és minden találatnál dobbant, és hív egy futót.', 'Rövid szavai vannak, de ne hagyd, hogy elérjen! Ha legyőzöd, 1 Dual Berettát ad.'];
+const RUNS_INFO = ['runs', 'Minden pálya 5 hullámból és egy bossból áll. Egy hullám egy adag zombi, utána rövid szünet és +25 élet.', 'Minden legyőzött boss után nehezebb lesz, de bónuszládát kapsz érte. Ha meghalsz, egy kicsit könnyebb lesz.'];
 const WORDS = ('alma ablak asztal autó arany bolt barát béka bot busz cica cipő cukor csont dob doboz dió ' +
   'erdő egér eső étel falu fény fazék gomba gép gomb ház hal hold híd hajó ing iskola jég játék kutya kenyér ' +
   'kert kép könyv kulcs lámpa labda levél láb macska méz madár mozi nap narancs nadrág óra olló orr pohár ' +
@@ -365,6 +366,7 @@ const WORDS2 = ('alagút állomás bejárat betegség csapda csatorna csontváz 
 
 // ---------- Weapons, skins, crates ----------
 const CRAFT = 5;         // this many of one gun = 1 of the next; also needed to use a stronger gun
+const BOSS_TOP = .3, TOP_GUN = { 2: 8, 3: 12, 4: 16 }; // LVL 2+: the boss drops the level's strongest gun with this chance
 const CRATE_EVERY = 25;  // kills per crate
 // Every pistol also keeps the abilities of the ones before it
 const GUNS = [
@@ -696,7 +698,7 @@ const walkOff = () => { if (walkT <= 0 || !oldBg) return 0; const p = 1 - walkT 
 let zombies = [], corpses = [], parts = [], shot = null;
 let kills = 0, score = 0, spawnT = 0, danger = 0, shootT = 0, matchLen = 0, time = 0, overAt = 0, lastWord = '', shots = 0, gotCrates = 0, slime = 0, nextTank = TANK_EVERY, round = 1, introducing = null, moanT = 2, biteT = 0, stepT = 0, backToRun = false;
 let face = 1, lastSide = 1, fuse = null, fuseT = 0, darkT = DARK_EVERY, stun = 0, slowT = 0, bossCame = false, bossDead = false;
-let grenades = 2, luna = null, lunaUsed = false; // grenades: type "gránát", twice per run
+let firstRun = false, grenades = 2, luna = null, lunaUsed = false; // grenades: type "gránát", twice per run
 let armed = false, bomb = null, blasting = false, shake = 0; // a grenade ready to throw, one in the air, its explosion
  // easter egg: type "luna" once per run
 let waveLeft = 0, spLeft = 0, breakT = 0; // zombies and specials still to come in this wave
@@ -1307,12 +1309,19 @@ function startWave() {
   sfx('round'); hud(); feat.hurt = false;
   if (round > WAVES.length && !endless) { // boss
     bossCame = true; spawn(['', 'kidobo', 'boss', 'doctor', 'director'][level()]); saleT = 4; cartT = 6; shutT = SHUTTER_EVERY;
-    parts.push({ x: W / 2 - 10, y: 30, vx: 0, vy: 0, t: 2, text: 'BOSS!', c: '#ff5a4d' }); return;
+    parts.push({ x: W / 2 - 10, y: 30, vx: 0, vy: 0, t: 2, text: 'BOSS!', c: '#ff5a4d' });
+    if (level() === 1 && !practice && !save.seen.includes('kidobo')) introduce(KIDOBO_TUT); // once: who the first boss is
+    return;
   }
   [waveLeft, spLeft] = waveSize(round - 1);
   parts.push({ x: W / 2 - 18, y: 30, vx: 0, vy: 0, t: 1.8, text: round + '. HULLÁM' });
   if (round === petWave) spawnCage();
-  const next = round > 1 && (!save.seen.includes('grenade') && !practice ? GRENADE : [INTRO, INTRO, INTRO2, INTRO3, INTRO4][level()].find(i => !save.seen.includes(i[0])));
+  let next = null;
+  if (firstRun) { // wave 2: what waves are, 3: grenades, 4-5: the first special zombies
+    if (round === 2 && !save.seen.includes('runs')) next = RUNS_INFO;
+    else if (round === 3) { grenades = 2; next = GRENADE; }
+    else if (round >= 4) next = INTRO.find(i => !save.seen.includes(i[0]));
+  } else next = round > 1 && (!save.seen.includes('grenade') && !practice ? GRENADE : [INTRO, INTRO, INTRO2, INTRO3, INTRO4][level()].find(i => !save.seen.includes(i[0])));
   if (next) introduce(next);
 }
 function endWave() {
@@ -1432,7 +1441,7 @@ function kill(z, second) {
   zombies.splice(zombies.indexOf(z), 1);
   kills++; score += gain; lastWord = z.word;
   if (!practice) { save.points += gain; save.guns[baseGun()]++; save.total++; } // every zombie drops the basic gun of the level; practice gives nothing
-  if (isBoss(z)) { bossDead = true; if (z.type === 'kidobo') { if (!practice) save.guns[GOAL_GUN]++; parts.push({ x: x - 10, y: y - 16, vx: 0, vy: -10, t: 2, text: '+1 DUAL BERETTA', c: '#ffd34d' }); } else { save.crates += 3; gotCrates += 3; } } // the Kidobó drops a Dual Beretta, the other bosses 3 crates
+  if (isBoss(z)) { bossDead = true; if (z.type === 'kidobo') { if (!practice) save.guns[GOAL_GUN]++; parts.push({ x: x - 10, y: y - 16, vx: 0, vy: -10, t: 2, text: '+1 DUAL BERETTA', c: '#ffd34d' }); } else { save.crates += 3; gotCrates += 3; if (!practice && !duel.on && Math.random() < BOSS_TOP) { const top = TOP_GUN[level()]; save.guns[top]++; parts.push({ x: x - 10, y: y - 28, vx: 0, vy: -10, t: 2.5, text: '+1 ' + GUNS[top].name.toUpperCase() + '!', c: '#ffd34d' }); } } } // the Kidobó drops a Dual Beretta, the other bosses 3 crates
   if (!practice && (save.total % CRATE_EVERY === 0 || z.type === 'tank')) { save.crates++; gotCrates++; parts.push({ x: x - 4, y: y - 16, vx: 0, vy: -10, t: 1.6, text: '+1 LÁDA' }); }
   store();
   danger = 0; if (!blasting) { shootT = .16; shot = { x: x + 10, y: y + 13, t: .09, also: second ? shot : null }; } // a grenade kills without a shot
@@ -1649,6 +1658,8 @@ function start() {
   breakT = 0; [waveLeft, spLeft] = waveSize(0);
   spawnT = LEVEL.spawnEvery; clearInput(); spawnNext(); hud(); resume(); slowT = 0;
   parts.push({ x: W / 2 - 18, y: 30, vx: 0, vy: 0, t: 1.8, text: '1. HULLÁM' });
+  firstRun = level() === 1 && !save.seen.includes('grenade') && !practice && !endless && !duel.on; // the very first LVL 1 run teaches one thing per wave
+  if (firstRun) grenades = 0; // the grenades come with their card in wave 3
   if (!practice && !endless && !duel.on && save.ranOnce && !save.seen.includes('runs')) introduce(RUNS_INFO); // at the start of the second run: what LVL, run and wave mean
   if (level() === 1 && !save.won && !practice && !endless && !duel.on && !save.seen.includes('goal')) introduce(GOAL_INFO); // after the story, at the very start of the first LVL 1 run
   if (level() === 2 && !save.seen.includes('sides')) introduce(SIDES);
@@ -1676,7 +1687,7 @@ function introduce(info) { // the game waits while the card is open
   if (duel.on) return; // no cards in a duel: the other player does not wait
   const [type, does, tip] = info, t = TYPES[type];
   state = 'intro'; introducing = type; clearInput();
-  show('', '', '', round + '. HULLÁM – ' + (type === 'grenade' ? 'ÚJ FEGYVER' : type === 'nuldi' ? 'ÚJ TÁRS' : t.speed ? 'ÚJ ZOMBI' : 'ÚJ VESZÉLY'), 'MEHET');
+  show('', '', '', round + '. HULLÁM – ' + (type === 'grenade' ? 'ÚJ FEGYVER' : type === 'nuldi' ? 'ÚJ TÁRS' : isBoss({ type }) ? 'BOSS' : t.speed ? 'ÚJ ZOMBI' : 'ÚJ VESZÉLY'), 'MEHET');
   const text = el('div'), name = el('h2', '', t.name), how = el('p'), img = document.createElement('canvas');
   name.style.color = $('card').style.borderColor = t.color;
   how.append(el('b', '', 'Tipp: '), tip); text.append(name, el('p', '', does), how);
@@ -1687,7 +1698,7 @@ function endIntro() {
   save.seen.push(introducing); store();
   if (introducing === 'tank') nextTank = kills + TANK_EVERY;
   danger = 0;
-  if (introducing === 'power') { if (!practice) blackout(); } else if (TYPES[introducing].speed && !practice) spawn(introducing);
+  if (introducing === 'power') { if (!practice) blackout(); } else if (TYPES[introducing].speed && !practice && !isBoss({ type: introducing })) spawn(introducing); // the boss is already on the field
   introducing = null; resume();
 }
 function menu() {
