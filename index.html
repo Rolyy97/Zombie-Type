@@ -165,7 +165,7 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
     <canvas id="game"></canvas>
     <div id="overlay">
       <canvas id="title"></canvas>
-      <p id="ver">v106</p>
+      <p id="ver">v107</p>
       <p id="msg"></p>
       <div id="card" hidden></div>
       <p id="goal"></p>
@@ -1047,7 +1047,7 @@ function buildBackground() {
 }
 
 // LVL 1 scenes: every run starts in front of another place of the same city
-const SCENES = ['UTCA', 'PIZZÉRIA', 'VÁROSHÁZA', 'PARK', 'BENZINKÚT', 'MOZI'];
+const SCENES = ['UTCA', 'PIZZÉRIA', 'PARLAMENT', 'PARK', 'BENZINKÚT', 'MOZI'];
 let scene = 0;
 function pickScene() { // a different place than last time (the menu shows the plain street)
   scene = 1 + Math.floor(Math.random() * (SCENES.length - 1)); if (scene === save.lastScene) scene = scene % (SCENES.length - 1) + 1;
@@ -1064,13 +1064,21 @@ function drawScene(r, rnd, road) {
     r(cx - 8, road - 37, 16, 9, '#ff7a3a'); r(cx - 7, road - 36, 14, 7, '#0f0e18'); r(cx - 4, road - 35, 8, 2, '#ffcf4a'); r(cx - 3, road - 33, 6, 2, '#ffcf4a'); r(cx - 1, road - 31, 2, 1, '#ffcf4a');
     r(cx + 20, road - 6, 8, 6, '#2a6a3a'); r(cx + 19, road - 7, 10, 2, '#3a8a4a');                               // bin
   }
-  if (scene === 2) { // town hall: columns, steps, a clock and a flag
-    r(cx - 36, road - 46, 72, 46, '#3a3a4a'); r(cx - 40, road - 50, 80, 5, '#4a4a5c');
-    for (let k = 0; k < 4; k++) { r(cx - 40 + k * 3, road - 55 + k * -2, 80 - k * 6, 2, '#4a4a5c'); }       // pediment
-    for (let k = 0; k < 6; k++) r(cx - 32 + k * 12, road - 44, 5, 38, '#55556a');
-    for (let k = 0; k < 3; k++) r(cx - 38 + k * 2, road - 6 + k * 2, 76 - k * 4, 2, '#4a4a5c');             // steps
-    r(cx - 5, road - 62, 10, 10, '#d9d3b0'); r(cx - 4, road - 61, 8, 8, '#2a2a36'); r(cx, road - 60, 1, 4, '#d9d3b0'); r(cx, road - 57, 3, 1, '#d9d3b0'); // clock
-    r(cx + 46, road - 56, 1, 54, '#9a9aaa'); r(cx + 45, road - 58, 3, 2, '#d9c060'); r(cx + 44, road - 2, 5, 2, '#6a6a78'); r(cx + 47, road - 55, 10, 2, '#c8323a'); r(cx + 47, road - 53, 10, 2, '#e8e4dc'); r(cx + 47, road - 51, 10, 2, '#3a7a3a'); // Hungarian flag on its own pole beside the steps
+  if (scene === 2) { // the Parliament of Budapest, lit at night: long gothic front, red roofs, many spires, the dome in the middle, a flag
+    const F = '#cfc6a4', D = '#a89e7e', R = '#7a3a2e', Wn = '#2a2a36', L = '#ffcf6a';
+    r(cx - 72, road - 32, 144, 32, F); r(cx - 72, road - 36, 144, 4, R);                                        // the long front and its roof
+    for (let x = cx - 70; x < cx + 70; x += 6) { r(x, road - 28, 3, 8, (x * 7) % 5 ? Wn : L); r(x, road - 16, 3, 8, (x * 3) % 7 ? Wn : L); r(x + 1, road - 30, 1, 2, Wn); } // two rows of pointed windows
+    for (let x = cx - 72; x <= cx + 70; x += 10) { r(x, road - 40, 2, 4, D); r(x + 0.5, road - 42, 1, 2, D); } // little spires along the roof
+    for (const s of [-1, 1]) {                                                                               // the two wings end in higher blocks
+      r(cx + s * 62 - 8, road - 44, 16, 44, F); r(cx + s * 62 - 9, road - 48, 18, 4, R); r(cx + s * 62 - 1, road - 54, 2, 6, D);
+      for (const x of [-5, 1]) r(cx + s * 62 + x, road - 40, 3, 8, Wn);
+      r(cx + s * 26 - 3, road - 62, 6, 30, F); r(cx + s * 26 - 2, road - 70, 4, 8, D); r(cx + s * 26 - 0.5, road - 76, 1, 6, D); // slim towers beside the dome
+    }
+    r(cx - 18, road - 46, 36, 14, F); for (let x = cx - 15; x < cx + 15; x += 5) r(x, road - 43, 2, 7, L);     // the drum under the dome
+    for (let k = 0; k < 7; k++) r(cx - 16 + k * 2, road - 50 - k * 3, 32 - k * 4, 3, k % 2 ? D : R);          // the dome, step by step
+    r(cx - 2, road - 72, 4, 4, D); r(cx - 1, road - 84, 2, 12, D); r(cx - 0.5, road - 88, 1, 4, '#d9c060');      // lantern and the spire on top
+    r(cx - 8, road - 8, 16, 8, Wn); r(cx - 6, road - 10, 12, 2, D);                                           // the main door
+    r(cx + 78, road - 56, 1, 54, '#9a9aaa'); r(cx + 77, road - 58, 3, 2, '#d9c060'); r(cx + 76, road - 2, 5, 2, '#6a6a78'); r(cx + 79, road - 55, 10, 2, '#c8323a'); r(cx + 79, road - 53, 10, 2, '#e8e4dc'); r(cx + 79, road - 51, 10, 2, '#3a7a3a'); // Hungarian flag on its own pole
   }
   if (scene === 3) { // park: no houses in front, trees, a fence, a bench and a fountain
     r(cx - 60, road - 30, 120, 30, '#14201a');
