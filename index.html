@@ -115,6 +115,11 @@ button.alt:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 #chars canvas { width: 48px; image-rendering: pixelated; }
 #chars button.none canvas { filter: brightness(0); }
 #skins canvas { width: 48px; }
+#look { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+#look > canvas { grid-column: 1 / -1; width: 114px; justify-self: center; image-rendering: pixelated; }
+.lookrow { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.lookrow button { padding: 2px 8px; }
+.lookval { display: inline-block; min-width: 70px; height: 16px; text-align: center; border: 1px solid #4a4a5c; }
 #case { position: relative; overflow: hidden; height: 104px; background: #05060a; border: 2px solid #56607e; }
 #case::after { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 4px; margin-left: -2px; background: #ffd34d; }
 #strip { display: flex; width: max-content; }
@@ -160,7 +165,7 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
     <canvas id="game"></canvas>
     <div id="overlay">
       <canvas id="title"></canvas>
-      <p id="ver">v101</p>
+      <p id="ver">v105</p>
       <p id="msg"></p>
       <div id="card" hidden></div>
       <p id="goal"></p>
@@ -228,6 +233,7 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
     <form id="mpJoin"><input id="mpCode" type="text" maxlength="4" placeholder="ABCD" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"><button class="alt" type="submit">CSATLAKOZÁS</button></form>
     <p id="mpStatus" aria-live="polite"></p>
     <button id="mpStart" class="alt" type="button" hidden>PÁRBAJ INDÍTÁSA</button>
+    <button id="mpCoop" class="alt" type="button" hidden>EGYÜTT INDÍTÁSA (BÉTA)</button>
   </div></div>
   <div id="inv" hidden><div>
     <header>FEGYVEREK <button id="invClose" class="alt" type="button">VISSZA</button></header>
@@ -242,6 +248,8 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
     <div id="skins"></div>
     <h2>KARAKTEREK</h2>
     <div id="chars"></div>
+    <h2>KARAKTERED</h2>
+    <div id="look"></div>
   </div></div>
 </div>
 
@@ -440,11 +448,13 @@ const TEST = TEST3 || (LOCAL && location.search.includes('lvl2'));
 const ALL = LOCAL && location.search.includes('minden'); // ?minden: test account with everything unlocked, own save
 const FRESH = LOCAL && new URLSearchParams(location.search).has('uj'); // ?uj: a brand-new player on every page load, own save, wiped at start
 const NONULDI = LOCAL && new URLSearchParams(location.search).has('nuldinelkul'); // ?nuldinelkul: LVL 4 open, Nuldi not yet found, wiped on every load
-const SAVE_KEY = NONULDI ? 'zombie-type-nuldinelkul' : FRESH ? 'zombie-type-uj' : ALL ? 'zombie-type-minden' : TEST4 ? 'zombie-type-teszt4' : TEST3 ? 'zombie-type-teszt3' : TEST ? 'zombie-type-teszt' : 'zombie-type';
-let duel = { on: false, over: false, lvl: 1 }; // multiplayer duel; while on, the duel's level is used
+const DUALTEST = LOCAL && new URLSearchParams(location.search).has('dual'); // ?dual: one craft away from the 5th Dual Beretta, wiped on every load
+const SAVE_KEY = DUALTEST ? 'zombie-type-dual' : NONULDI ? 'zombie-type-nuldinelkul' : FRESH ? 'zombie-type-uj' : ALL ? 'zombie-type-minden' : TEST4 ? 'zombie-type-teszt4' : TEST3 ? 'zombie-type-teszt3' : TEST ? 'zombie-type-teszt' : 'zombie-type';
+let PARTNER = null; // the other player's sprite in the co-op mode
+let duel = { on: false, over: false, lvl: 1, coop: false }; // multiplayer duel; while on, the duel's level is used
 let save = { level: TEST4 ? 4 : TEST3 ? 3 : TEST ? 2 : 1, won2: TEST3, won3: TEST4, won4: false, guns: [1, 0, 0, 0, 0, 0, 0, 0, 0], skins: [0], chars: [], char: -1, perm: [], storySeen: false, story2Seen: false, story3Seen: false, heat: [0, 0, 0, 0], gun: 0, skin: 0, crates: 0, total: 0, seen: [], mute: false, volume: 80, code: '', points: 0, won: false };
 try { // storage can be blocked, for example in an embedded page
-  if (FRESH || NONULDI) localStorage.removeItem(SAVE_KEY);
+  if (FRESH || NONULDI || DUALTEST) localStorage.removeItem(SAVE_KEY);
   const old = JSON.parse(localStorage.getItem(SAVE_KEY));
   if (old && Array.isArray(old.guns) && old.guns.length <= GUNS.length && Array.isArray(old.skins)) {
     save = { ...save, ...old };
@@ -457,6 +467,9 @@ if (ALL) { // test account: every level, gun, skin, character and Nuldi unlocked
 }
 if (NONULDI) { // LVL 1-3 won, story up to chapter 5 seen, menu tips seen; guns up to the P90 at 5/5, one FAMAS; no Nuldi
   Object.assign(save, { level: 4, won: true, won2: true, won3: true, won4: false, nuldi: false, storySeen: true, story2Seen: true, story3Seen: true, story4Seen: true, story5Seen: true, guns: GUNS.map((g, i) => i < RIFLES ? CRAFT : i === RIFLES ? 1 : 0), perm: GUNS.map((g, i) => i).filter(i => i < RIFLES), gun: RIFLES, crates: 10, points: GOAL_POINTS, tourSeen: ['btn', 'lvlBtn', 'endBtn', 'pracBtn', 'storyBtn', 'invBtn', 'mpBtn', 'statBtn', 'achBtn', 'boardBtn', 'setBtn', 'invTip', 'goalTip', 'craftTut'] });
+}
+if (DUALTEST) { // LVL 1: points goal reached, Dual Beretta 4/5, Desert Eagle 5/5 ready to craft into the 5th; the craft lesson stays unseen
+  Object.assign(save, { level: 1, storySeen: true, ranOnce: true, points: GOAL_POINTS, guns: GUNS.map((g, i) => [1, 0, 0, CRAFT, CRAFT - 1][i] || 0), perm: [3], gun: 3, seen: ['goal', 'runs', 'grenade', 'runner', 'fat', 'tongue', 'tank', 'kidobo'], tourSeen: ['btn', 'lvlBtn', 'endBtn', 'pracBtn', 'storyBtn', 'invBtn', 'mpBtn', 'statBtn', 'achBtn', 'boardBtn', 'setBtn', 'invTip', 'goalTip'] });
 }
 function store() { save.guns.forEach((n, i) => { if (n >= CRAFT && !save.perm.includes(i)) save.perm.push(i); }); try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 const unlocked = () => save.won || TEST; // LVL 2 and its weapons
@@ -761,8 +774,20 @@ const CHARS = [
     extra: r => { r(5, 4, 2, 3, '#e0b050'); r(3, 6, 3, 6, '#e0b050'); r(3, 6, 3, 1, '#4ad0ff'); r(13, 13, 3, 2, '#fff'); r(14, 13, 1, 1, '#1f4fa0'); } } // ponytail, name badge
 ];
 if (ALL) save.chars = CHARS.map((c, i) => i); // test account: every character
-const drawPlayer = (recoil, who = save.char, unarmed) => r => {
-  const L = { ...BASE_LOOK, ...(CHARS[who] || {}).look };
+// The basic survivor can be customised (KARAKTERED): each part is an index into its option list, saved in save.look
+const LOOK_OPT = [
+  ['skin', 'Bőr', ['#e0a878', '#f0c8a0', '#c08858', '#8a5a3a', '#5a3a24']],
+  ['hair', 'Haj színe', ['#3a2417', '#e0b050', '#101010']],
+  ['style', 'Haj formája', ['rövid', 'hosszú', 'kopasz', 'copf']],
+  ['jacket', 'Kabát', [['#8a4b2a', '#6d3820'], ['#3a6a3a', '#2c5430'], ['#2f4470', '#263859'], ['#6a2a5a', '#542048'], ['#c8302c', '#a02420'], ['#3a3a4a', '#2c2c3a'], ['#e8a83a', '#c08a2a'], ['#5d7a70', '#466057']]],
+  ['legs', 'Nadrág', [['#2f4470', '#263859'], ['#3d3a30', '#322f27'], ['#1a1d26', '#14161e']]],
+  ['hat', 'Fejfedő', ['fejpánt', 'sapka', 'semmi']]
+];
+const lookOf = (lk = save.look) => Object.fromEntries(LOOK_OPT.map(([k, , o]) => [k, o[(lk || {})[k] || 0]]));
+const drawPlayer = (recoil, who = save.char, unarmed, lk) => r => {
+  const my = who < 0 ? lookOf(lk) : null;
+  const L = { ...BASE_LOOK, ...(CHARS[who] || {}).look, ...(my ? { skin: my.skin, hair: my.hair, jacket: my.jacket, legs: my.legs, arm: my.jacket[0], band: my.hat === 'fejpánt' ? BASE_LOOK.band : '' } : {}) };
+  if (my && my.style === 'kopasz') L.hair = L.skin;
   r(7, 20, 4, 7, L.legs[0]); r(12, 20, 4, 7, L.legs[1]);            // legs
   r(7, 27, 5, 2, L.boots[0]); r(12, 27, 5, 2, L.boots[1]);          // boots
   r(7, 11, 9, 9, L.jacket[0]); r(7, 11, 3, 9, L.jacket[1]);         // jacket
@@ -772,6 +797,12 @@ const drawPlayer = (recoil, who = save.char, unarmed) => r => {
   if (L.band) { r(7, 5, 9, 1, L.band); r(5, 6, 2, 1, L.band); }     // headband
   r(13, 7, 2, 1, '#16121a');                                        // eye
   if (CHARS[who]) CHARS[who].extra(r);
+  if (my) { // the customised survivor's hair style and hat
+    if (my.style === 'kopasz') r(8, 2, 8, 1, L.skin);
+    if (my.style === 'hosszú') r(6, 4, 3, 8, my.hair);
+    if (my.style === 'copf') { r(5, 5, 2, 2, my.hair); r(4, 6, 2, 6, my.hair); }
+    if (my.hat === 'sapka') { r(7, 1, 9, 3, '#2f4470'); r(14, 3, 5, 1, '#263859'); }
+  }
   const k = recoil ? -2 : 0, u = recoil ? -1 : 0;
   r(12, 13, 9 + k, 3, L.arm); r(20 + k, 13 + u, 3, 3, L.skin);      // arm, hand
   if (unarmed) return; // the story shows the hero at home without a gun
@@ -1038,7 +1069,7 @@ function drawScene(r, rnd, road) {
     for (let k = 0; k < 6; k++) r(cx - 32 + k * 12, road - 44, 5, 38, '#55556a');
     for (let k = 0; k < 3; k++) r(cx - 38 + k * 2, road - 6 + k * 2, 76 - k * 4, 2, '#4a4a5c');             // steps
     r(cx - 5, road - 62, 10, 10, '#d9d3b0'); r(cx - 4, road - 61, 8, 8, '#2a2a36'); r(cx, road - 60, 1, 4, '#d9d3b0'); r(cx, road - 57, 3, 1, '#d9d3b0'); // clock
-    r(cx + 30, road - 70, 1, 22, '#12131c'); r(cx + 31, road - 70, 10, 6, '#3a6a3a'); r(cx + 31, road - 68, 10, 2, '#e8e4dc');
+    r(cx + 46, road - 56, 1, 54, '#9a9aaa'); r(cx + 45, road - 58, 3, 2, '#d9c060'); r(cx + 44, road - 2, 5, 2, '#6a6a78'); r(cx + 47, road - 55, 10, 2, '#c8323a'); r(cx + 47, road - 53, 10, 2, '#e8e4dc'); r(cx + 47, road - 51, 10, 2, '#3a7a3a'); // Hungarian flag on its own pole beside the steps
   }
   if (scene === 3) { // park: no houses in front, trees, a fence, a bench and a fountain
     r(cx - 60, road - 30, 120, 30, '#14201a');
@@ -1347,7 +1378,7 @@ function spawn(type = '', at) {
     const x = doorX(d);
     for (let k = 0; k < 14; k++) parts.push({ x: x + 9, y: groundY - 30 + Math.random() * 20, vx: -40 + Math.random() * 80, vy: -40 + Math.random() * 30, t: .5, floor: groundY + 2, c: k % 2 ? '#6d7f77' : '#3e4c47' });
   }
-  zombies.push({ type, hp: t.hp, side: lastSide, grab: 0, scream: SCREAM_EVERY - 2, heal: 0, call: 0, word: type === 'boss' ? BOSS_SAYS[0] : type === 'police' ? pickWord({ words: SHIELDS }) : pickWord(t), d, lane, skin: Math.floor(Math.random() * SKINS.length), ph: Math.random() * 4 });
+  zombies.push({ id: ++zid, type, hp: t.hp, side: lastSide, grab: 0, scream: SCREAM_EVERY - 2, heal: 0, call: 0, word: type === 'boss' ? BOSS_SAYS[0] : type === 'police' ? pickWord({ words: SHIELDS }) : pickWord(t), d, lane, skin: Math.floor(Math.random() * SKINS.length), ph: Math.random() * 4 });
 }
 // ---------- LVL 4: the magazine, Nuldi and the pet shop ----------
 const dogOn = () => !!save.nuldi && level() >= 4 && !duel.on;
@@ -1412,6 +1443,13 @@ function zPos(z) { // left top corner of the zombie sprite
   return [Math.round(z.side < 0 ? mirror - z.d * (mirror + 1) : near + z.d * (W - 23 - near)), groundY - 29 + (z.lane - 1) * 5];
 }
 function kill(z, second) {
+  if (duel.coop && !isHost) { // co-op guest: the host owns the zombies, so only tell it and show the shot
+    if (second) return;
+    send({ t: 'kill', id: z.id }); const [x, y] = zPos(z); zombies.splice(zombies.indexOf(z), 1);
+    shootT = .16; shot = { x: x + 10, y: y + 13, t: .09 }; sfx('shot', save.gun); sfx('hit'); face = z.side;
+    for (let i = 0; i < 12; i++) parts.push({ x: x + 13, y: y + 12, vx: z.side * (15 + Math.random() * 60), vy: -50 + Math.random() * 60, t: .5, floor: y + 29, c: '#a3242a' });
+    return;
+  }
   if (!second && !practice && !duel.on) { // deeds for the achievements
     if (z.word.length >= 12 && feat.clean) unlock('long');
     if (!loose() && ACCENT.test(z.word) && ++feat.accent >= 50) unlock('accent');
@@ -1419,7 +1457,7 @@ function kill(z, second) {
     if (z.hp <= 1) { const c = cnt(); if (!c.types.includes(z.type)) c.types.push(z.type); if (z.type === 'tank') c.tank++; if (z.type === 'boss' && !run.bad && grenades === 2) unlock('king'); }
     feat.clean = true;
   }
-  if (!second) { face = z.side; streak++; if (duel.on && streak % 5 === 0) sendZombie(streak % 10 === 0); }
+  if (!second) { face = z.side; streak++; if (duel.on && !duel.coop && streak % 5 === 0) sendZombie(streak % 10 === 0); }
   if (!second && streak % COMBO_EVERY === 0 && combo() > 1 && streak <= COMBO_EVERY * (COMBO_MAX - 1)) { // the multiplier went up
     parts.push({ x: playerX() + 30, y: groundY - 60, vx: 0, vy: -8, t: 1.3, text: 'KOMBÓ x' + combo() + '!', c: '#ff8a2a' }); sfx('win', Math.min(4, combo() - 1));
   }
@@ -1503,7 +1541,9 @@ function hud() {
 }
 function update(dt) {
   time += dt; if (state === 'play') run.time += dt; if (infect > 0) feat.infected = true;
-  if (duel.on && (netT -= dt) <= 0) { netT = .4; send({ t: 'state', hp: life / 100 * (1 - infect), wave: round, score }); }
+  if (duel.coop && !isHost) { hud(); return; } // co-op guest: zombies, life and waves come from the host
+  if (duel.coop && (netT -= dt) <= 0) { netT = .1; send({ t: 'co', life, round, score, z: zombies.map(z => [z.id, z.type, z.hp, Math.round(z.d * 1000) / 1000, z.lane, z.side, z.word, z.skin, z.grab]) }); }
+  else if (duel.on && !duel.coop && (netT -= dt) <= 0) { netT = .4; send({ t: 'state', hp: life / 100 * (1 - infect), wave: round, score }); }
   const walk = Math.max(LEVEL.walkTimeMin, LEVEL.walkTime - (Math.min(round, WAVES.length) - 1) * 1.6) / (1 + Math.min(.25, heat() * .05)) / endlessSpeed(); // heat and the endless mode: faster
   stun = Math.max(0, stun - dt);
   if (level() === 2 && save.seen.includes('power') && !practice) {
@@ -2435,8 +2475,9 @@ async function joinRoom(code) {
 function setConn(c) {
   conn = c;
   c.on('open', () => {
-    mpStatus(isHost ? 'A barátod csatlakozott! Indíthatod a párbajt.' : 'Csatlakoztál! Várd meg, amíg a szoba gazdája elindítja.');
-    $('mpStart').hidden = !isHost;
+    mpStatus(isHost ? 'A barátod csatlakozott! Indíthatod a párbajt vagy az együtt-játékot.' : 'Csatlakoztál! Várd meg, amíg a szoba gazdája elindítja.');
+    $('mpStart').hidden = $('mpCoop').hidden = !isHost;
+    send({ t: 'look', look: save.look || {} }); // the other player sees your KARAKTERED survivor
   });
   c.on('data', onNet);
   c.on('close', () => {
@@ -2445,11 +2486,11 @@ function setConn(c) {
   });
 }
 const send = m => { try { if (conn && conn.open) conn.send(m); } catch (e) {} };
-function startDuel(lvl, fromNet, noAcc) {
+function startDuel(lvl, fromNet, noAcc, coop) {
   practice = null; endless = false;
-  duel.on = true; duel.over = false; duel.lvl = lvl; duel.loose = !!noAcc; // the host's accent setting counts for both players opp = { hp: 1, wave: 1, score: 0 };
+  duel.coop = !!coop; duel.on = true; duel.over = false; duel.lvl = lvl; duel.loose = !!noAcc; // the host's accent setting counts for both players opp = { hp: 1, wave: 1, score: 0 };
   LEVEL = LEVELS[lvl]; buildBackground(); $('mp').hidden = true; start();
-  parts.push({ x: W / 2 - 40, y: 60, vx: 0, vy: 0, t: 3, text: duel.loose ? 'PÁRBAJ: ÉKEZET NÉLKÜL' : 'PÁRBAJ: ÉKEZETTEL', c: '#ffd34d' });
+  parts.push({ x: W / 2 - 40, y: 60, vx: 0, vy: 0, t: 3, text: (duel.coop ? 'EGYÜTT' : 'PÁRBAJ') + (duel.loose ? ': ÉKEZET NÉLKÜL' : ': ÉKEZETTEL'), c: '#ffd34d' });
   if (fromNet) { pause(true); input.blur(); } // no user gesture here: the FOLYTATÁS tap opens the phone keyboard
 }
 function sendZombie(special) {
@@ -2458,20 +2499,28 @@ function sendZombie(special) {
 }
 function onNet(m) {
   if (!m || typeof m !== 'object') return;
-  if (m.t === 'start' && !isHost) { if (state === 'menu' || !$('mp').hidden) startDuel([1, 2, 3, 4].includes(m.lvl) ? m.lvl : 1, true, m.na === true); }
+  if (m.t === 'start' && !isHost) { if (state === 'menu' || !$('mp').hidden) startDuel([1, 2, 3, 4].includes(m.lvl) ? m.lvl : 1, true, m.na === true, m.coop === true); }
+  else if (m.t === 'look' && m.look && typeof m.look === 'object') { const lk = {}; for (const [k, , o] of LOOK_OPT) lk[k] = Math.max(0, Math.min(o.length - 1, m.look[k] | 0)); PARTNER = [false, true].map(f => makeSprite(38, 31, drawPlayer(f, -1, false, lk))); }
+  else if (m.t === 'kill' && duel.coop && isHost && state === 'play') { const z = zombies.find(o => o.id === m.id); if (z) kill(z); }
+  else if (m.t === 'co' && duel.coop && !isHost && Array.isArray(m.z)) { // the host's zombies: keep the old objects so they do not flicker
+    const old = new Map(zombies.map(z => [z.id, z]));
+    zombies = m.z.filter(a => Array.isArray(a) && (a[1] === '' || TYPES[a[1]] !== undefined)).map(a => Object.assign(old.get(a[0]) || { ph: Math.random() * 4, heal: 0, call: 0, scream: 0 }, { id: a[0], type: a[1], hp: +a[2] || 1, d: +a[3] || 0, lane: a[4] | 0, side: a[5] < 0 ? -1 : 1, word: String(a[6] || ''), skin: (a[7] | 0) % SKINS.length, grab: +a[8] || 0 }));
+    life = Math.max(0, Math.min(100, +m.life || 0)); round = +m.round || 1; score = +m.score || 0;
+    if (matchLen && !findMatch(input.value)) clearInput();
+  }
   else if (m.t === 'state') opp = { hp: +m.hp || 0, wave: +m.wave || 1, score: +m.score || 0 };
   else if (m.t === 'send' && duel.on && !duel.over && state === 'play' && zombies.length < 9 && (m.type === '' || SEND[3].includes(m.type))) {
     spawn(m.type); parts.push({ x: W / 2 - 30, y: 46, vx: 0, vy: 0, t: 1.4, text: 'AZ ELLENFÉL KÜLDÖTT!', c: '#ff8fa8' });
   }
-  else if (m.t === 'dead' && duel.on && !duel.over) endDuel(true);
+  else if (m.t === 'dead' && duel.on && !duel.over) endDuel(!duel.coop); // in co-op the host's death is everyone's
   else if (m.t === 'done' && duel.on && !duel.over) endDuel(false);
 }
 function endDuel(won) { // won: true, false, or null when the connection broke
   duel.over = true; sfx(won ? 'win' : 'over', 3);
   state = 'duelEnd'; overAt = performance.now(); clearInput(); input.blur();
-  show('', '', '', (won === null ? 'A KAPCSOLAT MEGSZAKADT' : won ? 'NYERTÉL!' : 'VESZTETTÉL!') + `\nMegölt zombik: ${kills}\nPontszám: ${score}` + (opp && won !== null ? `\nEllenfél pontszáma: ${opp.score}` : ''), 'MENÜ');
+  show('', '', '', (won === null ? 'A KAPCSOLAT MEGSZAKADT' : duel.coop ? (won ? 'GYŐZTETEK!' : 'ELESTETEK!') : won ? 'NYERTÉL!' : 'VESZTETTÉL!') + `\nMegölt zombik: ${kills}\nPontszám: ${score}` + (opp && won !== null ? `\nEllenfél pontszáma: ${opp.score}` : ''), 'MENÜ');
 }
-function leaveDuel() { duel.on = false; LEVEL = LEVELS[level()]; buildBackground(); menu(); }
+function leaveDuel() { duel.on = duel.coop = false; LEVEL = LEVELS[level()]; buildBackground(); menu(); }
 function openMp() { $('mp').hidden = false; $('mpClose').focus(); if (!conn) mpStatus(''); }
 function closeMp() { $('mp').hidden = true; $('btn').focus(); if (!duel.on) resetPeer(); }
 $('mpBtn').addEventListener('click', openMp);
@@ -2479,6 +2528,7 @@ $('mpClose').addEventListener('click', closeMp);
 $('mpHost').addEventListener('click', hostRoom);
 $('mpJoin').addEventListener('submit', e => { e.preventDefault(); $('mpCode').blur(); joinRoom(cleanCode($('mpCode').value)); });
 $('mpStart').addEventListener('click', () => { const lvl = level(), na = loose(); send({ t: 'start', lvl, na }); startDuel(lvl, false, na); });
+$('mpCoop').addEventListener('click', () => { const lvl = level(), na = loose(); send({ t: 'start', lvl, na, coop: true }); startDuel(lvl, false, na, true); });
 
 // ---------- Inventory screen ----------
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
@@ -2543,6 +2593,20 @@ function drawChars() { // owned characters can be picked; the others show as a d
     b.append(charIcon(i), i < 0 ? 'Alap túlélő' : has ? CHARS[i].name : '??? (Mitikus)'); return b;
   });
   $('chars').replaceChildren(...list);
+  drawLook();
+}
+function drawLook() { // KARAKTERED: < value > rows for the basic survivor, plus a random button
+  save.look = save.look || {};
+  const set = (k, v) => { save.look[k] = v; save.char = -1; changed(); drawChars(); };
+  const rows = LOOK_OPT.map(([k, label, o]) => {
+    const i = save.look[k] || 0, v = o[i], row = document.createElement('div'), val = document.createElement('span');
+    row.className = 'lookrow'; val.className = 'lookval';
+    if (typeof v === 'string' && v[0] !== '#') val.textContent = v; else val.style.background = Array.isArray(v) ? v[0] : v;
+    row.append(label, button('<', () => set(k, (i + o.length - 1) % o.length)), val, button('>', () => set(k, (i + 1) % o.length)));
+    return row;
+  });
+  const rnd = button('VÉLETLEN', () => { LOOK_OPT.forEach(([k, , o]) => save.look[k] = Math.floor(Math.random() * o.length)); set('skin', save.look.skin); });
+  $('look').replaceChildren(charIcon(-1), ...rows, rnd);
 }
 function lootCard(l) {
   const c = el('div', 'item'); c.style.borderBottomColor = RARITY[l.r][1];
@@ -2635,7 +2699,8 @@ function render() {
   }
   const firing = shootT > 0, px = playerX(), py = groundY - 29;
   if (state === 'over') { g.save(); g.translate(px + 10, groundY); g.rotate(-Math.PI / 2); g.drawImage(PLAYER[0], -4, -14); g.restore(); }
-  else blit(PLAYER[firing ? 1 : 0], face < 0 && !walking ? px - 14 : px, py + (walking ? Math.floor(time * 8) % 2 : Math.sin(time * 4) > .6 ? 1 : 0), walking ? 1 : face);
+  if (duel.coop && PARTNER && state !== 'over') blit(PARTNER[0], px - 9, py - 4, 1); // the other player stands just behind
+  if (state !== 'over') blit(PLAYER[firing ? 1 : 0], face < 0 && !walking ? px - 14 : px, py + (walking ? Math.floor(time * 8) % 2 : Math.sin(time * 4) > .6 ? 1 : 0), walking ? 1 : face);
   for (const z of [...zombies].sort((a, b) => a.lane - b.lane)) {
     const [x, y] = zPos(z), f = Math.floor(time * (z.d ? 5 : 9) + z.ph) % 4;
     const t = typeOf(z);
