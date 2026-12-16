@@ -165,7 +165,7 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
     <canvas id="game"></canvas>
     <div id="overlay">
       <canvas id="title"></canvas>
-      <p id="ver">v107</p>
+      <p id="ver">v108</p>
       <p id="msg"></p>
       <div id="card" hidden></div>
       <p id="goal"></p>
@@ -1335,7 +1335,8 @@ function pickType(special) {
 }
 function spawnNext() { // the next zombie of the wave; during the boss fight plain ones keep coming
   if (breakT > 0 || luna) return;
-  if (round > WAVES.length && !endless) { if (zombies.some(z => z.type === 'doctor' || z.type === 'director')) spawn(''); else if (zombies.some(z => z.type === 'kidobo')) spawn(Math.random() < .25 ? pickType(true) || '' : ''); return; } // beside the Kidobó plain zombies keep coming, now and then a special one // the Metro King brings guards only when hit, so he can be alone
+  if (round > WAVES.length && !endless) { if (zombies.some(z => isBoss(z) && z.hp <= 1)) return; // the boss's last life: no more guards, so he can be left alone and finished
+    if (zombies.some(z => z.type === 'doctor' || z.type === 'director')) spawn(''); else if (zombies.some(z => z.type === 'kidobo')) spawn(Math.random() < .25 ? pickType(true) || '' : ''); return; } // beside the Kidobó plain zombies keep coming, now and then a special one // the Metro King brings guards only when hit, so he can be alone
   if (waveLeft <= 0) return;
   const want = Math.random() < spLeft / waveLeft, type = pickType(want);
   if (want && !type && spLeft >= waveLeft) {
@@ -1595,12 +1596,12 @@ function update(dt) {
       if (matchLen && !findMatch(input.value)) clearInput();
     }
     if (z.held > 0) { z.held -= dt; continue; } // Nuldi holds it by the leg
-    if (z.type === 'director') { // sales on the speakers, trolleys, and the shutter when he is close
+    if (z.type === 'director' && z.hp > 1) { // on his last life he calls nobody, so he can be left alone // sales on the speakers, trolleys, and the shutter when he is close
       if ((saleT -= dt) <= 0) { saleT = SALE_EVERY; sfx('sale'); parts.push({ x: W / 2 - 30, y: 26, vx: 0, vy: 0, t: 1.8, text: 'AKCIÓ! -30%', c: '#ffb020' }); for (let k = 0; k < 3 && zombies.filter(o => o.type === 'cat').length < 3; k++) spawn('cat'); }
       if ((cartT -= dt) <= 0) { cartT = CART_EVERY; if (!zombies.some(o => o.type === 'cart')) spawn('cart'); }
       if (z.d < .45 && (shutT -= dt) <= 0) { shutT = SHUTTER_EVERY; shutterT = SHUTTER_TIME; sfx('shutter'); }
     }
-    if (z.type === 'doctor' && (z.call += dt) >= CALL_EVERY) { // calls the nurses
+    if (z.type === 'doctor' && z.hp > 1 && (z.call += dt) >= CALL_EVERY) { // calls the nurses
       z.call = 0; if (zombies.filter(o => o.type === 'nurse').length < 2) spawn('nurse');
     }
     if (z.type === 'screamer' && z.d <= t.stop) {
