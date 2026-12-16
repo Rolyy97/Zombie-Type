@@ -4,7 +4,7 @@
 1. GitHubon: Settings → Developer settings → Fine-grained token, csak a `Rolyy97/Zombie-Type` repóra, jogosultság: **Administration: Read and write**.
 2. A hoston:
    ```sh
-   git clone https://github.com/Rolyy97/Zombie-Type.git && cd zombie-type/runner
+   git clone https://github.com/Rolyy97/Zombie-Type.git && cd Zombie-Type/runner
    cp .env.example .env   # ACCESS_TOKEN = a fenti token
    docker compose up -d
    ```
