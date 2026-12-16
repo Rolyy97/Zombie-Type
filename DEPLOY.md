@@ -1,10 +1,10 @@
 # Zombie Type – build és deploy
 
 ## 1. Runner a Docker hoston (egyszer)
-1. GitHubon: Settings → Developer settings → Fine-grained token, csak a `Rolyy97/zombie-type` repóra, jogosultság: **Administration: Read and write**.
+1. GitHubon: Settings → Developer settings → Fine-grained token, csak a `Rolyy97/Zombie-Type` repóra, jogosultság: **Administration: Read and write**.
 2. A hoston:
    ```sh
-   git clone https://github.com/Rolyy97/zombie-type.git && cd zombie-type/runner
+   git clone https://github.com/Rolyy97/Zombie-Type.git && cd zombie-type/runner
    cp .env.example .env   # ACCESS_TOKEN = a fenti token
    docker compose up -d
    ```

@@ -1,4 +1,4 @@
-# Self-hosted GitHub Actions runner for Rolyy97/zombie-type.
+# Self-hosted GitHub Actions runner for Rolyy97/Zombie-Type.
 # Run on the Docker host:  cp .env.example .env  (fill in ACCESS_TOKEN)  then  docker compose up -d
 # The runner drives the host's Docker through the socket, so deploys start containers on this host.
 name: zombie-type-runner
@@ -9,7 +9,7 @@ services:
     restart: unless-stopped
     environment:
       RUNNER_SCOPE: repo
-      REPO_URL: https://github.com/Rolyy97/zombie-type
+      REPO_URL: https://github.com/Rolyy97/Zombie-Type
       # fine-grained PAT, only this repo, permission "Administration: Read and write"
       # (the runner uses it to fetch a fresh registration token on every start)
       ACCESS_TOKEN: ${ACCESS_TOKEN:?ACCESS_TOKEN missing}
