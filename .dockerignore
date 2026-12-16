@@ -1,0 +1,6 @@
+.git
+.github
+*.bak.html
+api/config.php
+runner
+.env

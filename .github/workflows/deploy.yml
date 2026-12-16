@@ -1,0 +1,63 @@
+name: Build and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: zombie-type-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: [self-hosted, zombie-type]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP lint
+        run: |
+          for f in api/*.php; do
+            docker run --rm -i php:8.3-cli php -l < "$f" | grep -q "No syntax errors" || { echo "Syntax error: $f"; exit 1; }
+          done
+
+      - name: Build image
+        run: docker build -t zombie-type-web:${{ github.sha }} .
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, zombie-type]
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write .env
+        env:
+          DB_PASS: ${{ secrets.DB_PASS }}
+          ZT_SALT: ${{ secrets.ZT_SALT }}
+        run: |
+          umask 077
+          {
+            echo "IMAGE_TAG=${{ github.sha }}"
+            echo "DB_PASS=$DB_PASS"
+            echo "ZT_SALT=$ZT_SALT"
+            echo "ZT_ORIGINS=${{ vars.ZT_ORIGINS }}"
+            echo "APP_BIND=${{ vars.APP_BIND || '127.0.0.1' }}"
+            echo "APP_PORT=${{ vars.APP_PORT || '8080' }}"
+          } > .env
+
+      - name: Start stack
+        run: docker compose up -d --no-build --remove-orphans --wait --wait-timeout 120
+
+      - name: Smoke test
+        run: |
+          docker compose exec -T web curl -fsS http://localhost/ -o /dev/null
+          docker compose exec -T web sh -c 'curl -s -o /dev/null -w "%{http_code}" http://localhost/api/config.php' | grep -qv 200
+
+      - name: Clean old images
+        if: always()
+        run: |
+          rm -f .env
+          docker image ls zombie-type-web --format '{{.Tag}}' | grep -v "^${{ github.sha }}$" | xargs -r -I{} docker image rm zombie-type-web:{} || true

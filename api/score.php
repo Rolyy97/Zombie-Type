@@ -6,10 +6,13 @@ $cfg = require __DIR__ . '/config.php';
 
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 $ok = preg_match('~^https://([a-z0-9-]+\.)*(itch\.zone|itch\.io)$~i', $origin)
-   || (!empty($cfg['dev']) && preg_match('~^http://(localhost|127\.0\.0\.1)(:\d+)?$~', $origin));
-if (!$ok) { http_response_code(404); exit; }
+   || (!empty($cfg['dev']) && preg_match('~^http://(localhost|127\.0\.0\.1)(:\d+)?$~', $origin))
+   || ($origin !== '' && in_array($origin, $cfg['origins'] ?? [], true));
+// the self-hosted game calls from its own domain: browsers send no Origin on same-origin GET
+$same = $origin === '' && ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'same-origin';
+if (!$ok && !$same) { http_response_code(404); exit; }
 
-header('Access-Control-Allow-Origin: ' . $origin);
+if ($origin !== '') header('Access-Control-Allow-Origin: ' . $origin);
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type');
 header('Vary: Origin');

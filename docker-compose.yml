@@ -1,0 +1,41 @@
+# Zombie Type app stack. Started by the GitHub Actions deploy job on the self-hosted runner.
+# Values come from .env (written by the workflow from GitHub secrets/variables).
+name: zombie-type
+
+services:
+  web:
+    image: zombie-type-web:${IMAGE_TAG:-latest}
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_NAME: zombie_type
+      DB_USER: zombie
+      DB_PASS: ${DB_PASS:?DB_PASS missing}
+      ZT_SALT: ${ZT_SALT:?ZT_SALT missing}
+      ZT_ORIGINS: ${ZT_ORIGINS:-}
+    # the host's reverse proxy (subdomain + HTTPS) forwards to this port
+    ports:
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-8080}:80"
+
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: zombie_type
+      MARIADB_USER: zombie
+      MARIADB_PASSWORD: ${DB_PASS:?DB_PASS missing}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db-data:
