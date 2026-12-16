@@ -29,12 +29,13 @@ try {
     id INT AUTO_INCREMENT PRIMARY KEY, lvl TINYINT NOT NULL, name VARCHAR(16) NOT NULL,
     score INT NOT NULL, wave SMALLINT NOT NULL, ip CHAR(64) NOT NULL, created DATETIME NOT NULL,
     UNIQUE KEY lvl_name (lvl, name), KEY lvl_score (lvl, score)) DEFAULT CHARSET=utf8mb4");
+  try { $db->exec('ALTER TABLE zt_scores ADD COLUMN na TINYINT NOT NULL DEFAULT 0'); } catch (Exception $e) {} // played without accents; fails harmlessly once the column exists
 } catch (Exception $e) { out(['error' => 'db'], 500); }
 
 function top($db, $lvl) {
-  $q = $db->prepare('SELECT name, score, wave, DATE(created) AS d FROM zt_scores WHERE lvl = ? ORDER BY score DESC, created ASC LIMIT 10');
+  $q = $db->prepare('SELECT name, score, wave, na, DATE(created) AS d FROM zt_scores WHERE lvl = ? ORDER BY score DESC, created ASC LIMIT 10');
   $q->execute([$lvl]);
-  return array_map(fn($r) => ['name' => $r['name'], 'score' => (int)$r['score'], 'wave' => (int)$r['wave'], 'd' => $r['d']], $q->fetchAll());
+  return array_map(fn($r) => ['name' => $r['name'], 'score' => (int)$r['score'], 'wave' => (int)$r['wave'], 'd' => $r['d'], 'na' => (int)$r['na'] === 1], $q->fetchAll());
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
@@ -46,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') out(['error' => 'method'], 405);
 
 $in = json_decode(file_get_contents('php://input', false, null, 0, 2000), true);
 if (!is_array($in)) out(['error' => 'input'], 400);
-$lvl = (int)($in['lvl'] ?? 0); $score = (int)($in['score'] ?? -1); $wave = (int)($in['wave'] ?? 0);
+$lvl = (int)($in['lvl'] ?? 0); $score = (int)($in['score'] ?? -1); $wave = (int)($in['wave'] ?? 0); $na = empty($in['na']) ? 0 : 1;
 $name = trim(preg_replace('/\s+/u', ' ', (string)($in['name'] ?? '')));
 if ($lvl < 1 || $lvl > 4 || $wave < 1 || $wave > 999 || $score < 0) out(['error' => 'input'], 400);
 if (!preg_match('/^[\p{L}\p{N} _.-]{2,16}$/u', $name)) out(['error' => 'name'], 400);
@@ -58,10 +59,10 @@ $q->execute([$ip]);
 if ($q->fetchColumn() >= 3) out(['error' => 'slow'], 429);
 
 // one row per name and level: only a better score replaces it
-$db->prepare('INSERT INTO zt_scores (lvl, name, score, wave, ip, created) VALUES (?, ?, ?, ?, ?, NOW())
-  ON DUPLICATE KEY UPDATE wave = IF(VALUES(score) > score, VALUES(wave), wave), ip = VALUES(ip),
+$db->prepare('INSERT INTO zt_scores (lvl, name, score, wave, na, ip, created) VALUES (?, ?, ?, ?, ?, ?, NOW())
+  ON DUPLICATE KEY UPDATE wave = IF(VALUES(score) > score, VALUES(wave), wave), na = IF(VALUES(score) > score, VALUES(na), na), ip = VALUES(ip),
   created = IF(VALUES(score) > score, NOW(), created), score = GREATEST(score, VALUES(score))')
-  ->execute([$lvl, $name, $score, $wave, $ip]);
+  ->execute([$lvl, $name, $score, $wave, $na, $ip]);
 $q = $db->prepare('SELECT COUNT(*) + 1 FROM zt_scores WHERE lvl = ? AND score > (SELECT score FROM (SELECT score FROM zt_scores WHERE lvl = ? AND name = ?) t)');
 $q->execute([$lvl, $lvl, $name]);
 out(['rank' => (int)$q->fetchColumn(), 'top' => top($db, $lvl)]);

@@ -98,13 +98,13 @@ button.alt:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 #guns summary { padding: 12px; cursor: pointer; color: #ffd34d; background: #141722; border: 2px solid #2b3042; }
 #guns summary:focus-visible { outline: 3px solid #fff; }
 #guns details > .gun { margin-top: 8px; }
-.gun { display: grid; grid-template-columns: 64px 1fr auto; gap: 4px 12px; align-items: center; padding: 8px; background: #141722; border: 2px solid #2b3042; }
+.gun { display: grid; grid-template-columns: 64px 1fr 168px; gap: 4px 12px; align-items: center; padding: 8px; background: #141722; border: 2px solid #2b3042; }
 .gun.on { border-color: #ffd34d; }
 .gun.none canvas { filter: brightness(.25); }
 .gun canvas { width: 64px; }
 .gun small { display: block; font-size: 13px; line-height: 1.3; color: #a9b0c8; }
 .gun .btns { display: flex; flex-direction: column; gap: 6px; }
-.gun .btns button { min-width: 108px; padding: 8px; font-size: 14px; }
+.gun .btns button { width: 100%; padding: 8px 6px; font-size: 13px; line-height: 1.25; white-space: normal; }
 .prog { height: 8px; margin-top: 5px; background: #05060a; border: 1px solid #56607e; }
 .prog i { display: block; height: 100%; background: #5fd04a; }
 #skins { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -124,7 +124,7 @@ button.alt:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .item canvas { width: 56px; }
 #won { min-height: 1.4em; text-align: center; }
 #odds { font-size: 13px; line-height: 1.4; color: #a9b0c8; }
-@media (max-width: 420px) { .gun { grid-template-columns: 52px 1fr auto; gap: 4px 8px; } .gun canvas { width: 52px; } .gun .btns button { min-width: 92px; } }
+@media (max-width: 420px) { .gun { grid-template-columns: 52px 1fr 112px; gap: 4px 8px; } .gun canvas { width: 52px; } .gun .btns button { font-size: 12px; } }
 @media (max-height: 460px) { #overlay { gap: 8px; padding: 6px; } #card { gap: 10px; padding: 6px 10px; } #card canvas { height: 72px; } #card h2 { font-size: 17px; } #card p { font-size: 13px; line-height: 1.25; margin-top: 3px; } #btn { font-size: 17px; padding: 8px 20px; } #overlay .row { gap: 8px; } #overlay .alt { font-size: 14px; padding: 8px 10px; } #title { width: min(70%, 260px); } #msg { font-size: 14px; line-height: 1.3; } #goal { font-size: 12px; line-height: 1.3; } }
 @media (max-height: 260px) { #goal { display: none; } #hud, #bar { padding-top: 2px; padding-bottom: 2px; } #word { height: 30px; } #overlay { gap: 6px; } #title { width: 160px; } #card { padding: 6px 10px; } #card canvas { height: 70px; } #card p { font-size: 13px; margin-top: 2px; } #overlay:has(#card:not([hidden])) { flex-direction: row; } #overlay:has(#card:not([hidden])) #msg { display: none; } }
 button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ffd34d; }
@@ -160,7 +160,7 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
     <canvas id="game"></canvas>
     <div id="overlay">
       <canvas id="title"></canvas>
-      <p id="ver">v93</p>
+      <p id="ver">v98</p>
       <p id="msg"></p>
       <div id="card" hidden></div>
       <p id="goal"></p>
@@ -189,6 +189,8 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
     <input id="volume" type="range" min="0" max="100" step="5">
 <button id="fullBtn" class="alt" type="button">TELJES KÉPERNYŐ: KI</button>
     <button id="soundBtn" class="alt" type="button"></button>
+    <button id="accentBtn" class="alt" type="button"></button>
+    <small id="accentInfo">Ékezet nélkül az „a” is jó az „á” helyett, az „o” az „ó, ö, ő” helyett. Telefonon gyorsabb. A ranglistán jelölve lesz, az ÉKEZETVADÁSZ így nem szerezhető meg.</small>
     <button id="tourBtn" class="alt" type="button">MENÜ BEMUTATÓ ÚJRA</button>
   </div></div>
   <div id="prac" hidden><div>
@@ -435,11 +437,12 @@ const TEST3 = TEST4 || (LOCAL && location.search.includes('lvl3'));
 const TEST = TEST3 || (LOCAL && location.search.includes('lvl2'));
 const ALL = LOCAL && location.search.includes('minden'); // ?minden: test account with everything unlocked, own save
 const FRESH = LOCAL && new URLSearchParams(location.search).has('uj'); // ?uj: a brand-new player on every page load, own save, wiped at start
-const SAVE_KEY = FRESH ? 'zombie-type-uj' : ALL ? 'zombie-type-minden' : TEST4 ? 'zombie-type-teszt4' : TEST3 ? 'zombie-type-teszt3' : TEST ? 'zombie-type-teszt' : 'zombie-type';
+const NONULDI = LOCAL && new URLSearchParams(location.search).has('nuldinelkul'); // ?nuldinelkul: LVL 4 open, Nuldi not yet found, wiped on every load
+const SAVE_KEY = NONULDI ? 'zombie-type-nuldinelkul' : FRESH ? 'zombie-type-uj' : ALL ? 'zombie-type-minden' : TEST4 ? 'zombie-type-teszt4' : TEST3 ? 'zombie-type-teszt3' : TEST ? 'zombie-type-teszt' : 'zombie-type';
 let duel = { on: false, over: false, lvl: 1 }; // multiplayer duel; while on, the duel's level is used
 let save = { level: TEST4 ? 4 : TEST3 ? 3 : TEST ? 2 : 1, won2: TEST3, won3: TEST4, won4: false, guns: [1, 0, 0, 0, 0, 0, 0, 0, 0], skins: [0], chars: [], char: -1, perm: [], storySeen: false, story2Seen: false, story3Seen: false, heat: [0, 0, 0, 0], gun: 0, skin: 0, crates: 0, total: 0, seen: [], mute: false, volume: 80, code: '', points: 0, won: false };
 try { // storage can be blocked, for example in an embedded page
-  if (FRESH) localStorage.removeItem(SAVE_KEY);
+  if (FRESH || NONULDI) localStorage.removeItem(SAVE_KEY);
   const old = JSON.parse(localStorage.getItem(SAVE_KEY));
   if (old && Array.isArray(old.guns) && old.guns.length <= GUNS.length && Array.isArray(old.skins)) {
     save = { ...save, ...old };
@@ -449,6 +452,9 @@ save.guns = save.guns.map(n => n || 0); // repairs slots broken to null by the o
 while (save.guns.length < GUNS.length) save.guns.push(0); // fresh saves and saves from before the shotguns get a slot for every gun
 if (ALL) { // test account: every level, gun, skin, character and Nuldi unlocked; tutorials and story chapter 1 stay unseen; chapters 2-5 count as seen so TÖRTÉNET replays all
   Object.assign(save, { won: true, won2: true, won3: true, won4: true, nuldi: true, story2Seen: true, story3Seen: true, story4Seen: true, story5Seen: true, guns: GUNS.map(() => CRAFT), perm: GUNS.map((g, i) => i), skins: FINISH.map((f, i) => i), crates: Math.max(save.crates, 99) });
+}
+if (NONULDI) { // LVL 1-3 won, story up to chapter 5 seen, menu tips seen; guns up to the P90 at 5/5, one FAMAS; no Nuldi
+  Object.assign(save, { level: 4, won: true, won2: true, won3: true, won4: false, nuldi: false, storySeen: true, story2Seen: true, story3Seen: true, story4Seen: true, story5Seen: true, guns: GUNS.map((g, i) => i < RIFLES ? CRAFT : i === RIFLES ? 1 : 0), perm: GUNS.map((g, i) => i).filter(i => i < RIFLES), gun: RIFLES, crates: 10, points: GOAL_POINTS, tourSeen: ['btn', 'lvlBtn', 'endBtn', 'pracBtn', 'storyBtn', 'invBtn', 'mpBtn', 'statBtn', 'achBtn', 'boardBtn', 'setBtn', 'invTip', 'goalTip', 'craftTut'] });
 }
 function store() { save.guns.forEach((n, i) => { if (n >= CRAFT && !save.perm.includes(i)) save.perm.push(i); }); try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 const unlocked = () => save.won || TEST; // LVL 2 and its weapons
@@ -1399,7 +1405,7 @@ function zPos(z) { // left top corner of the zombie sprite
 function kill(z, second) {
   if (!second && !practice && !duel.on) { // deeds for the achievements
     if (z.word.length >= 12 && feat.clean) unlock('long');
-    if (ACCENT.test(z.word) && ++feat.accent >= 50) unlock('accent');
+    if (!loose() && ACCENT.test(z.word) && ++feat.accent >= 50) unlock('accent');
     if (z.type === 'tongue' && z.grab > 0) cnt().tongue++;
     if (z.hp <= 1) { const c = cnt(); if (!c.types.includes(z.type)) c.types.push(z.type); if (z.type === 'tank') c.tank++; if (z.type === 'boss' && !run.bad && grenades === 2) unlock('king'); }
     feat.clean = true;
@@ -1591,8 +1597,9 @@ function findMatch(text) {
 function clearInput() { input.value = ''; matchLen = typedLen = 0; input.classList.remove('bad'); }
 function onType(e) {
   if (state !== 'play') { clearInput(); return; }
-  const raw = input.value.normalize('NFC').toLocaleLowerCase('hu').replace(/õ/g, 'ő').replace(/û/g, 'ű');
-  const text = raw.trimEnd().split(/\s+/).pop();
+  let raw = input.value.normalize('NFC').toLocaleLowerCase('hu').replace(/õ/g, 'ő').replace(/û/g, 'ű');
+  let text = raw.trimEnd().split(/\s+/).pop();
+  if (text && !/\s$/.test(raw)) { const fixed = accentFix(text); if (fixed !== text) { raw = raw.slice(0, raw.length - text.length) + fixed; text = fixed; input.value = raw; } } // without accents: shown and counted as the real word
   let m = text ? findMatch(text) : null;
   if (m && m.part !== text && secretOK(text)) m = null; // a secret word in progress (tölt, gránát...): do not jump to a zombie that matches only its end
   if (text === 'luna' && !lunaUsed) { callLuna(); return; } // easter egg
@@ -1625,7 +1632,7 @@ function start() {
   if (level() === 1 && !duel.on) pickScene(); // a new place of the city every run
   if (level() === 2 && !duel.on) pickMetro(); // another station of the metro every run
   if (level() === 3 && !duel.on) pickHospital(); // another ward of the hospital every run
-  petWave = level() === 4 && !duel.on && !practice && !save.nuldi && Math.random() < PET_CHANCE ? 1 + Math.floor(Math.random() * WAVES.length) : 0; // the pet shop: on one random wave, or not at all
+  petWave = level() === 4 && !duel.on && !practice && !save.nuldi && Math.random() < (NONULDI ? 1 : PET_CHANCE) ? 1 + Math.floor(Math.random() * WAVES.length) : 0; // the pet shop: on one random wave, or not at all
   if (level() === 4 && !duel.on) pickMall(1); // another shop every wave
   zombies = []; corpses = []; parts = []; shot = null; walkT = 0; oldBg = null;
   kills = score = danger = shootT = shots = gotCrates = slime = 0; nextTank = TANK_EVERY; round = 1; introducing = null; lastWord = '';
@@ -1685,7 +1692,7 @@ function endIntro() {
 }
 function menu() {
   endless = false; practice = null; state = 'menu'; walkT = 0; oldBg = null; bomb = luna = null; armed = false; stun = shake = slowT = 0; zombies = []; corpses = []; parts = []; fuse = pickup = cage = null; infect = 0; life = 100; ammo = AMMO; kills = score = danger = slime = 0; hud();
-  show('ZOMBIE TYPE', '#8fc24a', '#33521c', 'Gépeld be a zombik feletti szavakat, mielőtt elérnek!\nAz ékezet is számít.', 'START');
+  show('ZOMBIE TYPE', '#8fc24a', '#33521c', 'Gépeld be a zombik feletti szavakat, mielőtt elérnek!\n' + (loose() ? 'Ékezet nélkül is jó (Beállítások).' : 'Az ékezet is számít (Beállításokban kikapcsolható).'), 'START');
 }
 function chooseLevel(n) { save.level = n; store(); LEVEL = LEVELS[level()]; menu(); buildBackground(); }
 function finishRun() { // all 5 waves (and the boss on LVL 2-3) are done: the run ends with a win
@@ -1763,6 +1770,22 @@ $('storyBtn').addEventListener('click', () => startStory(0, true));
 function toggleSound() { if (save.mute && !save.volume) save.volume = 50; setMute(!save.mute); }
 $('mute').addEventListener('click', toggleSound);
 $('soundBtn').addEventListener('click', () => toggleSound());
+// ---------- Without accents: "a" also counts for "á" and so on; on by default on touch screens, in a duel the host decides ----------
+const TOUCH = matchMedia('(pointer: coarse)').matches;
+const loose = () => duel.on ? !!duel.loose : save.noAccent ?? TOUCH;
+const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+const SECRETS = ['luna', 'gránát', 'tölt', 'nuldi', 'agy'];
+function accentFix(text) { // the typed letters get the accents of the word they begin, so the rest of the game sees the real word
+  if (!loose() || !text) return text;
+  for (let i = 0; i < text.length; i++) {
+    const part = fold(text.slice(i)), z = targets().find(z => !shielded(z) && fold(z.word).startsWith(part)), w = z ? z.word : SECRETS.find(s => i === 0 && fold(s).startsWith(part));
+    if (w) return text.slice(0, i) + w.slice(0, text.length - i);
+  }
+  return text;
+}
+function drawAccent() { $('accentBtn').textContent = 'ÉKEZET NÉLKÜL: ' + (loose() ? 'BE' : 'KI'); }
+$('accentBtn').addEventListener('click', () => { save.noAccent = !loose(); store(); drawAccent(); });
+drawAccent();
 $('volume').addEventListener('input', () => { save.volume = +$('volume').value; setMute(save.volume === 0); });
 $('volume').addEventListener('change', () => sfx('shot', save.gun)); // sample at the new volume
 // Full screen: the whole page, so the menus and the keyboard input stay usable
@@ -2236,7 +2259,7 @@ function drawStats() {
   $('statList').replaceChildren(...list);
 }
 function record() { // the endless run ends: into the table of the 10 best
-  const r = { s: score, w: round, l: level(), d: new Date().toISOString().slice(0, 10) }, t = save.records || (save.records = []);
+  const r = { s: score, w: round, l: level(), d: new Date().toISOString().slice(0, 10), na: loose() }, t = save.records || (save.records = []);
   t.push(r); t.sort((a, b) => b.s - a.s); t.splice(10); store();
   sendScore(r);
   const k = t.indexOf(r);
@@ -2254,7 +2277,7 @@ let boardLvl = 1;
 function toast(text) { const t = $('toast'); t.textContent = text; t.hidden = false; clearTimeout(t.timer); t.timer = setTimeout(() => { t.hidden = true; }, 3500); }
 function sendScore(r) {
   if (!save.nick || r.s <= 0 || TEST || TEST3) return;
-  fetch(SCORE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: save.nick, score: r.s, wave: r.w, lvl: r.l }) })
+  fetch(SCORE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: save.nick, score: r.s, wave: r.w, lvl: r.l, na: r.na ? 1 : 0 }) })
     .then(res => res.json()).then(d => { if (d.rank) toast('Online ranglista: ' + d.rank + '. hely (' + r.l + '. pálya)'); })
     .catch(() => toast('Az online ranglista most nem érhető el.'));
 }
@@ -2264,7 +2287,7 @@ function drawBoard() {
   const lvl = boardLvl;
   fetch(SCORE_API + '?lvl=' + lvl).then(res => res.json()).then(d => {
     if (lvl !== boardLvl) return;
-    const rows = (d.top || []).map((r, k) => { const row = el('div', 'srow' + (r.name === save.nick ? ' me' : '')); row.append(el('span', '', (k + 1) + '. ' + r.name + ' · ' + r.wave + '. hullám'), el('b', '', num(r.score) + ' pont')); return row; });
+    const rows = (d.top || []).map((r, k) => { const row = el('div', 'srow' + (r.name === save.nick ? ' me' : '')); row.append(el('span', '', (k + 1) + '. ' + r.name + ' · ' + r.wave + '. hullám' + (r.na ? ' · ék. nélkül' : '')), el('b', '', num(r.score) + ' pont')); return row; });
     $('boardList').replaceChildren(...(rows.length ? rows : [el('p', '', 'Még senki nincs fent. Légy te az első!')]));
   }).catch(() => $('boardList').replaceChildren(el('p', '', 'Az online ranglista most nem érhető el.')));
 }
@@ -2411,10 +2434,11 @@ function setConn(c) {
   });
 }
 const send = m => { try { if (conn && conn.open) conn.send(m); } catch (e) {} };
-function startDuel(lvl, fromNet) {
+function startDuel(lvl, fromNet, noAcc) {
   practice = null; endless = false;
-  duel.on = true; duel.over = false; duel.lvl = lvl; opp = { hp: 1, wave: 1, score: 0 };
+  duel.on = true; duel.over = false; duel.lvl = lvl; duel.loose = !!noAcc; // the host's accent setting counts for both players opp = { hp: 1, wave: 1, score: 0 };
   LEVEL = LEVELS[lvl]; buildBackground(); $('mp').hidden = true; start();
+  parts.push({ x: W / 2 - 40, y: 60, vx: 0, vy: 0, t: 3, text: duel.loose ? 'PÁRBAJ: ÉKEZET NÉLKÜL' : 'PÁRBAJ: ÉKEZETTEL', c: '#ffd34d' });
   if (fromNet) { pause(true); input.blur(); } // no user gesture here: the FOLYTATÁS tap opens the phone keyboard
 }
 function sendZombie(special) {
@@ -2423,7 +2447,7 @@ function sendZombie(special) {
 }
 function onNet(m) {
   if (!m || typeof m !== 'object') return;
-  if (m.t === 'start' && !isHost) { if (state === 'menu' || !$('mp').hidden) startDuel([1, 2, 3, 4].includes(m.lvl) ? m.lvl : 1, true); }
+  if (m.t === 'start' && !isHost) { if (state === 'menu' || !$('mp').hidden) startDuel([1, 2, 3, 4].includes(m.lvl) ? m.lvl : 1, true, m.na === true); }
   else if (m.t === 'state') opp = { hp: +m.hp || 0, wave: +m.wave || 1, score: +m.score || 0 };
   else if (m.t === 'send' && duel.on && !duel.over && state === 'play' && zombies.length < 9 && (m.type === '' || SEND[3].includes(m.type))) {
     spawn(m.type); parts.push({ x: W / 2 - 30, y: 46, vx: 0, vy: 0, t: 1.4, text: 'AZ ELLENFÉL KÜLDÖTT!', c: '#ff8fa8' });
@@ -2443,7 +2467,7 @@ $('mpBtn').addEventListener('click', openMp);
 $('mpClose').addEventListener('click', closeMp);
 $('mpHost').addEventListener('click', hostRoom);
 $('mpJoin').addEventListener('submit', e => { e.preventDefault(); $('mpCode').blur(); joinRoom(cleanCode($('mpCode').value)); });
-$('mpStart').addEventListener('click', () => { const lvl = level(); send({ t: 'start', lvl }); startDuel(lvl); });
+$('mpStart').addEventListener('click', () => { const lvl = level(), na = loose(); send({ t: 'start', lvl, na }); startDuel(lvl, false, na); });
 
 // ---------- Inventory screen ----------
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
@@ -2467,6 +2491,7 @@ function badge() {
 function drawInv() {
   $('crates').textContent = save.crates;
   $('open').disabled = spinning || !save.crates;
+  let craftMarked = false;
   const rows = GUNS.slice(0, gunCount()).map((gun, i) => {
     const n = save.guns[i], row = el('div', 'gun' + (save.gun === i ? ' on' : '') + (n ? '' : ' none'));
     const mid = el('div', '', gun.name + ' × ' + n), btns = el('div', 'btns');
@@ -2477,7 +2502,10 @@ function drawInv() {
     if (i < gunCount() - 1) {
       const p = el('div', 'prog'), bar = el('i'); bar.style.width = Math.min(100, n / CRAFT * 100) + '%'; p.append(bar);
       mid.append(el('small', '', Math.min(n, CRAFT) + '/' + CRAFT + ' a következőhöz: ' + GUNS[i + 1].name), p);
-      btns.append(button('CSERE ' + CRAFT + '=1', () => { if (craft(i)) { sfx('craft'); $('won').textContent = 'Új fegyver: ' + GUNS[i + 1].name; changed(); } }, n < CRAFT));
+      if (n >= CRAFT) mid.append(el('small', 'craftNote', 'Craft: ' + CRAFT + ' db ' + gun.name + ' helyett 1 ' + GUNS[i + 1].name + '. A ' + gun.name + ' végleg a tiéd marad.'));
+      const cb = button(CRAFT + '× → 1× ' + GUNS[i + 1].name, () => { if (craft(i)) { sfx('craft'); $('won').textContent = 'Új fegyver: ' + GUNS[i + 1].name; changed(); } }, n < CRAFT);
+      if (n >= CRAFT && !craftMarked) { cb.id = 'craftBtn'; craftMarked = true; } // the first gun ready to craft: Luna points at it
+      btns.append(cb);
     }
     row.append(gunIcon(i, save.skin), mid, btns); return row;
   });
@@ -2487,6 +2515,7 @@ function drawInv() {
     fold.append(el('summary', '', level() === 4 ? 'Fegyverek az 1–3. pályáról' : level() === 3 ? 'Fegyverek az 1–2. pályáról' : 'Pisztolyok az 1. pályáról'), ...old); rows.push(fold);
   }
   $('guns').replaceChildren(...rows);
+  setTimeout(craftTour, 300);
   $('skins').replaceChildren(...FINISH.map((f, i) => {
     const has = save.skins.includes(i), b = button('', () => { save.skin = i; changed(); }, !has);
     if (save.skin === i) b.classList.add('on');
@@ -2760,13 +2789,30 @@ function tourShow() {
   box.style.left = Math.max(6, Math.min(innerWidth - bw - 6, r.left + r.width / 2 - bw / 2)) + 'px';
   $('tourNext').focus();
 }
+// Craft lesson: the first time a gun is ready to craft, Luna explains the button inside FEGYVEREK
+function craftTour() {
+  const b = $('craftBtn');
+  if (!b || tourOn() || $('inv').hidden || (save.tourSeen || []).includes('craftTut')) return;
+  const fold = b.closest('details'); if (fold && !fold.open) fold.open = true; // the button may sit among the folded old guns
+  b.scrollIntoView({ block: 'center' });
+  const row = b.closest('.gun'), from = row.querySelector('div').firstChild.textContent.split(' × ')[0], to = b.textContent.split('1× ')[1];
+  tourSteps = [
+    ['craftBtn', '<b>CRAFT</b>: van ' + CRAFT + ' egyforma fegyvered: ' + from + '!', 'craftTut'],
+    ['craftBtn', 'Ezzel a gombbal az ' + CRAFT + ' darabot 1 erősebb fegyverre cseréled: <b>' + to + '</b>.', 'craftTut'],
+    ['craftBtn', 'Nem veszítesz semmit: a(z) ' + from + ' végleg a tiéd marad, a csere után is választhatod.', 'craftTut']
+  ];
+  tourI = 0; tourNew = false;
+  const c = $('tourCat').getContext('2d'); c.clearRect(0, 0, 18, 13); c.drawImage(CAT[0], 0, 0);
+  $('tour').hidden = false; setTimeout(tourShow, 50);
+}
 function tourEnd() {
+  const craftTut = tourSteps.some(s => s[2] === 'craftTut');
   save.tourSeen = [...new Set([...(save.tourSeen || []), ...tourSteps.map(s => s[2] || s[0])])]; store(); // tips are kept by their own key
-  $('tour').hidden = true; tourSteps = []; $('btn').focus();
+  $('tour').hidden = true; tourSteps = []; (craftTut ? $('craftBtn') || $('btn') : $('btn')).focus();
 }
 function tourStep() { if (++tourI < tourSteps.length) tourShow(); else tourEnd(); }
 $('tourNext').addEventListener('click', tourStep);
-$('tourSkip').addEventListener('click', () => { tourSteps = [...tourSteps, ...TOUR.filter(([id]) => !$(id).hidden)]; tourEnd(); });
+$('tourSkip').addEventListener('click', () => { if (!tourSteps.some(s => s[2] === 'craftTut')) tourSteps = [...tourSteps, ...TOUR.filter(([id]) => !$(id).hidden)]; tourEnd(); });
 $('tour').addEventListener('click', e => { if (e.target === $('tour')) tourStep(); });
 addEventListener('keydown', e => { // while the tour is open, its keys only: the game must not start under it
   if (!tourOn()) return;
