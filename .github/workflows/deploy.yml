@@ -29,7 +29,7 @@ jobs:
     needs: build
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: [self-hosted, zombie-type]
-    environment: production
+    environment: cloudflare token
     steps:
       - uses: actions/checkout@v4
 
