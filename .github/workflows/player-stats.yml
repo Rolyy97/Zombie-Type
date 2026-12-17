@@ -1,0 +1,53 @@
+name: Player stats
+
+# Every night (and by hand) writes STATS.md: how many different players started a run each day.
+# The counts come from the zt_plays table that api/ping.php fills.
+on:
+  schedule:
+    - cron: "5 23 * * *"   # 23:05 UTC = 00:05 Budapest (winter)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: zombie-type-stats
+  cancel-in-progress: false
+
+jobs:
+  stats:
+    runs-on: [self-hosted, zombie-type]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Read the counts
+        run: |
+          db=$(docker ps -q -f label=com.docker.compose.project=zombie-type -f label=com.docker.compose.service=db)
+          [ -n "$db" ] || { echo "Database container not running"; exit 1; }
+          q() { docker exec -e Q="$1" "$db" sh -c 'mariadb -uzombie -p"$MARIADB_PASSWORD" zombie_type -N -B -e "$Q"'; }
+          q "CREATE TABLE IF NOT EXISTS zt_plays (day DATE NOT NULL, pid CHAR(64) NOT NULL, src VARCHAR(8) NOT NULL, runs INT NOT NULL DEFAULT 1, PRIMARY KEY (day, pid)) DEFAULT CHARSET=utf8mb4" >/dev/null
+          {
+            echo "# Zombie Type - players per day"
+            echo
+            echo "Different players (devices) who started at least one run, last 60 days. Updated $(date -u '+%Y-%m-%d %H:%M') UTC."
+            echo
+            echo "| Day | Players | zombie.flongyo.com | itch.io | Runs |"
+            echo "|---|---:|---:|---:|---:|"
+            q "SELECT day, COUNT(*), SUM(src='web'), SUM(src='itch'), SUM(runs) FROM zt_plays WHERE day > CURDATE() - INTERVAL 60 DAY GROUP BY day ORDER BY day DESC" \
+              | awk -F'\t' '{ printf "| %s | %s | %s | %s | %s |\n", $1, $2, $3, $4, $5 }'
+            echo
+            echo "All time: $(q 'SELECT COUNT(DISTINCT pid) FROM zt_plays') different players, $(q 'SELECT COALESCE(SUM(runs),0) FROM zt_plays') runs."
+          } > STATS.md
+          cat STATS.md
+          echo '```' >> "$GITHUB_STEP_SUMMARY"; cat STATS.md >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit STATS.md
+        run: |
+          git diff --quiet -- STATS.md && git ls-files --error-unmatch STATS.md >/dev/null 2>&1 && { echo "No change"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add STATS.md
+          git commit -m "Player stats $(date -u +%F) [skip ci]"
+          git push origin HEAD:main

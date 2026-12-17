@@ -165,7 +165,7 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
     <canvas id="game"></canvas>
     <div id="overlay">
       <canvas id="title"></canvas>
-      <p id="ver">v110.2</p>
+      <p id="ver">v110.3</p>
       <p id="msg"></p>
       <div id="card" hidden></div>
       <p id="goal"></p>
@@ -1699,6 +1699,7 @@ function show(title, color, shade, msg, btn) {
   $('quitBtn').hidden = !(state === 'paused' || (!duel.on && ['over', 'done'].includes(state))); $('quitBtn').textContent = state === 'paused' ? 'KILÉPÉS' : 'FŐMENÜ'; badge();
 }
 function start() {
+  ping();
   if (level() === 1 && !duel.on) pickScene(); // a new place of the city every run
   if (level() === 2 && !duel.on) pickMetro(); // another station of the metro every run
   if (level() === 3 && !duel.on) pickHospital(); // another ward of the hospital every run
@@ -2345,6 +2346,15 @@ $('endBtn').addEventListener('click', () => { endless = true; start(); });
 // ---------- Online scoreboard: the best endless runs per level, on the server ----------
 const SCORE_REMOTE = 'https://zombie.flongyo.com/api/score.php'; // used only when the game runs on itch.io
 const SCORE_API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? '/zombie-type/api/score.php' : /(^|\.)itch\.(zone|io)$/.test(location.hostname) ? SCORE_REMOTE : 'api/score.php';
+const PING_API = SCORE_API.replace('score.php', 'ping.php');
+function ping() { // counts players per day on the server: a random id for this device, no name; test modes (?...) are not counted
+  if (location.search) return;
+  try {
+    let id = localStorage.getItem('zt_pid');
+    if (!/^[a-z0-9]{16,40}$/.test(id || '')) { id = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => (b % 36).toString(36)).join(''); localStorage.setItem('zt_pid', id); }
+    fetch(PING_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }), keepalive: true }).catch(() => {});
+  } catch (e) {}
+}
 let boardLvl = 1;
 function toast(text) { const t = $('toast'); t.textContent = text; t.hidden = false; clearTimeout(t.timer); t.timer = setTimeout(() => { t.hidden = true; }, 3500); }
 const BAD_STEMS = ['fasz', 'geci', 'kurv', 'picsa', 'punci', 'buzi', 'kocsog', 'basz', 'bazmeg', 'bazd', 'segfej', 'seglyuk', 'anyad', 'ribanc', 'nyomorek', 'csicska', 'hitler', 'nazi', 'fuck', 'shit', 'cunt', 'dick', 'pusy', 'bitch', 'whore', 'slut', 'niger', 'niga', 'fagot', 'retard', 'penis', 'porn'], BAD_WHOLE = ['pina']; // the same list as api/score.php
