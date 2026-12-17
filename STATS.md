@@ -1,6 +1,6 @@
 # Zombie Type - players per day
 
-Different players (devices) who started at least one run, last 60 days. Updated 2026-12-17 11:12 UTC.
+Different players (devices) who started at least one run, last 60 days. Updated 2026-12-17 11:14 UTC.
 
 | Day | Players | zombie.flongyo.com | itch.io | Runs |
 |---|---:|---:|---:|---:|
