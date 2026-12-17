@@ -117,6 +117,7 @@ button.alt:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 #skins canvas { width: 48px; }
 #look { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 #look > canvas { grid-column: 1 / -1; width: 114px; justify-self: center; image-rendering: pixelated; }
+.soon { opacity: .55; cursor: default; letter-spacing: .5px; }
 .lookrow { display: flex; align-items: center; gap: 6px; font-size: 13px; }
 .lookrow button { padding: 2px 8px; }
 .lookval { display: inline-block; min-width: 70px; height: 16px; text-align: center; border: 1px solid #4a4a5c; }
@@ -137,6 +138,27 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
 #fsBtn { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
 #fsBtn[hidden] { display: none; }
 #fsBtn svg { pointer-events: none; }
+#overlay.main { background: rgba(5, 9, 6, .8); }
+#overlay.main::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse 60% 40% at 25% 75%, rgba(120, 170, 90, .13), transparent 70%), radial-gradient(ellipse 50% 35% at 75% 35%, rgba(120, 170, 90, .1), transparent 70%); background-size: 200% 200%; animation: fog 16s ease-in-out infinite alternate; }
+@keyframes fog { from { background-position: 0% 0%; } to { background-position: 100% 60%; } }
+#overlay.main .row button.alt { position: relative; text-align: left; padding-left: 30px; background: #141a14; border-color: #2f3d2a; transition: border-color .12s, background .12s; }
+#overlay.main .row button.alt::before { content: '>'; position: absolute; left: 12px; color: #a3e36b; opacity: 0; }
+#overlay.main.typing .row button.alt::after { content: attr(data-k); position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 11px; font-weight: normal; color: #5b6b52; }
+#overlay.main .row button.alt:hover, #overlay.main .row button.alt:focus-visible { border-color: #a3e36b; background: #1b2a14; color: #eaffd9; }
+#overlay.main .row button.alt:hover::before, #overlay.main .row button.alt:focus-visible::before { opacity: 1; }
+#overlay.main .row button.alt.typed { background: #3d6b1f; border-color: #c8ff8a; }
+#overlay.main .row button.alt.pulse { border-color: #ffd34d; }
+#jatekBtn, #profilBtn, #subBack, #menuType, #tip { display: none; }
+#overlay.main:not([data-sub]) .g-main:not([hidden]) { display: block; }
+#overlay.main[data-sub] #btn, #overlay.main[data-sub] #lvlBtn, #overlay.main[data-sub] #invBtn, #overlay.main[data-sub] #setBtn { display: none; }
+#overlay.main:not([data-sub="jatek"]) .g-jatek, #overlay.main:not([data-sub="profil"]) .g-profil { display: none; }
+#overlay.main[data-sub] #subBack { display: block; order: 99; color: #a9b0c8; }
+#overlay.main #jatekBtn { order: 1; } #overlay.main #profilBtn { order: 5; }
+#overlay.main.typing #menuType { display: block; min-height: 1.2em; font-size: 14px; color: #a3e36b; }
+#overlay.main #menuType::after { content: '\258C'; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+#overlay.main #tip { display: block; max-width: 30em; font-size: 12px; color: #6f7d66; }
+@media (max-height: 460px) { #overlay.main #tip { display: none; } }
 #tour { position: fixed; inset: 0; z-index: 50; }
 #tour[hidden] { display: none; }
 #tourHole { position: fixed; border: 3px solid #ffd34d; box-shadow: 0 0 0 9999px rgba(3, 4, 9, .78); pointer-events: none; transition: all .25s; }
@@ -165,24 +187,30 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
     <canvas id="game"></canvas>
     <div id="overlay">
       <canvas id="title"></canvas>
-      <p id="ver">v110.3</p>
+      <p id="ver">v110.4</p>
       <p id="msg"></p>
       <div id="card" hidden></div>
       <p id="goal"></p>
       <div class="row">
         <button id="btn" type="button">START</button>
-        <button id="lvlBtn" class="alt" type="button" hidden></button>
-        <button id="endBtn" class="alt" type="button" hidden>VÉGTELEN MÓD</button>
-        <button id="pracBtn" class="alt" type="button" hidden>GYAKORLÁS</button>
+        <button id="lvlBtn" class="alt" data-k="palya" type="button" hidden></button>
+        <button id="soonBtn" class="alt soon" type="button" disabled hidden>🔒 4. PÁLYA · HAMAROSAN</button>
+        <button id="endBtn" class="alt g-jatek" data-k="vegtelen" type="button" hidden>VÉGTELEN MÓD</button>
+        <button id="pracBtn" class="alt g-jatek" data-k="gyakorlas" type="button" hidden>GYAKORLÁS</button>
         <button id="quitBtn" class="alt" type="button" hidden>KILÉPÉS</button>
-        <button id="storyBtn" class="alt" type="button" hidden>TÖRTÉNET</button>
-        <button id="mpBtn" class="alt" type="button">PÁRBAJ</button>
-        <button id="invBtn" class="alt" type="button">FEGYVEREK</button>
-        <button id="statBtn" class="alt" type="button" hidden>STATISZTIKA</button>
-        <button id="achBtn" class="alt" type="button" hidden>TELJESÍTMÉNYEK</button>
-        <button id="boardBtn" class="alt" type="button" hidden>RANGLISTA</button>
-        <button id="setBtn" class="alt" type="button">BEÁLLÍTÁSOK</button>
+        <button id="storyBtn" class="alt g-jatek" data-k="tortenet" type="button" hidden>TÖRTÉNET</button>
+        <button id="jatekBtn" class="alt g-main" data-k="jatek" type="button">JÁTÉKMÓDOK ›</button>
+        <button id="mpBtn" class="alt g-jatek" data-k="parbaj" type="button">PÁRBAJ</button>
+        <button id="invBtn" class="alt" data-k="fegyver" type="button">FEGYVEREK</button>
+        <button id="profilBtn" class="alt g-main" data-k="profil" type="button">PROFIL ›</button>
+        <button id="statBtn" class="alt g-profil" data-k="stat" type="button" hidden>STATISZTIKA</button>
+        <button id="achBtn" class="alt g-profil" data-k="teljesitmeny" type="button" hidden>TELJESÍTMÉNYEK</button>
+        <button id="boardBtn" class="alt g-profil" data-k="ranglista" type="button" hidden>RANGLISTA</button>
+        <button id="setBtn" class="alt" data-k="beallitas" type="button">BEÁLLÍTÁSOK</button>
+        <button id="subBack" class="alt" data-k="vissza" type="button">‹ VISSZA</button>
       </div>
+      <p id="menuType" aria-live="polite"></p>
+      <p id="tip"></p>
     </div>
   </div>
   <div id="bar">
@@ -449,13 +477,14 @@ const TEST = TEST3 || (LOCAL && location.search.includes('lvl2'));
 const ALL = LOCAL && location.search.includes('minden'); // ?minden: test account with everything unlocked, own save
 const FRESH = LOCAL && new URLSearchParams(location.search).has('uj'); // ?uj: a brand-new player on every page load, own save, wiped at start
 const NONULDI = LOCAL && new URLSearchParams(location.search).has('nuldinelkul'); // ?nuldinelkul: LVL 4 open, Nuldi not yet found, wiped on every load
+const L3DONE = LOCAL && new URLSearchParams(location.search).has('lvl3kesz'); // ?lvl3kesz: LVL 1-3 won, P90 at 5/5, story after LVL 3 seen: what a player sees before LVL 4 comes out; wiped on every load
 const DUALTEST = LOCAL && new URLSearchParams(location.search).has('dual'); // ?dual: one craft away from the 5th Dual Beretta, wiped on every load
-const SAVE_KEY = DUALTEST ? 'zombie-type-dual' : NONULDI ? 'zombie-type-nuldinelkul' : FRESH ? 'zombie-type-uj' : ALL ? 'zombie-type-minden' : TEST4 ? 'zombie-type-teszt4' : TEST3 ? 'zombie-type-teszt3' : TEST ? 'zombie-type-teszt' : 'zombie-type';
+const SAVE_KEY = L3DONE ? 'zombie-type-lvl3kesz' : DUALTEST ? 'zombie-type-dual' : NONULDI ? 'zombie-type-nuldinelkul' : FRESH ? 'zombie-type-uj' : ALL ? 'zombie-type-minden' : TEST4 ? 'zombie-type-teszt4' : TEST3 ? 'zombie-type-teszt3' : TEST ? 'zombie-type-teszt' : 'zombie-type';
 let PARTNER = null, partnerShot = 0, partnerFace = 1; // the other player's sprite in the co-op mode, its recoil timer and facing
 let duel = { on: false, over: false, lvl: 1, coop: false }; // multiplayer duel; while on, the duel's level is used
 let save = { level: TEST4 ? 4 : TEST3 ? 3 : TEST ? 2 : 1, won2: TEST3, won3: TEST4, won4: false, guns: [1, 0, 0, 0, 0, 0, 0, 0, 0], skins: [0], chars: [], char: -1, perm: [], storySeen: false, story2Seen: false, story3Seen: false, heat: [0, 0, 0, 0], gun: 0, skin: 0, crates: 0, total: 0, seen: [], mute: false, volume: 80, code: '', points: 0, won: false };
 try { // storage can be blocked, for example in an embedded page
-  if (FRESH || NONULDI || DUALTEST) localStorage.removeItem(SAVE_KEY);
+  if (FRESH || NONULDI || DUALTEST || L3DONE) localStorage.removeItem(SAVE_KEY);
   const old = JSON.parse(localStorage.getItem(SAVE_KEY));
   if (old && Array.isArray(old.guns) && old.guns.length <= GUNS.length && Array.isArray(old.skins)) {
     save = { ...save, ...old };
@@ -469,6 +498,9 @@ if (ALL) { // test account: every level, gun, skin, character and Nuldi unlocked
 if (NONULDI) { // LVL 1-3 won, story up to chapter 5 seen, menu tips seen; guns up to the P90 at 5/5, one FAMAS; no Nuldi
   Object.assign(save, { level: 4, won: true, won2: true, won3: true, won4: false, nuldi: false, storySeen: true, story2Seen: true, story3Seen: true, story4Seen: true, story5Seen: true, guns: GUNS.map((g, i) => i < RIFLES ? CRAFT : i === RIFLES ? 1 : 0), perm: GUNS.map((g, i) => i).filter(i => i < RIFLES), gun: RIFLES, crates: 10, points: GOAL_POINTS, tourSeen: ['btn', 'lvlBtn', 'endBtn', 'pracBtn', 'storyBtn', 'invBtn', 'mpBtn', 'statBtn', 'achBtn', 'boardBtn', 'setBtn', 'invTip', 'goalTip', 'craftTut'] });
 }
+if (L3DONE) { // LVL 1-3 won, guns up to the P90 at 5/5, chapters 1-4 seen (TÖRTÉNET replays the FOLYT. KÖV. ending), menu tips seen
+  Object.assign(save, { level: 3, won: true, won2: true, won3: true, won4: false, storySeen: true, story2Seen: true, story3Seen: true, story4Seen: true, ranOnce: true, guns: GUNS.map((g, i) => i < RIFLES ? CRAFT : 0), perm: GUNS.map((g, i) => i).filter(i => i < RIFLES), gun: RIFLES - 1, crates: 3, points: GOAL_POINTS, tourSeen: ['btn', 'lvlBtn', 'endBtn', 'pracBtn', 'storyBtn', 'invBtn', 'mpBtn', 'statBtn', 'achBtn', 'boardBtn', 'setBtn', 'invTip', 'goalTip', 'craftTut', 'jatekBtn', 'profilBtn'] });
+}
 if (DUALTEST) { // LVL 1: points goal reached, Dual Beretta 4/5, Desert Eagle 5/5 ready to craft into the 5th; the craft lesson stays unseen
   Object.assign(save, { level: 1, storySeen: true, ranOnce: true, points: GOAL_POINTS, guns: GUNS.map((g, i) => [1, 0, 0, CRAFT, CRAFT - 1][i] || 0), perm: [3], gun: 3, seen: ['goal', 'runs', 'grenade', 'runner', 'fat', 'tongue', 'tank', 'kidobo'], tourSeen: ['btn', 'lvlBtn', 'endBtn', 'pracBtn', 'storyBtn', 'invBtn', 'mpBtn', 'statBtn', 'achBtn', 'boardBtn', 'setBtn', 'invTip', 'goalTip'] });
 }
@@ -476,7 +508,8 @@ function store() { save.guns.forEach((n, i) => { if (n >= CRAFT && !save.perm.in
 const unlocked = () => save.won || TEST; // LVL 2 and its weapons
 const full = i => save.perm.includes(i) || save.guns[i] >= CRAFT; // the strongest gun counts only at 5/5
 const unlocked3 = () => (save.won2 && full(8)) || TEST3; // LVL 3 and the SMGs: the boss of LVL 2 and its strongest gun, the XM1014
-const unlocked4 = () => (save.won3 && full(12)) || TEST4; // LVL 4 and the rifles: the boss of LVL 3 and its strongest gun, the P90
+const LVL4_SOON = true; // LVL 4 is not released yet: locked with HAMAROSAN for everyone; ?lvl4 and ?minden still open it on localhost
+const unlocked4 = () => (!LVL4_SOON && save.won3 && full(12)) || TEST4 || (LVL4_SOON && ALL); // LVL 4 and the rifles: the boss of LVL 3 and its strongest gun, the P90
 const level = () => duel.on ? duel.lvl : save.level === 4 && unlocked4() ? 4 : save.level >= 3 && unlocked3() ? 3 : save.level >= 2 && unlocked() ? 2 : 1;
 const gunCount = () => unlocked4() ? GUNS.length : unlocked3() ? RIFLES : unlocked() ? SMGS : PISTOLS;
 const baseGun = () => [0, 0, 4, 8, 12][level()]; // what every zombie drops
@@ -695,6 +728,50 @@ const SFX = {
   shutter() { noise(0, .9, 'bandpass', 500, 300, .6, 2); for (let k = 0; k < 8; k++) click(k * .1, .25); },
   mutate() { growl({ dur: .7, pitch: [100, 400, 80], vowel: [400, 1600, 300], rough: 60, gain: .7 }); }
 };
+// ---------- Menu music: soft chiptune drum and bass (v114) ----------
+const MUS_BPM = 172, MUS_STEP = 60 / MUS_BPM / 4, MUS_VOL = .55;
+const MUS_ROOT = [57, 53, 48, 55], MUS_CHORD = [[0, 3, 7, 10], [0, 4, 7, 11], [0, 4, 7, 9], [0, 2, 7, 10]]; // Am7, Fmaj7, C6, Gsus: one bar each
+const MUS_KICK = [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0], MUS_SNARE = [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1];
+const MUS_BASS = [0, -1, -1, 0, -1, -1, 0, -1, -1, -1, 0, -1, 7, -1, 5, -1]; // semitones from the root, -1 = hold
+let mus = null;
+const midiHz = n => 440 * 2 ** ((n - 69) / 12);
+function musVoice(t, dur, type, hz, gain, to, glide) {
+  const o = ac.createOscillator(), e = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(hz, t); if (glide) o.frequency.exponentialRampToValueAtTime(glide, t + dur);
+  e.gain.setValueAtTime(.0001, t); e.gain.exponentialRampToValueAtTime(gain, t + .005); e.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(e); e.connect(to); o.start(t); o.stop(t + dur + .02);
+}
+function musHit(t, dur, kind, freq, gain, to) {
+  const n = ac.createBufferSource(), fl = ac.createBiquadFilter(), e = ac.createGain();
+  n.buffer = hiss; fl.type = kind; fl.frequency.value = freq; fl.Q.value = .8;
+  e.gain.setValueAtTime(gain, t); e.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  n.connect(fl); fl.connect(e); e.connect(to); n.start(t, Math.random()); n.stop(t + dur + .02);
+}
+function musStep(i, t) {
+  const st = i % 16, bar = Math.floor(i / 16) % 4, root = MUS_ROOT[bar], chord = MUS_CHORD[bar], m = mus;
+  if (MUS_KICK[st] || (st === 7 && bar % 2)) musVoice(t, .22, 'sine', 140, .9, m.dry, 42); // kick
+  if (MUS_SNARE[st]) { const ghost = st === 15; musHit(t, ghost ? .05 : .14, 'bandpass', 1900, ghost ? .12 : .45, m.dry); if (!ghost) musVoice(t, .08, 'triangle', 220, .25, m.dry, 160); } // snare
+  if (st % 2 === 0) musHit(t, .025, 'highpass', 7500, st % 4 === 2 ? .1 : .05, m.dry); // hats
+  const b = MUS_BASS[st]; if (b >= 0) { const hz = midiHz(root - 24 + b); musVoice(t, MUS_STEP * 3, 'square', hz, .16, m.bass); musVoice(t, MUS_STEP * 3, 'square', hz * 1.006, .12, m.bass); } // detuned chip bass
+  if (st % 2 === 1 || bar === 3) musVoice(t, MUS_STEP * .9, 'square', midiHz(root + 12 + chord[(i >> 1) % 4]), .05, m.wet); // soft pulse arp
+  if (st === 0) for (const n of chord.slice(0, 3)) musVoice(t, MUS_STEP * 15, 'triangle', midiHz(root + n), .04, m.wet); // pad
+}
+function musicTick() { // called every frame: plays in the main menu, fades out elsewhere
+  if (!ac || ac.state !== 'running') return;
+  const want = state === 'menu' && !$('overlay').hidden && !duel.on && !save.mute;
+  if (!mus) {
+    if (!want) return;
+    const g = ac.createGain(), tone = ac.createBiquadFilter(), bass = ac.createBiquadFilter(), echo = ac.createDelay(1), fb = ac.createGain(), wet = ac.createGain(), dry = ac.createGain();
+    g.gain.value = .0001; tone.type = 'lowpass'; tone.frequency.value = 3800; g.connect(tone); tone.connect(out); // no harsh highs
+    bass.type = 'lowpass'; bass.frequency.value = 420; bass.Q.value = 2; bass.connect(g);
+    dry.connect(g); wet.connect(g); wet.connect(echo); echo.delayTime.value = MUS_STEP * 3; echo.connect(fb); fb.gain.value = .3; fb.connect(echo); fb.connect(g);
+    mus = { g, bass, wet, dry, i: 0, t: ac.currentTime + .1, on: false };
+  }
+  if (want !== mus.on) { mus.on = want; mus.g.gain.setTargetAtTime(want ? MUS_VOL : .0001, ac.currentTime, want ? .6 : .25); if (want) { mus.t = Math.max(mus.t, ac.currentTime + .05); } }
+  if (!mus.on) return;
+  if (mus.t < ac.currentTime) mus.t = ac.currentTime + .05; // the tab slept: start again cleanly
+  while (mus.t < ac.currentTime + .15) { try { musStep(mus.i, mus.t); } catch (e) { if (!mus.err) { mus.err = true; console.error(e); } } mus.i++; mus.t += MUS_STEP; }
+}
 function sfx(name, ...args) {
   if (!ac || save.mute || ac.state === 'suspended') return;
   try { SFX[name](...args); } catch (e) {} // sound must never stop the game
@@ -1447,7 +1524,7 @@ function typo() { // returns true if the infection killed the player
   return false;
 }
 const maxZombies = () => practice ? 3 : endless ? Math.min(10, LEVEL.startCount + round) : Math.min(7, LEVEL.startCount + Math.min(round, WAVES.length));
-const playerX = () => level() === 2 ? Math.round(W / 2) - 12 : Math.max(2, Math.round(W * .06));
+const playerX = () => level() === 2 && state !== 'menu' ? Math.round(W / 2) - 12 : Math.max(2, Math.round(W * .06));
 function zPos(z) { // left top corner of the zombie sprite
   const near = playerX() + 25 + z.lane * 4 + typeOf(z).w - 24;
   const mirror = 2 * (playerX() + 12) - near - 24; // the same spot on the left
@@ -1766,6 +1843,7 @@ function endIntro() {
 function menu() {
   endless = false; practice = null; state = 'menu'; walkT = 0; oldBg = null; bomb = luna = null; armed = false; stun = shake = slowT = 0; zombies = []; corpses = []; parts = []; fuse = pickup = cage = null; infect = 0; life = 100; ammo = AMMO; kills = score = danger = slime = 0; hud();
   show('ZOMBIE TYPE', '#8fc24a', '#33521c', 'Gépeld be a zombik feletti szavakat, mielőtt elérnek!\n' + (loose() ? 'Ékezet nélkül is jó (Beállítások).' : 'Az ékezet is számít (Beállításokban kikapcsolható).'), 'START');
+  setSub(''); $('tip').textContent = 'Túlélőtipp: ' + randTip();
 }
 function chooseLevel(n) { save.level = n; store(); LEVEL = LEVELS[level()]; menu(); buildBackground(); }
 function finishRun() { // all 5 waves (and the boss on LVL 2-3) are done: the run ends with a win
@@ -1819,12 +1897,42 @@ addEventListener('keydown', e => {
   if (!$('achs').hidden) { if (e.key === 'Escape') closeAch(); return; }
   if (!$('inv').hidden) { if (e.key === 'Escape') closeInv(); return; }
   if (!$('mp').hidden) { if (e.key === 'Escape') closeMp(); return; }
-  if (e.target === $('invBtn') || e.target === $('mpBtn') || e.target === $('quitBtn') || e.target === $('storyBtn') || e.target === $('pauseBtn') || e.target === $('lvlBtn') || e.target === $('setBtn') || e.target === $('statBtn') || e.target === $('endBtn') || e.target === $('pracBtn') || e.target === $('achBtn') || e.target === $('boardBtn') || e.target === $('mute') || e.target === $('fsBtn')) return;
+  if (MENU_TYPING && menuKey(e)) return; // a menu command typed in the main menu (off for now)
+  if (state === 'menu' && $('overlay').dataset.sub && (e.key === 'Escape' || (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)))) { e.preventDefault(); if (e.key === 'Escape') $('subBack').click(); return; } // in a submenu: Esc goes back, Enter only presses a button
+  if (e.target === $('invBtn') || e.target === $('mpBtn') || e.target === $('quitBtn') || e.target === $('storyBtn') || e.target === $('pauseBtn') || e.target === $('lvlBtn') || e.target === $('setBtn') || e.target === $('jatekBtn') || e.target === $('profilBtn') || e.target === $('subBack') || e.target === $('statBtn') || e.target === $('endBtn') || e.target === $('pracBtn') || e.target === $('achBtn') || e.target === $('boardBtn') || e.target === $('mute') || e.target === $('fsBtn')) return;
   if (e.key === 'Enter' && state !== 'play') { e.preventDefault(); if (!e.repeat && (!['over', 'won', 'done', 'duelEnd'].includes(state) || performance.now() - overAt > 400)) action(); }
-  if (e.key === 'Escape') { if (state === 'story') endStory(); else clearInput(); }
+  if (e.key === 'Escape') { if (state === 'story') endStory(); else if (state === 'menu' && $('overlay').dataset.sub) setSub(''); else clearInput(); }
 });
 $('lvlBtn').addEventListener('click', () => chooseLevel(level() % (unlocked4() ? 4 : unlocked3() ? 3 : 2) + 1));
 $('stage').addEventListener('mousedown', e => { if (state === 'play') e.preventDefault(); }); // keep focus
+
+// ---------- Main menu: submenus and typed commands (v111) ----------
+function setSub(s) { // '' = top level, 'jatek' / 'profil' = a submenu
+  const o = $('overlay');
+  if (s) o.dataset.sub = s; else delete o.dataset.sub;
+  $('menuType').dataset.buf = ''; $('menuType').textContent = '';
+  if (s) { const b = [...document.querySelectorAll('.g-' + s)].find(x => !x.hidden); if (b) b.focus(); setTimeout(tourCheck, 300); } // ÚJ! tips for the buttons inside
+}
+function randTip() {
+  const t = ['Gépelj gyorsan, de pontosan: a hibátlan pálya jutalmat ér.', 'A FEGYVEREK menüben ' + CRAFT + ' egyforma fegyverből egy erősebbet craftolhatsz.', 'A gyakorlásban nem halhatsz meg: ott gyakorold a nehéz betűket.', 'Az Esc törli a félbehagyott szót.', 'A végtelen módban hullám hullám után nő a tét.', 'A ládákból ritka skinek is eshetnek.'];
+  return t[Math.floor(Math.random() * t.length)];
+}
+const MENU_TYPING = false; // the typed menu is parked (user, v112)
+const MENU_CMD = { start: 'btn', palya: 'lvlBtn', jatek: 'jatekBtn', vegtelen: 'endBtn', gyakorlas: 'pracBtn', tortenet: 'storyBtn', parbaj: 'mpBtn', fegyver: 'invBtn', profil: 'profilBtn', stat: 'statBtn', teljesitmeny: 'achBtn', ranglista: 'boardBtn', beallitas: 'setBtn', vissza: 'subBack' };
+function menuKey(e) { // letters typed in the main menu pick a menu item by its name, accents optional
+  if (state !== 'menu' || $('overlay').hidden || tourOn() || e.ctrlKey || e.metaKey || e.altKey) return false;
+  const line = $('menuType'); let buf = line.dataset.buf || '';
+  if (e.key === 'Backspace') { if (!buf) return false; buf = buf.slice(0, -1); }
+  else if (/^\p{L}$/u.test(e.key)) buf = (buf + e.key.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()).slice(-14);
+  else return false;
+  e.preventDefault(); line.dataset.buf = buf; line.textContent = buf;
+  const hit = Object.keys(MENU_CMD).find(w => buf.endsWith(w) && !$(MENU_CMD[w]).hidden && (w !== 'vissza' || $('overlay').dataset.sub));
+  if (hit) { const b = $(MENU_CMD[hit]); line.dataset.buf = ''; b.classList.add('typed'); setTimeout(() => { b.classList.remove('typed'); line.textContent = ''; b.click(); }, 180); }
+  return true;
+}
+$('jatekBtn').addEventListener('click', () => setSub('jatek'));
+$('profilBtn').addEventListener('click', () => setSub('profil'));
+$('subBack').addEventListener('click', () => { const was = $('overlay').dataset.sub; setSub(''); const b = $(was === 'profil' ? 'profilBtn' : 'jatekBtn'); if (!b.hidden) b.focus(); });
 input.addEventListener('blur', pause);
 input.addEventListener('focus', () => { if (!$('board').hidden || !$('inv').hidden || !$('settings').hidden || !$('mp').hidden || !$('stats').hidden || !$('prac').hidden || !$('achs').hidden) input.blur(); else if (state === 'paused') resume(); else if (state === 'story') input.blur(); else if (state === 'menu') { if (save.storySeen || duel.on) start(); else { input.blur(); startStory(); } } });
 for (const e of ['pointerdown', 'touchend', 'keydown']) addEventListener(e, wakeAudio, { capture: true, passive: true });
@@ -2580,7 +2688,11 @@ function badge() {
   $('storyBtn').hidden = !save.storySeen || duel.on || state !== 'menu';
   $('statBtn').hidden = $('achBtn').hidden = $('boardBtn').hidden = duel.on || state !== 'menu';
   $('endBtn').hidden = $('pracBtn').hidden = duel.on || state !== 'menu' || !save.storySeen;
+  $('soonBtn').hidden = !LVL4_SOON || unlocked4() || !unlocked3() || state !== 'menu'; // after LVL 3: the next level is coming
   $('lvlBtn').hidden = !unlocked() || !['menu', 'over', 'done'].includes(state);
+  $('jatekBtn').hidden = state !== 'menu' || ['endBtn', 'pracBtn', 'storyBtn', 'mpBtn'].every(id => $(id).hidden); // a group with nothing in it is not shown
+  $('profilBtn').hidden = state !== 'menu' || ['statBtn', 'achBtn', 'boardBtn'].every(id => $(id).hidden);
+  if (state !== 'menu' && $('overlay').dataset.sub) setSub('');
   $('lvlBtn').textContent = ['', 'PÁLYA: 1. UTCA', 'PÁLYA: 2. METRÓ', 'PÁLYA: 3. KÓRHÁZ', 'PÁLYA: 4. PLÁZA'][level()];
   $('goal').textContent = level() === 4 ? (save.won4 ? 'LVL 4 teljesítve' : 'LVL 4 célja: éld túl az 5 hullámot,\nés győzd le az Áruházigazgatót! 6 lövés után írd be: tölt.') + (save.nuldi ? '' : '\nValahol a plázában egy tacskó vár rád...') : level() === 3 ? (save.won3 ? 'LVL 3 teljesítve' : 'LVL 3 célja: éld túl az 5 hullámot,\nés győzd le a Főorvost! Vigyázz, minden elírás fertőz.') : level() === 2 ? (unlocked3() ? 'LVL 2 teljesítve' : 'LVL 2 célja: győzd le a Metrókirályt az 5 hullám után: ' + (save.won2 ? 'megvan' : 'még nincs') + '\nXM1014: ' + (full(8) ? 'megvan (5/5)' : Math.min(save.guns[8], CRAFT) + '/' + CRAFT)) : save.won ? 'LVL 1 teljesítve' : 'LVL 1 célja: ' + num(Math.min(save.points, GOAL_POINTS)) + ' / ' + num(GOAL_POINTS) + ' pont összesen\nDual Beretta: ' + (full(GOAL_GUN) ? 'megvan (5/5)' : Math.min(save.guns[GOAL_GUN], CRAFT) + '/' + CRAFT) + '\n> ' + lvl1Next();
   if (state === 'menu') setTimeout(tourCheck, 400); // the menu tour, or an ÚJ! tip for a button that just appeared
@@ -2707,6 +2819,37 @@ function drawDark() {
   g.fillStyle = d; g.fillRect(0, 0, W, H);
   g.fillStyle = '#ffe14d'; for (const z of zombies) { const [x, y] = zPos(z); g.fillRect(x + 11, y + 6, 2, 2); } // eyes in the dark
 }
+let menuWalk = [], menuAsh = [], menuSpawn = 1, menuT = 0, menuLast = 0; // the menu background: zombies shuffling closer, then fading into the fog
+function menuShoot(z) { // the hero in the background shoots a menu zombie: effects only, no sound
+  const x = Math.round(z.x), y = groundY - 29 + (z.lane - 1) * 5; z.dead = true;
+  shootT = .16; shot = { x: x + 10, y: y + 13, t: .09 }; face = z.side;
+  corpses.push({ x, y, z, t: 0 });
+  for (let i = 0; i < 12; i++) parts.push({ x: x + 13, y: y + 12, vx: z.side * (15 + Math.random() * 60), vy: -50 + Math.random() * 60, t: .5, floor: y + 29, c: '#a3242a' });
+}
+function menuStop() { // beside the menu buttons, never behind them or past the hero
+  const lo = playerX() + 40, hi = W * .36;
+  return Math.random() < .6 || lo >= hi ? W * (.62 + Math.random() * .2) : Math.min(hi, lo + Math.random() * W * .12);
+}
+function drawMenuLife() {
+  if (state !== 'menu' || duel.on) { menuLast = 0; if (menuWalk.length) { menuWalk = []; menuAsh = []; } return; }
+  const now = performance.now(), dt = menuLast ? Math.min(.05, (now - menuLast) / 1000) : 0; menuLast = now; menuT += dt; // own clock: the game's time only runs while playing
+  if ((menuSpawn -= dt) <= 0 && menuWalk.length < 3) { // a zombie walks in from the right, at the game's own speed and lanes
+    menuSpawn = 3 + Math.random() * 4;
+    menuWalk.push({ x: W + 2, stop: menuStop(), v: (W - playerX()) / (LEVEL.walkTime || 20), ph: Math.random() * 4, skin: Math.floor(Math.random() * ZOMBIE.length), side: 1, lane: Math.floor(Math.random() * 3) });
+  }
+  for (const z of [...menuWalk].sort((p, q) => p.lane - q.lane)) {
+    if (z.x > z.stop) z.x -= z.v * dt; else { menuShoot(z); continue; } // it disappears only when the hero shoots it
+    blit(spriteOf(z, Math.floor(menuT * 5 + z.ph) % 4), Math.round(z.x), groundY - 29 + (z.lane - 1) * 5, z.side); // the same steps as in the game
+  }
+  menuWalk = menuWalk.filter(z => !z.dead);
+  while (menuAsh.length < 26) menuAsh.push({ x: Math.random() * W, y: H + Math.random() * H, v: 2 + Math.random() * 5, w: Math.random() * 6, c: Math.random() < .3 ? '#a3e36b' : '#8a8f80' });
+  for (const p of menuAsh) {
+    p.y -= p.v * dt; p.x += Math.sin(menuT * .7 + p.w) * .05;
+    if (p.y < -2) { p.y = H + 2; p.x = Math.random() * W; }
+    g.globalAlpha = .35; g.fillStyle = p.c; g.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);
+  }
+  g.globalAlpha = 1;
+}
 function render() {
   if (state === 'story') { renderStory(); return; }
   const off = walkOff();
@@ -2736,6 +2879,7 @@ function render() {
     const [cx, cy] = cagePos(); g.drawImage(DOG[Math.floor(time * 4) % 2], cx + 2, cy + 12);
     g.fillStyle = '#c8a040'; g.fillRect(cx, cy, 31, 2); g.fillRect(cx, cy + 24, 31, 2); for (let x = cx; x <= cx + 30; x += 5) g.fillRect(x, cy, 1, 26);
   }
+  drawMenuLife();
   const firing = shootT > 0, px = playerX(), py = groundY - 29;
   if (state === 'over') { g.save(); g.translate(px + 10, groundY); g.rotate(-Math.PI / 2); g.drawImage(PLAYER[0], -4, -14); g.restore(); }
   if (duel.coop && PARTNER && state !== 'over') { partnerShot -= 1 / 60; blit(PARTNER[partnerShot > 0 ? 1 : 0], partnerFace < 0 ? px - 23 : px - 9, py - 4 + (Math.sin(time * 4 + 1.5) > .6 ? 1 : 0), partnerFace); } // the other player stands just behind, breathes and fires
@@ -2882,6 +3026,8 @@ const TOUR = [
   ['endBtn', '<b>VÉGTELEN MÓD</b>: hullám hullám után, amíg bírod. A rekordod a ranglistára kerül.'],
   ['pracBtn', '<b>GYAKORLÁS</b>: lassú zombik, nem halhatsz meg. Gyakorold a nehéz betűket vagy a saját szavaidat.'],
   ['storyBtn', '<b>TÖRTÉNET</b>: újra megnézheted a már látott fejezeteket.'],
+  ['jatekBtn', '<b>JÁTÉKMÓDOK</b>: végtelen mód, gyakorlás, történet és párbaj.'],
+  ['profilBtn', '<b>PROFIL</b>: statisztika, teljesítmények és ranglista.'],
   ['invBtn', '<b>FEGYVEREK</b>: ládanyitás, fegyverek, skinek és craft. Gyűjts ' + CRAFT + '-öt egy fegyverből, és végleg a tiéd.'],
   ['mpBtn', '<b>PÁRBAJ</b>: játssz egy barátoddal szobakóddal. Minden 5. hibátlan szavad zombit küld neki.'],
   ['statBtn', '<b>STATISZTIKA</b>: gépelési sebesség, pontosság és a legjobb eredményeid.'],
@@ -2937,7 +3083,7 @@ function tourEnd() {
 }
 function tourStep() { if (++tourI < tourSteps.length) tourShow(); else tourEnd(); }
 $('tourNext').addEventListener('click', tourStep);
-$('tourSkip').addEventListener('click', () => { if (!tourSteps.some(s => s[2] === 'craftTut')) tourSteps = [...tourSteps, ...TOUR.filter(([id]) => !$(id).hidden)]; tourEnd(); });
+$('tourSkip').addEventListener('click', () => { if (!tourSteps.some(s => s[2] === 'craftTut')) tourSteps = [...tourSteps, ...TOUR.filter(([id]) => !$(id).hidden && $(id).offsetParent)]; tourEnd(); });
 $('tour').addEventListener('click', e => { if (e.target === $('tour')) tourStep(); });
 addEventListener('keydown', e => { // while the tour is open, its keys only: the game must not start under it
   if (!tourOn()) return;
@@ -2956,6 +3102,7 @@ function loop(now) {
     if (state === 'play') update(dt);
     if (state === 'story' && (storyT += dt) > PANEL_TIME && storyI < PANELS - 1) nextPanel(); // the last panel waits for a tap
     if (state !== 'paused') updateEffects(dt);
+    musicTick();
     render();
   } catch (e) { console.error(e); }
 }
