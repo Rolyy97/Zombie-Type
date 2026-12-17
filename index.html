@@ -122,7 +122,7 @@ button.alt:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .lookrow { display: grid; grid-template-columns: 6.2em auto 64px auto; justify-content: start; align-items: center; gap: 6px; font-size: 13px; line-height: 1.15; }
 .lookrow button { padding: 2px 8px; }
 .lookval { display: block; min-width: 0; height: 18px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; border: 1px solid #4a4a5c; }
-@media (max-width: 560px) { #look { grid-template-columns: minmax(0, 1fr); } } /* phones: one control per row, so the < value > rows never spill over */
+@media (max-width: 560px) { #look { grid-template-columns: minmax(0, 1fr); } } /* phones: one control per row */
 #case { position: relative; overflow: hidden; height: 104px; background: #05060a; border: 2px solid #56607e; }
 #case::after { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 4px; margin-left: -2px; background: #ffd34d; }
 #strip { display: flex; width: max-content; }
@@ -189,7 +189,7 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
     <canvas id="game"></canvas>
     <div id="overlay">
       <canvas id="title"></canvas>
-      <p id="ver">v110.6</p>
+      <p id="ver">v140</p>
       <p id="msg"></p>
       <div id="card" hidden></div>
       <p id="goal"></p>
@@ -286,15 +286,16 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
 <script>
 // ---------- Settings ----------
 const LEVELS = { 1: {
-  walkTime: 17,      // seconds from the right edge to the player at the start
-  walkTimeMin: 10,   // fastest walk
-  startCount: 2,     // zombies on screen at the start
-  maxCount: 5,
-  spawnEvery: 3,     // seconds
-  biteTime: 4        // seconds without a correct letter while a zombie is at the player
-}, 2: { walkTime: 21, walkTimeMin: 13, startCount: 2, maxCount: 5, spawnEvery: 3.5, biteTime: 4 },
-  3: { walkTime: 21, walkTimeMin: 13, startCount: 2, maxCount: 5, spawnEvery: 3.5, biteTime: 4 },
-  4: { walkTime: 20, walkTimeMin: 12, startCount: 2, maxCount: 5, spawnEvery: 3.3, biteTime: 4 } };
+  walkTime: 20,      // seconds from the right edge to the player in wave 1
+  walkTimeMin: 12,   // walk time in the last wave (the waves ramp evenly in between)
+  startCount: 1,     // zombies on screen at once in wave 1, +1 each wave
+  maxCount: 5,       // at most this many on screen
+  spawnEvery: 3.4,   // seconds between zombies in wave 1, 6% less each wave
+  biteTime: 4,       // seconds without a correct letter while a zombie is at the player
+  waveN: [6, 10, 14, 18, 22] // zombies per wave
+}, 2: { walkTime: 21, walkTimeMin: 12, startCount: 2, maxCount: 6, spawnEvery: 3.2, biteTime: 4, waveN: [10, 14, 18, 23, 28] }, // each level starts harder and ends harder than the one before
+  3: { walkTime: 17, walkTimeMin: 9.5, startCount: 3, maxCount: 7, spawnEvery: 2.7, biteTime: 4, waveN: [12, 17, 22, 27, 32] },
+  4: { walkTime: 16, walkTimeMin: 8.5, startCount: 3, maxCount: 8, spawnEvery: 2.5, biteTime: 4, waveN: [14, 19, 25, 31, 36] } };
 // LVL 4: the boss wears long price tags, one per hit
 const BOSS4 = ['végkiárusítás', 'kedvezménykupon', 'törzsvásárlókártya', 'ajándékutalvány', 'árleszállítás', 'csomagmegőrző', 'reklámszatyor', 'pénztárszalag', 'leárazás', 'bevásárlólista'];
 // LVL 3: the boss says a long medical word per hit
@@ -315,12 +316,12 @@ const TYPES = {
   nurse:    { name: 'NŐVÉR', speed: 1, hp: 1, w: 24, h: 31, stop: 0, color: '#ff8fa8' },
   crawler:  { name: 'KÚSZÓ', speed: .85, hp: 1, w: 28, h: 16, stop: 0, color: '#9aa86a' },
   mutant:   { name: 'MUTÁNS', speed: 1, hp: 1, w: 24, h: 31, stop: 0, color: '#c27fd0' },
-  doctor:   { name: 'A FŐORVOS', speed: .45, hp: 6, w: 40, h: 38, stop: 0, color: '#e8f4ff', words: BOSS3 },
+  doctor:   { name: 'A FŐORVOS', speed: .35, hp: 6, w: 40, h: 38, stop: 0, color: '#e8f4ff', words: BOSS3 },
   // LVL 4
   police:   { name: 'PAJZSOS RENDŐR', speed: .75, hp: 2, w: 28, h: 31, stop: 0, color: '#4a7ad8' },
   cart:     { name: 'BEVÁSÁRLÓKOCSIS', speed: 1.05, hp: 1, w: 36, h: 31, stop: 0, color: '#e8a83a' },
   cat:      { name: 'PLÁZA CICA', speed: 2.3, hp: 1, max: 4, tiny: true, w: 18, h: 13, stop: 0, color: '#ff9ad0' },
-  director: { name: 'ÁRUHÁZIGAZGATÓ', speed: .45, hp: 6, w: 40, h: 38, stop: 0, color: '#ffb020', words: BOSS4 },
+  director: { name: 'ÁRUHÁZIGAZGATÓ', speed: .35, hp: 6, w: 40, h: 38, stop: 0, color: '#ffb020', words: BOSS4 },
   // Cards only, not zombies
   sides:    { name: 'KÉT IRÁNY', w: 24, h: 31, color: '#5ab4ff' },
   power:    { name: 'ÁRAMSZÜNET', w: 24, h: 31, color: '#ffe14d' },
@@ -376,7 +377,7 @@ const WORDS4 = ('akció ajándék áruház bevásárlás blúz bolt butik cipőb
 const GRENADE = ['grenade', 'Menetenként 2 gránátod van. Írd be: gránát, és a hős eldobja valahová a zombik közé.', 'Legfeljebb 3 zombit öl meg a robbanás helyén, a bossnak egy szavát veszi el. A hős feje fölött látod, mennyi maradt.'];
 const INFECT = ['infect', 'A kórházban minden elírás fertőz. Ha megtelik a FERT csík, meghalsz.', 'Néha feltűnik egy ellenszer. Írd be a szavát, és csökken a fertőzés!'];
 const INFECT_HIT = .07, CURE = .45, CURE_TIME = 9, CURE_FROM = .3, HEAL_EVERY = 4, CRAWL_SEE = .4, MUTATE_AT = .5, DOOR_CHANCE = .3, CALL_EVERY = 7;
-const DOORS = [.45, .72]; // ward doors, as zombie distance
+const DOORS = [.45, .72], NEAR_DOOR = .3; // ward doors, as zombie distance; share of plain door zombies using the nearer one
 const ANTIDOTES = ['ellenszer', 'oltóanyag', 'vakcina', 'szérum', 'antitest', 'gyógyír', 'injekció'];
 const WORDS3 = ('ágytál ápoló kórterem kórház orvos műtét szike kötszer tabletta lázmérő sebész sebtapasz vérnyomás vérvétel ' +
   'infúzió hordágy mentőautó recept rendelő röntgen ultrahang sztetoszkóp kesztyű maszk karantén diagnózis betegágy ' +
@@ -388,6 +389,7 @@ const BOSS_AT = 100, BOSS_SAYS = 'a következő megálló a te sírod lesz'.spli
 const DARK_EVERY = 25, DARK_MAX = 15, STUN_TIME = 3, SCREAM_EVERY = 6, RESUME_SLOW = 1; // seconds
 const FUSES = ['biztosíték', 'áramkör', 'kapcsoló', 'generátor', 'feszültség', 'transzformátor'];
 const BLAST = .24, SLIME_TIME = 4, GRAB_TIME = 1.5;
+const FAT_BLAST = .12, FAT_MAX = 2; let fatBlast = false; // the Dagadt's burst: small reach, at most 2 others, no chain (testers: it cleared whole waves)
 const GOAL_POINTS = 15000, GOAL_GUN = 4; // LVL 1 ends with this many points in total and a Dual Beretta
 const GOAL_INFO = ['goal', 'Gyűjts összesen ' + GOAL_POINTS.toLocaleString('hu') + ' pontot több meneten át, és szerezz 5 Dual Berettát (5/5). Az 5. hullám után jön a Kidobó: ha legyőzöd, ad egy Berettát!', 'A haladásodat minden menet végén látod. Ha villog a FEGYVEREK gomb, nyiss ládát vagy craftolj!'];
 const KIDOBO_TUT = ['kidobo', 'Az 1. pálya bossza: egy hatalmas kidobó. Sok élete van: 5 szót kell beírnod, hogy legyőzd.', 'Rövid szavai vannak, de ne hagyd, hogy elérjen! Ha legyőzöd, 1 Dual Berettát ad.'];
@@ -545,7 +547,7 @@ let endless = false; // the endless mode: waves without end, faster and faster, 
 const heat = () => duel.on || endless || goalMet(level()) ? 0 : (save.heat[level()] || 0);
 const endlessSpeed = () => practice ? .7 : endless ? 1 + Math.min(1.5, Math.max(0, round - WAVES.length) * .08) : 1; // after wave 5 every wave is 8% faster, up to 2.5x
 // endless: after wave 5 every wave has 5 more zombies, 2 more of them special
-const waveSize = i => { const h = heat(), x = Math.max(0, i - WAVES.length + 1), [n, sp] = WAVES[Math.min(i, WAVES.length - 1)].map((v, k) => v + x * (k ? 2 : 5)); return [Math.round(n * (1 + Math.min(.5, h * .1))), Math.min(n, sp + Math.min(4, h))]; };
+const waveSize = i => { const h = heat(), x = Math.max(0, i - WAVES.length + 1), [n, sp] = [(LEVEL.waveN || WAVES.map(w => w[0]))[Math.min(i, WAVES.length - 1)], WAVES[Math.min(i, WAVES.length - 1)][1]].map((v, k) => v + x * (k ? 2 : 5)); return [Math.round(n * (1 + Math.min(.5, h * .1))), Math.min(n, sp + Math.min(4, h))]; };
 const MULTI = [[5, .5], [3, 4], [2, 10]]; // gun crates: [amount, chance in percent]; 5x is very rare
 const rollMulti = (bonus = 0) => { let p = Math.random() * 100; for (const [x, c] of MULTI) { const e = c + (x === 2 ? 2 : x === 3 ? 1 : 0) * bonus; if (p < e) return x; p -= e; } return 1; }; // bonus: heat, for the basic gun
 function takeLoot(l) { // returns the text to show
@@ -1464,7 +1466,7 @@ function spawn(type = '', at) {
   if (type) parts.push({ x: lastSide > 0 ? W - 50 : 4, y: 14 + 12 * parts.filter(p => p.text && p.c).length, vx: 0, vy: 0, t: 1.8, text: t.name + '!', c: t.color });
   let d = at ?? 1;
   if (at === undefined && level() === 3 && !isBoss({ type }) && zombies.length && Math.random() < DOOR_CHANCE) { // bursts out of a ward door
-    const i = Math.floor(Math.random() * DOORS.length); d = DOORS[i]; doorOpen[i] = .7; sfx('door');
+    const i = !type && Math.random() < NEAR_DOOR ? 0 : 1; d = DOORS[i]; // the nearer door: plain zombies only, and less often doorOpen[i] = .7; sfx('door');
     const x = doorX(d);
     for (let k = 0; k < 14; k++) parts.push({ x: x + 9, y: groundY - 30 + Math.random() * 20, vx: -40 + Math.random() * 80, vy: -40 + Math.random() * 30, t: .5, floor: groundY + 2, c: k % 2 ? '#6d7f77' : '#3e4c47' });
   }
@@ -1525,7 +1527,7 @@ function typo() { // returns true if the infection killed the player
   if (infect >= 1) { gameOver('Elkapott a fertőzés!'); return true; }
   return false;
 }
-const maxZombies = () => practice ? 3 : endless ? Math.min(10, LEVEL.startCount + round) : Math.min(7, LEVEL.startCount + Math.min(round, WAVES.length));
+const maxZombies = () => practice ? 3 : endless ? Math.min(10, LEVEL.startCount + round) : Math.min(LEVEL.maxCount, LEVEL.startCount - 1 + Math.min(round, WAVES.length));
 const playerX = () => level() === 2 && state !== 'menu' ? Math.round(W / 2) - 12 : Math.max(2, Math.round(W * .06));
 function zPos(z) { // left top corner of the zombie sprite
   const near = playerX() + 25 + z.lane * 4 + typeOf(z).w - 24;
@@ -1589,10 +1591,10 @@ function kill(z, second) {
   parts.push({ x: x + 6, y: y - 2, vx: 0, vy: -14, t: .9, text: '+' + gain });
   if (!second) {
     shots++;
-    if (save.gun >= 2) for (const o of zombies) o.d = Math.min(1, o.d + (save.gun === 6 ? .14 : .06));
+    if (save.gun >= 2) for (const o of zombies) if (!isBoss(o) && o.side === z.side) o.d = Math.min(1, o.d + (save.gun === 6 ? .14 : .06)); // only the side the shot went (LVL 2), and never the boss, so he keeps coming even if only his helpers are shot
     if (streakBonus(save.gun)) parts.push({ x: playerX(), y: groundY - 44, vx: 0, vy: -12, t: .8, text: 'SOROZAT ' + streak, c: '#5ab4ff' });
     for (let n = extraKills(save.gun, shots); n > 0; n--) {
-      const near = zombies.filter(o => !isBoss(o)).sort((a, b) => a.d - b.d)[0]; // the boss takes typed words only
+      const near = zombies.filter(o => !isBoss(o) && o.side === z.side).sort((a, b) => a.d - b.d)[0]; // the boss takes typed words only; the extra kill goes the way the shot went, never to the other side (LVL 2)
       if (near) kill(near, true);
     }
     if (save.gun >= RIFLES && long) { // the rifles shoot through the ones lined up behind
@@ -1608,7 +1610,11 @@ function kill(z, second) {
   }
   if (z.type === 'fat') { // bursts: takes the others nearby with it, but splashes you from up close
     burst(x, y); if (z.d < .2) slime = SLIME_TIME;
-    for (const o of [...zombies]) if (zombies.includes(o) && !isBoss(o) && o.side === z.side && Math.abs(o.d - z.d) < BLAST) kill(o, true);
+    if (!fatBlast) { // a Dagadt killed by this burst does not burst on (no chain)
+      fatBlast = true;
+      try { for (const o of zombies.filter(o => o !== z && !isBoss(o) && o.side === z.side && Math.abs(o.d - z.d) < FAT_BLAST).sort((a, b) => Math.abs(a.d - z.d) - Math.abs(b.d - z.d)).slice(0, FAT_MAX)) if (zombies.includes(o)) kill(o, true); }
+      finally { fatBlast = false; }
+    }
   }
   if (zombies.length < maxZombies()) spawnNext(); // a new word appears at once
   hud();
@@ -1643,7 +1649,7 @@ function update(dt) {
   if (duel.coop && !isHost) { hud(); return; } // co-op guest: zombies, life and waves come from the host
   if (duel.coop && (netT -= dt) <= 0) { netT = .1; send({ t: 'co', life, round, score, z: zombies.map(z => [z.id, z.type, z.hp, Math.round(z.d * 1000) / 1000, z.lane, z.side, z.word, z.skin, z.grab]) }); }
   else if (duel.on && !duel.coop && (netT -= dt) <= 0) { netT = .4; send({ t: 'state', hp: life / 100 * (1 - infect), wave: round, score }); }
-  const walk = Math.max(LEVEL.walkTimeMin, LEVEL.walkTime - (Math.min(round, WAVES.length) - 1) * 1.6) / (1 + Math.min(.25, heat() * .05)) / endlessSpeed(); // heat and the endless mode: faster
+  const walk = Math.max(LEVEL.walkTimeMin, LEVEL.walkTime - (Math.min(round, WAVES.length) - 1) / (WAVES.length - 1) * (LEVEL.walkTime - LEVEL.walkTimeMin)) / (1 + Math.min(.25, heat() * .05)) / endlessSpeed(); // heat and the endless mode: faster
   stun = Math.max(0, stun - dt);
   if (level() === 2 && save.seen.includes('power') && !practice) {
     if (fuse) { if ((fuseT -= dt) <= 0) lightsOn(false); }
@@ -1708,7 +1714,7 @@ function update(dt) {
   if (walkT > 0 && (walkT -= dt) <= 0) { walkT = 0; oldBg = null; }
   if (breakT > 0) { if ((breakT -= dt) <= 0) startWave(); }
   else if (!zombies.length && waveLeft <= 0 && (endless || round <= WAVES.length)) endWave();
-  else if (!zombies.length || (spawnT <= 0 && zombies.length < maxZombies())) { spawnNext(); spawnT = LEVEL.spawnEvery; }
+  else if (!zombies.length || (spawnT <= 0 && zombies.length < maxZombies())) { spawnNext(); spawnT = LEVEL.spawnEvery * (1 - .06 * (Math.min(round, WAVES.length) - 1)); }
   const biters = stun || luna || tutHold() ? [] : zombies.filter(z => !(z.held > 0) && (z.d === 0 || z.grab > GRAB_TIME));
   if (biters.length) { // every biting zombie hurts; only killing it stops the bites
     danger += dt;
@@ -2364,14 +2370,18 @@ function drawChapter4(i, t, r, img, bubble, night) {
     img(ZOLI, 4, 45); img(NAGYI, 26, 45); img(HERO[0], 50, 45); img(KATA, 74, 45); img(CAT[0], 98, 61);
     if (t > 1) bubble(60, 30, '!'); if (t > 2.2) bubble(84, 30, '?');
   }
-  if (i === 4) { // Luna alone at the edge; far away the beams; her eye flares green. To be continued.
-    r(0, 0, 160, 100, '#07080e'); for (let k = 0; k < 24; k++) r((k * 47) % 160, (k * 31) % 50, 1, 1, '#4a5070');
-    beam(30, .7, 4); beam(52, .5, 3);
-    r(0, 78, 160, 22, '#14141a'); r(0, 78, 160, 2, '#2a2a34');
-    sg.save(); sg.translate(140, 26); sg.scale(-4, 4); sg.imageSmoothingEnabled = false; sg.filter = 'brightness(.15)'; sg.drawImage(CAT[0], 0, 0); sg.restore(); // Luna, big, looking at the beams
+  if (i === 4) { // wide shot: Luna sits on a rooftop and looks out over the dark city; far away, behind it, two green beams rise. To be continued.
+    r(0, 0, 160, 100, '#07080e'); for (let k = 0; k < 30; k++) r((k * 47) % 160, (k * 31) % 46, 1, 1, '#4a5070'); // night sky, stars
+    beam(34, 1, 4); beam(62, .8, 3);                                                                      // the two beams, far behind the city
+    const sky = [[0, 52, 14], [14, 46, 10], [24, 56, 12], [36, 40, 9], [45, 50, 13], [58, 44, 8], [66, 54, 12], [78, 48, 10], [88, 58, 14], [102, 52, 10]];
+    for (const [x, y, w] of sky) { r(x, y, w, 80 - y, '#141826'); for (let wy = y + 3; wy < 76; wy += 5) for (let wx = x + 2; wx < x + w - 1; wx += 3) if ((wx * 7 + wy * 13) % 11 === 0) r(wx, wy, 1, 2, '#c9a24a'); } // the city: dark blocks, a few lit windows
+    r(0, 66, 112, 34, '#0e111b'); for (let k = 0; k < 9; k++) r(6 + k * 11, 70 + (k % 3) * 6, 1, 1, '#d8b860');                                                                         // the street level, deep in shadow
+    r(104, 80, 56, 20, '#22232e'); r(104, 80, 56, 2, '#4a4a5c'); r(104, 82, 2, 18, '#16161e');            // our rooftop in front, its edge
+    r(140, 70, 6, 10, '#22232e'); r(139, 69, 8, 2, '#3a3a48');                                             // a chimney beside her
+    sg.save(); sg.translate(136, 54); sg.scale(-2, 2); sg.imageSmoothingEnabled = false; sg.filter = 'brightness(.6)'; sg.drawImage(CAT[0], 0, 0); sg.restore(); // Luna on the edge, looking out over the city
     const eye = Math.min(1, Math.max(0, (t - 1.2) / .5));
-    if (eye > 0) { r(76, 42, 4, 4, `rgba(125,255,90,${eye.toFixed(2)})`); sg.fillStyle = pulse(.3 * eye); sg.beginPath(); sg.arc(78, 44, 8, 0, Math.PI * 2); sg.fill(); }
-    if (t > 2.6) { r(0, 0, 160, 100, `rgba(5,6,10,${Math.min(.85, (t - 2.6) / 1).toFixed(2)})`); if (eye > 0) r(76, 42, 4, 4, '#7dff5a'); } // dark, only her eye stays
+    if (eye > 0) { r(102, 62, 2, 2, `rgba(125,255,90,${eye.toFixed(2)})`); sg.fillStyle = pulse(.25 * eye); sg.beginPath(); sg.arc(103, 63, 4, 0, Math.PI * 2); sg.fill(); }
+    if (t > 2.6) r(0, 0, 160, 100, `rgba(5,6,10,${Math.min(.35, (t - 2.6) / 1.5).toFixed(2)})`);   // night deepens a little; everything stays readable
   }
 }
 function renderStory() {
@@ -2706,8 +2716,8 @@ function drawInv() {
   $('crates').textContent = save.crates;
   $('open').disabled = spinning || !save.crates;
   let craftMarked = false;
-  const rows = GUNS.slice(0, gunCount()).map((gun, i) => {
-    const n = save.guns[i], row = el('div', 'gun' + (save.gun === i ? ' on' : '') + (n ? '' : ' none'));
+  let rows = GUNS.slice(0, gunCount()).map((gun, i) => {
+    const n = save.guns[i], row = el('div', 'gun' + (save.gun === i ? ' on' : '') + (n || save.perm.includes(i) || save.guns.slice(i + 1).some(x => x) ? '' : ' none')); // dark only while never had: a gun crafted away (a better one exists) keeps its colours
     const mid = el('div', '', gun.name + ' × ' + n), btns = el('div', 'btns');
     mid.append(el('small', '', gun.info));
     const ok = canUse(i);
@@ -2723,10 +2733,12 @@ function drawInv() {
     }
     row.append(gunIcon(i, save.skin), mid, btns); return row;
   });
-  if (level() >= 2) { // the old guns are folded away; the level's basic gun stays on top
-    const fold = el('details'), old = rows.splice(0, baseGun());
+  const lo = baseGun(), hi = [0, 4, 8, 12, GUNS.length - 1][level()]; // on top only the chosen level's guns: its basic gun up to its strongest (the next level's basic gun)
+  const old = rows.filter((r, i) => i < lo || i > hi);
+  if (old.length) { // every other level's guns are folded away
+    rows = rows.filter(r => !old.includes(r)); const fold = el('details');
     fold.open = pistolsOpen; fold.addEventListener('toggle', () => { pistolsOpen = fold.open; });
-    fold.append(el('summary', '', level() === 4 ? 'Fegyverek az 1–3. pályáról' : level() === 3 ? 'Fegyverek az 1–2. pályáról' : 'Pisztolyok az 1. pályáról'), ...old); rows.push(fold);
+    fold.append(el('summary', '', 'Fegyverek a többi pályáról'), ...old); rows.push(fold);
   }
   $('guns').replaceChildren(...rows);
   setTimeout(craftTour, 300);
