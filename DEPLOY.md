@@ -13,12 +13,13 @@
 A runner a hoston lévő `/var/run/docker.sock`-on keresztül indítja a konténereket. Ez gyakorlatilag root jog a hoston.
 
 ## 2. GitHub beállítások (egyszer)
-- Settings → Environments → `production`
-- Secrets: `DB_PASS` (adatbázis jelszó), `ZT_SALT` (hosszú véletlen szöveg)
-- Variables (opcionális): `APP_PORT` (alap 8080), `APP_BIND` (alap 127.0.0.1), `ZT_ORIGINS` (pl. `https://zombie.domain.hu`)
+- Settings → Environments → `cloudflare token`
+- Secrets: `KUTYAFASZ` (Cloudflare tunnel token), `DB_PASS` (adatbázis jelszó), `ZT_SALT` (hosszú véletlen szöveg)
+- Variables (opcionális): `ZT_ORIGINS` (alap `https://zombie.flongyo.com`)
 
 ## 3. Deploy
 - Push a `main` ágra → build + deploy automatikusan. Kézzel: Actions → Build and deploy → Run workflow.
 - PR-en csak build fut.
-- Az app a hoston `APP_BIND:APP_PORT` címen figyel; a subdomaint és a HTTPS-t a host reverse proxyja irányítja ide.
-- Az adatbázis a `zombie-type_db-data` volume-ban marad meg a deployok között.
+- Nyilvános elérés a Cloudflare Tunnelen át: a tunnel public hostname-je `http://web:80`-ra mutat, host port nincs.
+- Az online ranglista adatbázisa (MariaDB) a `zombie-type_db-data` volume-ban marad meg a deployok között.
+- Ha a volume egy korábbi próbálkozásból már létezik más jelszóval, a MariaDB nem veszi át az újat: ilyenkor (ha üres) a hoston `docker volume rm zombie-type_db-data`, aztán újra deploy.

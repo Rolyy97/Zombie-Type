@@ -20,6 +20,13 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') exit;
 
+function bad_name($name) { // rude names stay off the public board; the game checks the same list before saving
+  $n = strtr(mb_strtolower($name, 'UTF-8'), ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ö' => 'o', 'ő' => 'o', 'ú' => 'u', 'ü' => 'u', 'ű' => 'u', '0' => 'o', '1' => 'i', '3' => 'e', '4' => 'a', '5' => 's', '7' => 't', '8' => 'b', '@' => 'a', '$' => 's', '!' => 'i']);
+  $n = preg_replace('/(.)\1+/', '$1', preg_replace('/[^a-z]/', '', $n));
+  foreach (['fasz', 'geci', 'kurv', 'picsa', 'punci', 'buzi', 'kocsog', 'basz', 'bazmeg', 'bazd', 'segfej', 'seglyuk', 'anyad', 'ribanc', 'nyomorek', 'csicska', 'hitler', 'nazi', 'fuck', 'shit', 'cunt', 'dick', 'pusy', 'bitch', 'whore', 'slut', 'niger', 'niga', 'fagot', 'retard', 'penis', 'porn'] as $w) if (str_contains($n, $w)) return true;
+  foreach (['pina'] as $w) if (str_starts_with($n, $w)) return true;
+  return false;
+}
 function out($data, $code = 200) { http_response_code($code); echo json_encode($data, JSON_UNESCAPED_UNICODE); exit; }
 
 try {
@@ -50,10 +57,10 @@ if (!is_array($in)) out(['error' => 'input'], 400);
 $lvl = (int)($in['lvl'] ?? 0); $score = (int)($in['score'] ?? -1); $wave = (int)($in['wave'] ?? 0); $na = empty($in['na']) ? 0 : 1;
 $name = trim(preg_replace('/\s+/u', ' ', (string)($in['name'] ?? '')));
 if ($lvl < 1 || $lvl > 4 || $wave < 1 || $wave > 999 || $score < 0) out(['error' => 'input'], 400);
-if (!preg_match('/^[\p{L}\p{N} _.-]{2,16}$/u', $name)) out(['error' => 'name'], 400);
+if (!preg_match('/^[\p{L}\p{N} _.-]{2,16}$/u', $name) || bad_name($name)) out(['error' => 'name'], 400);
 if ($score > $wave * $cfg['max_per_wave']) out(['error' => 'score'], 400); // impossible score for that many waves
 
-$ip = hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . $cfg['salt']);
+$ip = hash('sha256', ($_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? '') . $cfg['salt']); // behind the Cloudflare Tunnel every request comes from the tunnel: the player's address is in CF-Connecting-IP
 $q = $db->prepare('SELECT COUNT(*) FROM zt_scores WHERE ip = ? AND created > NOW() - INTERVAL 1 MINUTE');
 $q->execute([$ip]);
 if ($q->fetchColumn() >= 3) out(['error' => 'slow'], 429);

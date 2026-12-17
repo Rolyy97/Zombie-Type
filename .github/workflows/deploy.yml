@@ -36,11 +36,16 @@ jobs:
       - name: Write .env
         env:
           CF_TUNNEL_TOKEN: ${{ secrets.KUTYAFASZ }}
+          DB_PASS: ${{ secrets.DB_PASS }}
+          ZT_SALT: ${{ secrets.ZT_SALT }}
         run: |
           umask 077
           {
             echo "IMAGE_TAG=${{ github.sha }}"
             echo "CF_TUNNEL_TOKEN=$CF_TUNNEL_TOKEN"
+            echo "DB_PASS=$DB_PASS"
+            echo "ZT_SALT=$ZT_SALT"
+            echo "ZT_ORIGINS=${{ vars.ZT_ORIGINS || 'https://zombie.flongyo.com' }}"
             echo "APP_BIND=${{ vars.APP_BIND || '127.0.0.1' }}"
             echo "APP_PORT=${{ vars.APP_PORT || '8080' }}"
           } > .env
@@ -52,6 +57,7 @@ jobs:
         run: |
           docker compose exec -T web curl -fsS http://localhost/ -o /dev/null
           docker compose exec -T web sh -c 'curl -s -o /dev/null -w "%{http_code}" http://localhost/api/config.php' | grep -qv 200
+          docker compose exec -T web sh -c 'curl -fsS -H "Sec-Fetch-Site: same-origin" "http://localhost/api/score.php?lvl=1"' | grep -q '"top"'
 
       - name: Clean old images
         if: always()

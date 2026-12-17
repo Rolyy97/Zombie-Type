@@ -165,7 +165,7 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
     <canvas id="game"></canvas>
     <div id="overlay">
       <canvas id="title"></canvas>
-      <p id="ver">v110</p>
+      <p id="ver">v110.1</p>
       <p id="msg"></p>
       <div id="card" hidden></div>
       <p id="goal"></p>
@@ -2343,14 +2343,20 @@ $('statClose').addEventListener('click', closeStats);
 $('endBtn').addEventListener('click', () => { endless = true; start(); });
 
 // ---------- Online scoreboard: the best endless runs per level, on the server ----------
-const SCORE_REMOTE = 'https://zombie.baadboysband.hu/score.php'; // used only when the game runs on itch.io
+const SCORE_REMOTE = 'https://zombie.flongyo.com/api/score.php'; // used only when the game runs on itch.io
 const SCORE_API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? '/zombie-type/api/score.php' : /(^|\.)itch\.(zone|io)$/.test(location.hostname) ? SCORE_REMOTE : 'api/score.php';
 let boardLvl = 1;
 function toast(text) { const t = $('toast'); t.textContent = text; t.hidden = false; clearTimeout(t.timer); t.timer = setTimeout(() => { t.hidden = true; }, 3500); }
+const BAD_STEMS = ['fasz', 'geci', 'kurv', 'picsa', 'punci', 'buzi', 'kocsog', 'basz', 'bazmeg', 'bazd', 'segfej', 'seglyuk', 'anyad', 'ribanc', 'nyomorek', 'csicska', 'hitler', 'nazi', 'fuck', 'shit', 'cunt', 'dick', 'pusy', 'bitch', 'whore', 'slut', 'niger', 'niga', 'fagot', 'retard', 'penis', 'porn'], BAD_WHOLE = ['pina']; // the same list as api/score.php
+function badName(name) { // rude names stay off the public board
+  const map = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b', '@': 'a', $: 's', '!': 'i' };
+  const n = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[0134578@$!]/g, c => map[c]).replace(/[^a-z]/g, '').replace(/(.)\1+/g, '$1');
+  return BAD_STEMS.some(w => n.includes(w)) || BAD_WHOLE.some(w => n.startsWith(w));
+}
 function sendScore(r) {
   if (!save.nick || r.s <= 0 || TEST || TEST3) return;
   fetch(SCORE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: save.nick, score: r.s, wave: r.w, lvl: r.l, na: r.na ? 1 : 0 }) })
-    .then(res => res.json()).then(d => { if (d.rank) toast('Online ranglista: ' + d.rank + '. hely (' + r.l + '. pálya)'); })
+    .then(res => res.json()).then(d => { if (d.rank) toast('Online ranglista: ' + d.rank + '. hely (' + r.l + '. pálya)'); else if (d.error === 'name') toast('Ez a név nem kerülhet a ranglistára. Adj meg másikat a RANGLISTA menüben.'); })
     .catch(() => toast('Az online ranglista most nem érhető el.'));
 }
 function drawBoard() {
@@ -2370,6 +2376,7 @@ $('nickForm').addEventListener('submit', e => {
   e.preventDefault();
   const n = $('nick').value.trim().replace(/\s+/g, ' ');
   if (!/^[\p{L}\p{N} _.-]{2,16}$/u.test(n)) { toast('A név 2-16 betű vagy szám legyen.'); return; }
+  if (badName(n)) { toast('Ez a név nem engedélyezett. Válassz másikat!'); return; }
   save.nick = n; store(); toast('Név elmentve: ' + n); drawBoard();
 });
 

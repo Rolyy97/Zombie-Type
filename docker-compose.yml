@@ -1,6 +1,6 @@
 # Zombie Type app stack. Started by the GitHub Actions deploy job on the self-hosted runner.
 # Values come from .env (written by the workflow from GitHub secrets).
-# No database for now: the online scoreboard is parked, the game saves in the player's browser (localStorage).
+# The game saves progress in the player's browser (localStorage); the database holds only the online scoreboard.
 # Public access goes through a Cloudflare Tunnel, so no host port is published.
 # In the Cloudflare dashboard the tunnel's public hostname must point to http://web:80
 name: zombie-type
@@ -10,6 +10,33 @@ services:
     image: zombie-type-web:${IMAGE_TAG:-latest}
     build: .
     restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_NAME: zombie_type
+      DB_USER: zombie
+      DB_PASS: ${DB_PASS:?DB_PASS missing}
+      ZT_SALT: ${ZT_SALT:?ZT_SALT missing}
+      # the game's own domain may post scores (itch.io is allowed in score.php)
+      ZT_ORIGINS: ${ZT_ORIGINS:-https://zombie.flongyo.com}
+
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: zombie_type
+      MARIADB_USER: zombie
+      MARIADB_PASSWORD: ${DB_PASS:?DB_PASS missing}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
   tunnel:
     image: cloudflare/cloudflared:latest
@@ -19,3 +46,6 @@ services:
       TUNNEL_TOKEN: ${CF_TUNNEL_TOKEN:?CF_TUNNEL_TOKEN missing}
     depends_on:
       - web
+
+volumes:
+  db-data:
