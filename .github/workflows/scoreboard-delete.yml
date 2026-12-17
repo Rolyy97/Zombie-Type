@@ -1,0 +1,52 @@
+name: Scoreboard - delete an entry
+
+# Started by hand: Actions -> "Scoreboard - delete an entry" -> Run workflow.
+# Deletes one player's row(s) from the live online scoreboard (MariaDB in the zombie-type stack).
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: "Player name exactly as on the board (e.g. Rolyy97)"
+        required: true
+        type: string
+      lvl:
+        description: "Level (1-4), or all"
+        required: true
+        type: choice
+        options: ["1", "2", "3", "4", "all"]
+        default: "1"
+      confirm:
+        description: "Type TORLES to really delete (anything else only lists the rows)"
+        required: false
+        type: string
+
+jobs:
+  delete:
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, zombie-type]
+    steps:
+      - name: Check input
+        env:
+          ZT_NAME: ${{ inputs.name }}
+        run: |
+          # same rule as score.php, so no quote or other SQL character can get through
+          printf '%s' "$ZT_NAME" | LC_ALL=C.UTF-8 grep -qP '^[\p{L}\p{N} _.-]{2,16}$' || { echo "Invalid name"; exit 1; }
+
+      - name: Delete
+        env:
+          ZT_NAME: ${{ inputs.name }}
+          ZT_LVL: ${{ inputs.lvl }}
+          ZT_CONFIRM: ${{ inputs.confirm }}
+        run: |
+          db=$(docker ps -q -f label=com.docker.compose.project=zombie-type -f label=com.docker.compose.service=db)
+          [ -n "$db" ] || { echo "Database container not running"; exit 1; }
+          where="name = '$ZT_NAME'"
+          [ "$ZT_LVL" = "all" ] || where="$where AND lvl = $ZT_LVL"
+          sql() { docker exec -e Q="$1" "$db" sh -c 'mariadb -uzombie -p"$MARIADB_PASSWORD" zombie_type -t -e "$Q"'; }
+          echo "Rows found:"
+          sql "SELECT id, lvl, name, score, wave, na, created FROM zt_scores WHERE $where;"
+          if [ "$ZT_CONFIRM" = "TORLES" ]; then
+            sql "DELETE FROM zt_scores WHERE $where; SELECT ROW_COUNT() AS deleted;"
+          else
+            echo "Nothing deleted: type TORLES in the confirm field to delete."
+          fi
