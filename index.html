@@ -189,7 +189,7 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
     <canvas id="game"></canvas>
     <div id="overlay">
       <canvas id="title"></canvas>
-      <p id="ver">v140</p>
+      <p id="ver">v144</p>
       <p id="msg"></p>
       <div id="card" hidden></div>
       <p id="goal"></p>
@@ -316,7 +316,7 @@ const TYPES = {
   nurse:    { name: 'NŐVÉR', speed: 1, hp: 1, w: 24, h: 31, stop: 0, color: '#ff8fa8' },
   crawler:  { name: 'KÚSZÓ', speed: .85, hp: 1, w: 28, h: 16, stop: 0, color: '#9aa86a' },
   mutant:   { name: 'MUTÁNS', speed: 1, hp: 1, w: 24, h: 31, stop: 0, color: '#c27fd0' },
-  doctor:   { name: 'A FŐORVOS', speed: .35, hp: 6, w: 40, h: 38, stop: 0, color: '#e8f4ff', words: BOSS3 },
+  doctor:   { name: 'A FŐORVOS', speed: .28, hp: 5, w: 40, h: 38, stop: 0, color: '#e8f4ff', words: BOSS3 },
   // LVL 4
   police:   { name: 'PAJZSOS RENDŐR', speed: .75, hp: 2, w: 28, h: 31, stop: 0, color: '#4a7ad8' },
   cart:     { name: 'BEVÁSÁRLÓKOCSIS', speed: 1.05, hp: 1, w: 36, h: 31, stop: 0, color: '#e8a83a' },
@@ -376,7 +376,7 @@ const WORDS4 = ('akció ajándék áruház bevásárlás blúz bolt butik cipőb
   'naptár raktár szendvics tükörfal visszajáró ékszer').split(' ');
 const GRENADE = ['grenade', 'Menetenként 2 gránátod van. Írd be: gránát, és a hős eldobja valahová a zombik közé.', 'Legfeljebb 3 zombit öl meg a robbanás helyén, a bossnak egy szavát veszi el. A hős feje fölött látod, mennyi maradt.'];
 const INFECT = ['infect', 'A kórházban minden elírás fertőz. Ha megtelik a FERT csík, meghalsz.', 'Néha feltűnik egy ellenszer. Írd be a szavát, és csökken a fertőzés!'];
-const INFECT_HIT = .07, CURE = .45, CURE_TIME = 9, CURE_FROM = .3, HEAL_EVERY = 4, CRAWL_SEE = .4, MUTATE_AT = .5, DOOR_CHANCE = .3, CALL_EVERY = 7;
+const INFECT_HIT = .05, CURE = .45, CURE_TIME = 9, CURE_FROM = .3, HEAL_EVERY = 4, CRAWL_SEE = .4, MUTATE_AT = .5, DOOR_CHANCE = .3, CALL_EVERY = 10, DOCTOR_ADDS = 3; // beside the Head Doctor at most this many other zombies (nurses included)
 const DOORS = [.45, .72], NEAR_DOOR = .3; // ward doors, as zombie distance; share of plain door zombies using the nearer one
 const ANTIDOTES = ['ellenszer', 'oltóanyag', 'vakcina', 'szérum', 'antitest', 'gyógyír', 'injekció'];
 const WORDS3 = ('ágytál ápoló kórterem kórház orvos műtét szike kötszer tabletta lázmérő sebész sebtapasz vérnyomás vérvétel ' +
@@ -1418,7 +1418,7 @@ function pickType(special) {
 }
 function spawnNext() { // the next zombie of the wave; during the boss fight plain ones keep coming
   if (breakT > 0 || luna) return;
-  if (round > WAVES.length && !endless) { if (zombies.some(z => z.type === 'doctor' || z.type === 'director')) spawn(''); else if (zombies.some(z => z.type === 'kidobo')) spawn(Math.random() < .25 ? pickType(true) || '' : ''); return; } // beside the Kidobó plain zombies keep coming, now and then a special one // the Metro King brings guards only when hit, so he can be alone
+  if (round > WAVES.length && !endless) { if (zombies.some(z => z.type === 'doctor')) { if (zombies.filter(z => !isBoss(z)).length < DOCTOR_ADDS) spawn(''); } else if (zombies.some(z => z.type === 'director')) spawn(''); else if (zombies.some(z => z.type === 'kidobo')) spawn(Math.random() < .25 ? pickType(true) || '' : ''); return; } // beside the Kidobó plain zombies keep coming, now and then a special one // the Metro King brings guards only when hit, so he can be alone
   if (waveLeft <= 0) return;
   const want = Math.random() < spLeft / waveLeft, type = pickType(want);
   if (want && !type && spLeft >= waveLeft) {
