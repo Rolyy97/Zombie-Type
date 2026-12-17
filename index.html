@@ -116,9 +116,10 @@ button.alt:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 #chars button.none canvas { filter: brightness(0); }
 #skins canvas { width: 48px; }
 #look { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+#look > button { grid-column: 1 / -1; justify-self: start; padding: 6px 18px; } /* VÉLETLEN: only as wide as its text */
 #look > canvas { grid-column: 1 / -1; width: 114px; justify-self: center; image-rendering: pixelated; }
 .soon { opacity: .55; cursor: default; letter-spacing: .5px; }
-.lookrow { display: grid; grid-template-columns: 6.2em auto minmax(0, 1fr) auto; align-items: center; gap: 6px; font-size: 13px; line-height: 1.15; }
+.lookrow { display: grid; grid-template-columns: 6.2em auto 64px auto; justify-content: start; align-items: center; gap: 6px; font-size: 13px; line-height: 1.15; }
 .lookrow button { padding: 2px 8px; }
 .lookval { display: block; min-width: 0; height: 18px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; border: 1px solid #4a4a5c; }
 @media (max-width: 560px) { #look { grid-template-columns: minmax(0, 1fr); } } /* phones: one control per row, so the < value > rows never spill over */
@@ -188,7 +189,7 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
     <canvas id="game"></canvas>
     <div id="overlay">
       <canvas id="title"></canvas>
-      <p id="ver">v110.5</p>
+      <p id="ver">v110.6</p>
       <p id="msg"></p>
       <div id="card" hidden></div>
       <p id="goal"></p>
