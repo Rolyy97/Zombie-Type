@@ -165,7 +165,7 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
     <canvas id="game"></canvas>
     <div id="overlay">
       <canvas id="title"></canvas>
-      <p id="ver">v110.1</p>
+      <p id="ver">v110.2</p>
       <p id="msg"></p>
       <div id="card" hidden></div>
       <p id="goal"></p>
@@ -1669,7 +1669,7 @@ function onType(e) {
   if (state !== 'play') { clearInput(); return; }
   let raw = input.value.normalize('NFC').toLocaleLowerCase('hu').replace(/õ/g, 'ő').replace(/û/g, 'ű');
   let text = raw.trimEnd().split(/\s+/).pop();
-  if (text && !/\s$/.test(raw)) { const fixed = accentFix(text); if (fixed !== text) { raw = raw.slice(0, raw.length - text.length) + fixed; text = fixed; input.value = raw; } } // without accents: shown and counted as the real word
+  if (text && !/\s$/.test(raw)) { const fixed = accentFix(text); if (fixed !== text) { run.na = true; raw = raw.slice(0, raw.length - text.length) + fixed; text = fixed; input.value = raw; } } // without accents: shown and counted as the real word
   let m = text ? findMatch(text) : null;
   if (m && m.part !== text && secretOK(text)) m = null; // a secret word in progress (tölt, gránát...): do not jump to a zombie that matches only its end
   if (text === 'luna' && !lunaUsed) { callLuna(); return; } // easter egg
@@ -1708,7 +1708,7 @@ function start() {
   kills = score = danger = shootT = shots = gotCrates = slime = 0; nextTank = TANK_EVERY; round = 1; introducing = null; lastWord = '';
   face = lastSide = 1; fuse = null; darkT = 8; stun = 0; bossCame = bossDead = false;
   armed = false; bomb = null; shake = 0;
-  infect = sickT = streak = 0; run = { ok: 0, bad: 0, time: 0, words: 0 }; feat = { hurt: false, low: false, lights: 0, meds: 0, clean: true, accent: 0, infected: false };
+  infect = sickT = streak = 0; run = { ok: 0, bad: 0, time: 0, words: 0, na: false }; feat = { hurt: false, low: false, lights: 0, meds: 0, clean: true, accent: 0, infected: false };
   if (!practice && !duel.on) { const now = Date.now(); quickN = now - (save.lastEnd || 0) < 60000 ? quickN + 1 : 1; if (quickN >= 5) setTimeout(() => unlock('quick')); if (new Date().getHours() === 0) setTimeout(() => unlock('night')); const day = new Date().toISOString().slice(0, 10), c = cnt(); if (!c.days.includes(day)) c.days.push(day); } life = 100; medT = 6; pickup = null; luna = null; lunaUsed = false; grenades = 2; cureT = 4; doorOpen = [0, 0]; ammo = AMMO; cage = null; petUsed = false; shutterT = 0;
   const base = baseGun();
   if (save.gun < base) { // LVL 2: the Dual Beretta, LVL 3: the XM1014 is the basic gun
@@ -2331,7 +2331,7 @@ function drawStats() {
   $('statList').replaceChildren(...list);
 }
 function record() { // the endless run ends: into the table of the 10 best
-  const r = { s: score, w: round, l: level(), d: new Date().toISOString().slice(0, 10), na: loose() }, t = save.records || (save.records = []);
+  const r = { s: score, w: round, l: level(), d: new Date().toISOString().slice(0, 10), na: !!run.na }, t = save.records || (save.records = []);
   t.push(r); t.sort((a, b) => b.s - a.s); t.splice(10); store();
   sendScore(r);
   const k = t.indexOf(r);
