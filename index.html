@@ -245,7 +245,7 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
     <canvas id="game"></canvas>
     <div id="overlay">
       <canvas id="title"></canvas>
-      <p id="ver">v189</p>
+      <p id="ver">v190</p>
       <p id="msg"></p>
       <div id="card" hidden></div>
       <div id="nextGun" hidden></div>
@@ -2142,7 +2142,9 @@ function checkWin() {
   save.won = true; store(); clearInput(); state = 'won'; overAt = performance.now(); sfx('win', 3);
   show('LVL 1', '#ffd34d', '#a3731c', 'PÁLYA TELJESÍTVE!\nMegvan a ' + num(GOAL_POINTS) + ' pont és a Dual Beretta.\nMegnyílt a metró és a shotgunok!', '2. PÁLYA');
 }
-function action() { if (state === 'story') nextPanel(); else if (state === 'menu' && !duel.on && !save.storySeen) startStory(); else if (state === 'duelEnd') leaveDuel(); else if (state === 'won' && backToRun) resume(); else if (state === 'won') { if (save.story2Seen) { chooseLevel(2); start(); } else startStory(1); } else if (state === 'done' && toHospital) { toHospital = false; if (save.story3Seen) { chooseLevel(3); start(); } else startStory(2); } else if (state === 'done' && toEnd) { toEnd = false; startStory(3); } else if (state === 'done' && toMall) { toMall = false; if (save.story5Seen) { chooseLevel(4); start(); } else startStory(4); } else if (state === 'intro') endIntro(); else if (state === 'paused') resume(); else start(); }
+function action() { if (state === 'story') nextPanel(); else if (state === 'menu' && !duel.on && !save.storySeen) startStory(); else if (state === 'duelEnd') leaveDuel(); else if (state === 'won' && backToRun) resume(); else if (state === 'won') { if (save.story2Seen) { chooseLevel(2); start(); } else startStory(1); } else if (state === 'done' && toHospital) { toHospital = false; if (save.story3Seen) { chooseLevel(3); start(); } else startStory(2); } else if (state === 'done' && toEnd) { toEnd = false; startStory(3); } else if (state === 'done' && toMall) { toMall = false; if (save.story5Seen) { chooseLevel(4); start(); } else startStory(4); } else if (state === 'intro') endIntro(); else if (state === 'paused') resume(); else if (state === 'menu' && !duel.on && storyDue()) startStory(storyDue()); else start(); }
+// the chapter that opens a level, if it was never seen: a level can open outside the end screen too (a gun built in the inventory after the boss), and starting it from the menu plays the chapter first
+const storyDue = () => { const l = level(); return l === 2 && !save.story2Seen ? 1 : l === 3 && !save.story3Seen ? 2 : l === 4 && !save.story5Seen ? 4 : 0; };
 $('btn').addEventListener('click', () => { if (!['over', 'won', 'done', 'duelEnd'].includes(state) || performance.now() - overAt > 400) action(); });
 addEventListener('keydown', e => {
   if (!$('settings').hidden) { if (e.key === 'Escape') closeSettings(); return; }
