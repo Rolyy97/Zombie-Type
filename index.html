@@ -246,7 +246,7 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
     <canvas id="game"></canvas>
     <div id="overlay">
       <canvas id="title"></canvas>
-      <p id="ver">v192</p>
+      <p id="ver">v193</p>
       <p id="msg"></p>
       <div id="card" hidden></div>
       <div id="nextGun" hidden></div>
@@ -2315,9 +2315,34 @@ function drawLevels(id, label) { // the level buttons inside a dialog; nothing t
   const open = [1, 2, 3, 4].filter(lvlOpen), box = $(id); box.hidden = open.length < 2;
   box.replaceChildren(el('span', '', label), ...open.map(l => { const b = button(l + '. ' + LVL_NAME[l], () => { setLevel(l); drawLevels(id, label); box.querySelector('.on').focus(); }); b.classList.toggle('on', l === level()); return b; }));
 }
+// Survival tips on the main menu: [text, the level that must be open], so a tip never tells about a level the player has not reached (v193, checked against the game)
+const TIPS = [
+  ['Az Esc törli a félbehagyott szót.', 1],
+  ['5 hibátlan szó után kombó jár: x2, x3, egészen x5-ig. Egy elírás nullázza.', 1],
+  ['10 megölt zombi 1 alkatrész, 50 ölésenként pedig láda jár.', 1],
+  ['A ládában csak olyan jön, ami még nincs meg. A meglévő helyett alkatrész-csomag jár.', 1],
+  ['Írd be: gránát, és egy zombi a mellette állókkal együtt felrobban.', 1],
+  ['A Kidobó utolsó pajzsát csak gránát töri át. Tartogass egyet a végére.', 1],
+  ['Minden összerakott fegyver +2% pontot ad, akkor is, ha nem azt viszed.', 1],
+  ['Egy pálya teljes fegyverkészlete +1 gránátot ad azon a pályán.', 1],
+  ['A ★3-ig fejlesztett fegyver örök bónuszt ad, ami bármelyik fegyverrel működik.', 1],
+  ['Ha egy pálya minden fegyvere ★3, mesterkészlet jár: egyedi skin és még egy bónusz.', 1],
+  ['Hibátlan menet után nő az esélye, hogy a ládából a Hibátlan skin jön.', 1],
+  ['Ha nem teljesíted a pálya célját, a következő menet nehezebb, de több ládát ad.', 1],
+  ['A Tank legyőzése mindig ládát ad.', 1],
+  ['A gyakorlásban nem halhatsz meg: ott gyakorold a nehéz betűket.', 1],
+  ['A végtelen módban hullámról hullámra gyorsabbak és többen vannak a zombik.', 1],
+  ['A ládákban 21 skin vár rád, a legritkább a mozgó Szivárvány.', 1],
+  ['A Metróban két oldalról jönnek: figyeld a hátad is.', 2],
+  ['A Metrókirályt csak akkor lőheted, ha egyedül maradt: előbb az őreit szedd le.', 2],
+  ['A Metrójegy skin csak a Metró ládáiban jön.', 2],
+  ['A főellenség legyőzése alkatrészt és 3 ládát ad.', 2],
+  ['A Kórházban minden elírás fertőz. Az ellenszer csökkenti a fertőzést.', 3],
+  ['A Kórházban a hibátlan gépelés többet ér, mint a gyors.', 3]
+];
 function randTip() {
-  const t = ['Gépelj gyorsan, de pontosan: a hibátlan pálya jutalmat ér.', 'A felesleges fegyverekből alkatrész lesz: ebből veheted meg a következő fegyvert.', 'A gyakorlásban nem halhatsz meg: ott gyakorold a nehéz betűket.', 'Az Esc törli a félbehagyott szót.', 'A végtelen módban hullám hullám után nő a tét.', 'A ládákból ritka skinek is eshetnek.'];
-  return t[Math.floor(Math.random() * t.length)];
+  const top = unlocked4() ? 4 : unlocked3() ? 3 : unlocked() ? 2 : 1, t = TIPS.filter(x => x[1] <= top);
+  return t[Math.floor(Math.random() * t.length)][0];
 }
 const MENU_TYPING = false; // the typed menu is parked (user, v112)
 const MENU_CMD = { jatek: 'm-play', palya: 'm-palyak', mod: 'm-modok', felszereles: 'm-felsz', eredmeny: 'm-ered', beallitas: 'm-beall', sugo: 'm-sugo', vissza: 'm-back' };
