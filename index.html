@@ -14,6 +14,13 @@ body { font: bold 16px "Courier New", monospace; color: #e8e4d0; }
 #mute, #pauseBtn, #fsBtn { font: bold 18px "Courier New", monospace; width: 34px; height: 30px; margin: -4px 0; color: #ffd34d; background: #2b3042; border: 2px solid #56607e; border-radius: 0; cursor: pointer; }
 #mute.off { color: #7b849f; text-decoration: line-through; }
 #hud b { color: #ffd34d; }
+@media (min-width: 701px) and (max-width: 1100px) { #hud { flex-wrap: wrap; gap: 8px; font-size: 13px; } #hud > .hbtn { margin-left: auto; } #hpbar { width: 80px; } #infbar { width: 64px; } } /* phones on their side: one tighter row, the buttons move down only when a duel needs the room */
+@media (max-width: 700px) { /* row 1: level, wave, points (and the opponent); row 2: life, infection, buttons */
+  #hud { flex-wrap: wrap; justify-content: flex-start; gap: 7px 10px; font-size: 13px; }
+  #hud::before { content: ''; order: 2; flex-basis: 100%; height: 0; margin-top: -7px; }
+  #hud > * { order: 3; } #hud > .r1 { order: 1; } #hud > #oppWrap { order: 1; } #hud > .hbtn { margin-left: auto; }
+  #hpbar { width: clamp(44px, 16vw, 130px); } #infbar { width: clamp(38px, 13vw, 110px); }
+}
 #hud #combo { margin-left: 6px; color: #ff8a2a; }
 #hpbar, #infbar { display: inline-block; width: clamp(50px, 14vw, 130px); height: 12px; border: 2px solid #e8e4d0; background: #3a1016; vertical-align: -1px; }
 #infbar { width: clamp(40px, 11vw, 110px); background: #10240c; }
@@ -46,12 +53,8 @@ button.alt:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 #card b { color: #ffd34d; }
 #goal { font-size: 14px; line-height: 1.5; color: #a9b0c8; white-space: pre-line; }
 #goal[hidden] { display: none; }
-#overlay.main .row { flex-direction: column; align-items: stretch; width: min(100%, 300px); gap: 10px; }
-#overlay.main .row button { width: 100%; }
 #ver { display: none; position: absolute; right: 8px; bottom: 6px; font-size: 12px; color: #6b7390; }
 #overlay.main #ver { display: block; }
-#overlay.main #endBtn { order: 1; } #overlay.main #pracBtn { order: 1; } #overlay.main #lvlBtn { order: 1; } #overlay.main #invBtn { order: 2; } #overlay.main #mpBtn { order: 3; } #overlay.main #storyBtn { order: 4; } #overlay.main #statBtn { order: 5; } #overlay.main #achBtn { order: 5; } #overlay.main #boardBtn { order: 5; } #overlay.main #setBtn { order: 6; }
-@media (max-height: 460px) { #overlay.main .row { display: grid; grid-template-columns: 1fr 1fr; width: min(100%, 460px); gap: 8px; } #overlay.main #btn { grid-column: 1 / -1; } }
 #board { position: absolute; inset: 0; z-index: 5; overflow: auto; padding: 12px; background: #0b0d14; }
 #board[hidden] { display: none; }
 #board > div { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
@@ -100,8 +103,34 @@ button.alt:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 #guns details > .gun { margin-top: 8px; }
 .gun { display: grid; grid-template-columns: 64px 1fr 168px; gap: 4px 12px; align-items: center; padding: 8px; background: #141722; border: 2px solid #2b3042; }
 .gun.on { border-color: #ffd34d; }
+.gun.next { border-color: #ffd34d; border-style: dashed; }
+.gun.lock { opacity: .6; }
+.gun .badge { display: inline-block; margin-left: 8px; padding: 1px 5px; font-size: 11px; border: 1px solid currentColor; vertical-align: middle; }
+.badge.ok { color: #5fd04a; } .badge.next { color: #ffd34d; } .badge.lock { color: #8a90a4; }
 .gun.none canvas { filter: brightness(.25); }
 .gun canvas { width: 64px; }
+.gun.s3 { background: #1d1a10; } .gun.s3 canvas { filter: drop-shadow(0 0 5px #ffd34d); }
+.stars { margin-left: 8px; letter-spacing: 2px; color: #ffd34d; white-space: nowrap; } .stars i { font-style: normal; color: #596180; }
+.gun small.up { color: #ffe08a; } .gun small.got { color: #7fe06a; }
+.gun .build:not(:disabled) { background: #ffd34d; border-color: #ffd34d; color: #14060a; }
+#gunBonus { padding: 10px; background: #141722; border: 2px solid #2b3042; }
+#gunBonus h3 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 16px; color: #ffd34d; }
+#gunBonus p { margin: 4px 0 8px; font-size: 13px; line-height: 1.35; color: #a9b0c8; }
+#gunBonus .pips i.h { background: #8a7330; } #gunBonus .acth { margin-top: 10px; font-size: 12px; letter-spacing: 1px; color: #9fd8ff; }
+#gunBonus .act { margin: 4px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.45; color: #dfe3f0; } #gunBonus .act li::marker { content: '∞  '; color: #9fd8ff; } #gunBonus .act li.none { color: #8a91a8; }
+.gun small.ever, #nextGun small.ever { color: #8fb4ff; } .gun small.ever.on { color: #9fd8ff; font-weight: bold; }
+#gunPop p.ev { padding: 8px 12px; border: 2px solid #9fd8ff; color: #9fd8ff; font-weight: bold; } #gunPop p.master { color: #ffd34d; font-weight: bold; } #gunPop.gold { background: radial-gradient(circle, rgba(60, 46, 10, .96), rgba(5, 7, 12, .96)); }
+.sets { display: flex; flex-wrap: wrap; gap: 8px; } .set { flex: 1 1 130px; padding: 8px; border: 2px solid #2b3042; background: #0f121b; font-size: 13px; }
+.set b { display: flex; justify-content: space-between; } .set small { font-size: 12.5px; color: #a9b0c8; }
+.set.ok { border-color: #5fd04a; } .set.ok b { color: #7fe06a; }
+.pips { display: flex; gap: 3px; margin: 6px 0; } .pips i { flex: 1; height: 8px; background: #2b3042; } .pips i.f { background: #ffd34d; } .ok .pips i.f { background: #5fd04a; }
+#gunTabs { display: flex; gap: 6px; } #gunTabs[hidden] { display: none; } #gunTabs button { flex: 1; padding: 8px 6px; font-size: 14px; } #gunTabs .on { background: #ffd34d; border-color: #ffd34d; color: #14060a; }
+#gunPop { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 12px; padding: 16px; overflow: auto; text-align: center; background: rgba(5, 7, 12, .95); }
+#gunPop[hidden] { display: none; } #gunPop canvas { width: 220px; max-width: 60%; image-rendering: pixelated; filter: drop-shadow(0 0 14px #ffd34d); }
+#gunPop .stars { margin: 0; font-size: 32px; letter-spacing: 6px; } #gunPop p { max-width: 28em; font-size: 15px; line-height: 1.4; } #gunPop .g { color: #7fe06a; }
+#nextGun { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 400px; padding: 8px 12px; text-align: left; font-size: 14px; line-height: 1.35; background: #141722; border: 2px solid #ffd34d; }
+#nextGun[hidden] { display: none; } #nextGun canvas { width: 56px; image-rendering: pixelated; } #nextGun > div { flex: 1; } #nextGun small { font-size: 12.5px; color: #a9b0c8; }
+@media (max-height: 460px) { #gunPop { gap: 6px; padding: 6px; } #gunPop canvas { width: 110px; } #gunPop .stars { font-size: 22px; } #nextGun { padding: 4px 10px; } }
 .gun small { display: block; font-size: 13px; line-height: 1.3; color: #a9b0c8; }
 .gun .btns { display: flex; flex-direction: column; gap: 6px; }
 .gun .btns button { width: 100%; padding: 8px 6px; font-size: 13px; line-height: 1.25; white-space: normal; }
@@ -115,10 +144,13 @@ button.alt:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 #chars canvas { width: 48px; image-rendering: pixelated; }
 #chars button.none canvas { filter: brightness(0); }
 #skins canvas { width: 48px; }
+#skins button { white-space: normal; text-align: center; line-height: 1.25; } #skins button small { font-size: 11px; color: #8a91a8; } /* long names (the master skins) wrap inside the card */
 #look { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 #look > button { grid-column: 1 / -1; justify-self: start; padding: 6px 18px; } /* VÉLETLEN: only as wide as its text */
 #look > canvas { grid-column: 1 / -1; width: 114px; justify-self: center; image-rendering: pixelated; }
 .soon { opacity: .55; cursor: default; letter-spacing: .5px; }
+.bulk { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.bulk button { font-size: 13px; padding: 8px 6px; }
 .lookrow { display: grid; grid-template-columns: 6.2em auto 64px auto; justify-content: start; align-items: center; gap: 6px; font-size: 13px; line-height: 1.15; }
 .lookrow button { padding: 2px 8px; }
 .lookval { display: block; min-width: 0; height: 18px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; border: 1px solid #4a4a5c; }
@@ -128,11 +160,13 @@ button.alt:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 #strip { display: flex; width: max-content; }
 #strip .item { position: relative; }
 #strip .multi { position: absolute; top: 2px; right: 3px; font: bold 14px "Courier New", monospace; color: #ff3b30; text-shadow: 1px 1px 0 #000; }
+#strip .tag { position: absolute; top: 3px; right: 3px; font: bold 11px "Courier New", monospace; text-shadow: 1px 1px 0 #000; }
+#strip .tag.new { color: #5fd04a; } #strip .tag.part { color: #d5dae0; }
 .item { width: 96px; height: 100px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 12px; border-bottom: 8px solid; border-right: 2px solid #05060a; background: #1b1f2d; }
 .item canvas { width: 56px; }
 #won { min-height: 1.4em; text-align: center; }
 #odds { font-size: 13px; line-height: 1.4; color: #a9b0c8; }
-@media (max-width: 420px) { .gun { grid-template-columns: 52px 1fr 112px; gap: 4px 8px; } .gun canvas { width: 52px; } .gun .btns button { font-size: 12px; } }
+@media (max-width: 520px) { .gun { grid-template-columns: 52px 1fr; gap: 6px 8px; } .gun canvas { width: 52px; } .gun .btns { grid-column: 1 / -1; flex-direction: row; } .sets { gap: 5px; } .set { flex: 1 1 0; padding: 6px; font-size: 12px; } .set b { flex-wrap: wrap; } .set small { display: none; } .pips { margin-bottom: 0; } }
 @media (max-height: 460px) { #overlay { gap: 8px; padding: 6px; } #card { gap: 10px; padding: 6px 10px; } #card canvas { height: 72px; } #card h2 { font-size: 17px; } #card p { font-size: 13px; line-height: 1.25; margin-top: 3px; } #btn { font-size: 17px; padding: 8px 20px; } #overlay .row { gap: 8px; } #overlay .alt { font-size: 14px; padding: 8px 10px; } #title { width: min(70%, 260px); } #msg { font-size: 14px; line-height: 1.3; } #goal { font-size: 12px; line-height: 1.3; } }
 @media (max-height: 260px) { #goal { display: none; } #hud, #bar { padding-top: 2px; padding-bottom: 2px; } #word { height: 30px; } #overlay { gap: 6px; } #title { width: 160px; } #card { padding: 6px 10px; } #card canvas { height: 70px; } #card p { font-size: 13px; margin-top: 2px; } #overlay:has(#card:not([hidden])) { flex-direction: row; } #overlay:has(#card:not([hidden])) #msg { display: none; } }
 button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ffd34d; }
@@ -143,23 +177,45 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
 #overlay.main { background: rgba(5, 9, 6, .8); }
 #overlay.main::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse 60% 40% at 25% 75%, rgba(120, 170, 90, .13), transparent 70%), radial-gradient(ellipse 50% 35% at 75% 35%, rgba(120, 170, 90, .1), transparent 70%); background-size: 200% 200%; animation: fog 16s ease-in-out infinite alternate; }
 @keyframes fog { from { background-position: 0% 0%; } to { background-position: 100% 60%; } }
-#overlay.main .row button.alt { position: relative; text-align: left; padding-left: 30px; background: #141a14; border-color: #2f3d2a; transition: border-color .12s, background .12s; }
-#overlay.main .row button.alt::before { content: '>'; position: absolute; left: 12px; color: #a3e36b; opacity: 0; }
-#overlay.main.typing .row button.alt::after { content: attr(data-k); position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 11px; font-weight: normal; color: #5b6b52; }
-#overlay.main .row button.alt:hover, #overlay.main .row button.alt:focus-visible { border-color: #a3e36b; background: #1b2a14; color: #eaffd9; }
-#overlay.main .row button.alt:hover::before, #overlay.main .row button.alt:focus-visible::before { opacity: 1; }
-#overlay.main .row button.alt.typed { background: #3d6b1f; border-color: #c8ff8a; }
-#overlay.main .row button.alt.pulse { border-color: #ffd34d; }
-#jatekBtn, #profilBtn, #subBack, #menuType, #tip { display: none; }
-#overlay.main:not([data-sub]) .g-main:not([hidden]) { display: block; }
-#overlay.main[data-sub] #btn, #overlay.main[data-sub] #lvlBtn, #overlay.main[data-sub] #invBtn, #overlay.main[data-sub] #setBtn { display: none; }
-#overlay.main:not([data-sub="jatek"]) .g-jatek, #overlay.main:not([data-sub="profil"]) .g-profil { display: none; }
-#overlay.main[data-sub] #subBack { display: block; order: 99; color: #a9b0c8; }
-#overlay.main #jatekBtn { order: 1; } #overlay.main #profilBtn { order: 5; }
+#menu, #menuType, #tip { display: none; }
+#overlay.main .row { display: none; }
+#overlay.main[data-sub] { justify-content: flex-start; background: rgba(5, 9, 6, .9); }
+#overlay.main[data-sub] #title, #overlay.main[data-sub] #msg, #overlay.main[data-sub] #tip { display: none; }
+#overlay.main #menu { display: flex; flex-direction: column; gap: 9px; width: 100%; max-width: 420px; text-align: left; }
+#overlay.main[data-sub] #menu { max-width: 520px; }
+#menu .it { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 13px; font: bold 16px "Courier New", monospace; color: #e8e4d0; text-align: left; background: #141a14; border: 2px solid #2f3d2a; border-radius: 0; }
+#menu button { cursor: pointer; }
+#menu button.it:hover, #menu button.it:focus-visible { border-color: #a3e36b; background: #1b2a14; }
+#menu button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+#menu .it > span { flex: 1; min-width: 0; }
+#menu .it b { display: block; font-size: 17px; }
+#menu .it small { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.3; font-weight: normal; color: #b4bfaa; }
+#menu .it i { flex: none; font-style: normal; color: #a3e36b; }
+#menu .it canvas { flex: none; width: 48px; image-rendering: pixelated; }
+#menu .it.play { margin-bottom: 5px; color: #14060a; background: #ffd34d; border-color: #ffd34d; box-shadow: 0 5px 0 #a3731c; }
+#menu button.it.play:hover, #menu button.it.play:focus-visible { background: #ffe07a; border-color: #ffe07a; }
+#menu .it.play b { font-size: 23px; } #menu .it.play small, #menu .it.play i { color: #3a2708; }
+#menu .it.hot { border-color: #ffd34d; } #menu .it.hot small, #menu .it.hot i { color: #ffd34d; }
+#menu .it.pulse { animation: pulse 1.2s ease-in-out infinite; }
+#menu .it.lock { background: #101218; border: 2px dashed #3a4054; } #menu .it.lock b { color: #8e96ad; } #menu .it.lock small { color: #a9b0c8; }
+#menu .foot { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+#menu .foot button, #menu header button { padding: 9px 12px; font: bold 14px "Courier New", monospace; color: #e8e4d0; background: #2b3042; border: 2px solid #56607e; border-radius: 0; }
+#menu header { display: flex; align-items: center; gap: 12px; } #menu header h2 { font-size: 20px; color: #ffd34d; }
+#menu .path { font-size: 13px; font-weight: normal; color: #a9b0c8; }
+#menu .note { font-size: 14px; line-height: 1.45; white-space: pre-line; color: #a9b0c8; }
+.levels { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; } .levels[hidden] { display: none; }
+.levels button.on, #invTabs button.on { color: #14060a; background: #ffd34d; border-color: #ffd34d; }
+#invTabs { display: flex; flex-wrap: wrap; gap: 6px; } #invTabs button { flex: 1 0 auto; padding: 8px 9px; font-size: 14px; }
+#inv section { display: flex; flex-direction: column; gap: 10px; } #inv section[hidden] { display: none; }
+.pnote { font-size: 14px; line-height: 1.4; color: #a9b0c8; }
+#gunMsg { text-align: center; } #gunMsg:empty { display: none; }
 #overlay.main.typing #menuType { display: block; min-height: 1.2em; font-size: 14px; color: #a3e36b; }
 #overlay.main #menuType::after { content: '\258C'; animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
-#overlay.main #tip { display: block; max-width: 30em; font-size: 12px; color: #6f7d66; }
+#overlay.main #tip { display: block; max-width: 30em; font-size: 12px; color: #8b9a81; }
+@media (max-height: 460px) { #overlay.main:not([data-sub]) #menu { display: grid; grid-template-columns: 1fr 1fr; max-width: 560px; gap: 7px; } #menu .it.play, #menu .foot { grid-column: 1 / -1; } #menu .it { padding: 5px 10px; } #menu .it b { font-size: 15px; } #menu .it.play b { font-size: 18px; } #menu .it small { font-size: 12.5px; margin-top: 0; } #menu .foot button { padding: 6px; } #overlay.main #title { width: min(50%, 200px); } }
+#overlay.main #msg { font-size: 14px; } #overlay.main #msg:not([hidden]) ~ #tip, #overlay.main[data-sub] #ver { display: none; }
+@media (max-width: 420px) { #overlay.main { gap: 8px; padding-top: 8px; padding-bottom: 8px; } #menu .it { padding: 7px 12px; } }
 @media (max-height: 460px) { #overlay.main #tip { display: none; } }
 #tour { position: fixed; inset: 0; z-index: 50; }
 #tour[hidden] { display: none; }
@@ -176,41 +232,32 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
 <body>
 <div id="app">
   <div id="hud">
-    <span>LVL <b id="lvl">1</b></span>
-    <span>HULLÁM <b id="wave">1</b></span>
+    <span class="r1">LVL <b id="lvl">1</b></span>
+    <span class="r1">HULLÁM <b id="wave">1</b></span>
     <b id="kills" hidden>0</b>
-    <span>PONT <b id="score">0</b><b id="combo" hidden></b></span>
+    <span class="r1">PONT <b id="score">0</b><b id="combo" hidden></b></span>
     <span>ÉLET <span id="hpbar"><div id="hp"></div></span></span>
     <span id="oppWrap" hidden>ELLENFÉL <b id="opp"></b></span>
     <span id="infWrap" hidden>FERT <span id="infbar"><div id="inf"></div></span></span>
-    <span><button id="pauseBtn" type="button" aria-label="Szünet">II</button> <button id="mute" type="button" aria-label="Hang">♪</button> <button id="fsBtn" type="button" aria-label="Teljes képernyő" title="Teljes képernyő"><svg viewBox="0 0 10 10" width="14" height="14" fill="#ffd34d"><path d="M0 0h4v1.5H1.5V4H0zM6 0h4v4H8.5V1.5H6zM0 6h1.5v2.5H4V10H0zM8.5 6H10v4H6V8.5h2.5z"/></svg></button></span>
+    <span class="hbtn"><button id="pauseBtn" type="button" aria-label="Szünet">II</button> <button id="mute" type="button" aria-label="Hang">♪</button> <button id="fsBtn" type="button" aria-label="Teljes képernyő" title="Teljes képernyő"><svg viewBox="0 0 10 10" width="14" height="14" fill="#ffd34d"><path d="M0 0h4v1.5H1.5V4H0zM6 0h4v4H8.5V1.5H6zM0 6h1.5v2.5H4V10H0zM8.5 6H10v4H6V8.5h2.5z"/></svg></button></span>
   </div>
   <div id="stage">
     <canvas id="game"></canvas>
     <div id="overlay">
       <canvas id="title"></canvas>
-      <p id="ver">v144</p>
+      <p id="ver">v189</p>
       <p id="msg"></p>
       <div id="card" hidden></div>
+      <div id="nextGun" hidden></div>
       <p id="goal"></p>
       <div class="row">
         <button id="btn" type="button">START</button>
-        <button id="lvlBtn" class="alt" data-k="palya" type="button" hidden></button>
-        <button id="soonBtn" class="alt soon" type="button" disabled hidden>🔒 4. PÁLYA · HAMAROSAN</button>
-        <button id="endBtn" class="alt g-jatek" data-k="vegtelen" type="button" hidden>VÉGTELEN MÓD</button>
-        <button id="pracBtn" class="alt g-jatek" data-k="gyakorlas" type="button" hidden>GYAKORLÁS</button>
+        <button id="lvlBtn" class="alt" type="button" hidden>PÁLYÁK</button>
         <button id="quitBtn" class="alt" type="button" hidden>KILÉPÉS</button>
-        <button id="storyBtn" class="alt g-jatek" data-k="tortenet" type="button" hidden>TÖRTÉNET</button>
-        <button id="jatekBtn" class="alt g-main" data-k="jatek" type="button">JÁTÉKMÓDOK ›</button>
-        <button id="mpBtn" class="alt g-jatek" data-k="parbaj" type="button">PÁRBAJ</button>
-        <button id="invBtn" class="alt" data-k="fegyver" type="button">FEGYVEREK</button>
-        <button id="profilBtn" class="alt g-main" data-k="profil" type="button">PROFIL ›</button>
-        <button id="statBtn" class="alt g-profil" data-k="stat" type="button" hidden>STATISZTIKA</button>
-        <button id="achBtn" class="alt g-profil" data-k="teljesitmeny" type="button" hidden>TELJESÍTMÉNYEK</button>
-        <button id="boardBtn" class="alt g-profil" data-k="ranglista" type="button" hidden>RANGLISTA</button>
-        <button id="setBtn" class="alt" data-k="beallitas" type="button">BEÁLLÍTÁSOK</button>
-        <button id="subBack" class="alt" data-k="vissza" type="button">‹ VISSZA</button>
+        <button id="invBtn" class="alt" type="button">FELSZERELÉS</button>
+        <button id="setBtn" class="alt" type="button">BEÁLLÍTÁSOK</button>
       </div>
+      <div id="menu"></div>
       <p id="menuType" aria-live="polite"></p>
       <p id="tip"></p>
     </div>
@@ -225,12 +272,12 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
 <button id="fullBtn" class="alt" type="button">TELJES KÉPERNYŐ: KI</button>
     <button id="soundBtn" class="alt" type="button"></button>
     <button id="accentBtn" class="alt" type="button"></button>
-    <small id="accentInfo">Ékezet nélkül az „a” is jó az „á” helyett, az „o” az „ó, ö, ő” helyett. Telefonon gyorsabb. A ranglistán jelölve lesz, az ÉKEZETVADÁSZ így nem szerezhető meg.</small>
-    <button id="tourBtn" class="alt" type="button">MENÜ BEMUTATÓ ÚJRA</button>
+    <small id="accentInfo">Ha nem kellenek, az „a” is jó az „á” helyett, az „o” az „ó, ö, ő” helyett. Telefonon gyorsabb. A ranglistán jelölve lesz, az ÉKEZETVADÁSZ így nem szerezhető meg.</small>
   </div></div>
   <div id="prac" hidden><div>
     <header>GYAKORLÁS <button id="pracClose" class="alt" type="button">VISSZA</button></header>
     <p>Lassú zombik, nem tudsz meghalni, és nincs jutalom. Kilépés: a II gomb, majd KILÉPÉS.</p>
+    <div id="pracLevels" class="levels"></div>
     <button id="pracHard" class="alt" type="button">NEHÉZ BETŰK (ő, ű, á, é...)</button>
     <button id="pracMiss" class="alt" type="button">AMIKET A LEGTÖBBSZÖR ELÍRSZ</button>
     <label for="myWords">Saját szólista (szóközzel vagy vesszővel elválasztva)</label>
@@ -239,7 +286,7 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
     <p id="pracMsg" aria-live="polite" style="color:#ff5a4d"></p>
   </div></div>
   <div id="achs" hidden><div>
-    <header>TELJESÍTMÉNYEK <button id="achClose" class="alt" type="button">VISSZA</button></header>
+    <header>KIHÍVÁSOK <button id="achClose" class="alt" type="button">VISSZA</button></header>
     <div id="achList"></div>
   </div></div>
   <div id="toast" hidden></div>
@@ -256,31 +303,48 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
     <div id="boardList"></div>
   </div></div>
   <div id="mp" hidden><div>
-    <header>PÁRBAJ <button id="mpClose" class="alt" type="button">VISSZA</button></header>
-    <p>Két játékos, ugyanaz a pálya, mindenki a saját gépén. Minden 5. hibátlan szó után egy zombit küldesz az ellenfélnek, a 10. után különlegeset. Az nyer, aki tovább bírja, vagy előbb végez.</p>
+    <header><span id="mpTitle">PÁRBAJ</span> <button id="mpClose" class="alt" type="button">VISSZA</button></header>
+    <p id="mpInfo"></p>
+    <div id="mpLevels" class="levels"></div>
     <button id="mpHost" class="alt" type="button">SZOBA LÉTREHOZÁSA</button>
     <label for="mpCode">Barátod szobakódja</label>
     <form id="mpJoin"><input id="mpCode" type="text" maxlength="4" placeholder="ABCD" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"><button class="alt" type="submit">CSATLAKOZÁS</button></form>
     <p id="mpStatus" aria-live="polite"></p>
     <button id="mpStart" class="alt" type="button" hidden>PÁRBAJ INDÍTÁSA</button>
-    <button id="mpCoop" class="alt" type="button" hidden>EGYÜTT INDÍTÁSA (BÉTA)</button>
+    <button id="mpCoop" class="alt" type="button" hidden>EGYÜTT INDÍTÁSA</button>
   </div></div>
   <div id="inv" hidden><div>
-    <header>FEGYVEREK <button id="invClose" class="alt" type="button">VISSZA</button></header>
-    <h2>LÁDÁK: <span id="crates">0</span></h2>
+    <header>FELSZERELÉS <button id="invClose" class="alt" type="button">VISSZA</button></header>
+    <div id="invTabs"></div>
+    <h2>LÁDÁK: <span id="crates">0</span> · ALKATRÉSZ: <span id="parts">0</span></h2>
+    <section data-p="lada">
     <div id="case"><div id="strip"></div></div>
     <p id="won" aria-live="polite"></p>
     <button id="open" class="alt" type="button">LÁDA NYITÁSA</button>
+    <div class="bulk"><button id="open5" class="alt" type="button">5 LÁDA NYITÁSA</button></div>
     <p id="odds"></p>
-    <h2>GYŰJTEMÉNY</h2>
+    </section>
+    <section data-p="fegyver">
+    <p id="gunMsg" aria-live="polite"></p>
+    <div id="gunBonus"></div>
+    <div id="gunTabs"></div>
+    <p id="gunTip" class="pnote" hidden></p>
     <div id="guns" style="display:grid;gap:8px"></div>
-    <h2>SKINEK</h2>
+    </section>
+    <section data-p="skin">
+    <p class="pnote">A skin csak a fegyver kinézetét változtatja meg.</p>
     <div id="skins"></div>
-    <h2>KARAKTEREK</h2>
+    </section>
+    <section data-p="kar">
+    <p class="pnote">Válaszd ki, kivel játszol. Újakat ládából kaphatsz.</p>
     <div id="chars"></div>
-    <h2>KARAKTERED</h2>
+    </section>
+    <section data-p="sajat">
+    <p class="pnote">Az alap túlélő kinézete. Ha változtatsz rajta, vele játszol tovább.</p>
     <div id="look"></div>
+    </section>
   </div></div>
+  <div id="gunPop" role="dialog" aria-modal="true" aria-labelledby="gunPopT" hidden></div>
 </div>
 
 <script>
@@ -350,7 +414,7 @@ const INTRO = [
   ['tank', 'Lassú, de három szót kibír. A fölötte lévő pontok mutatják, mennyi van hátra.', 'Minden találat hátralöki. Egy ládát ad.']
 ];
 const INTRO2 = [
-  ['armor', 'Golyóálló mellényt visel, ezért két szót kibír.', 'Az első szó letöri a páncélját, a második megöli.'],
+  ['armor', 'Golyóálló mellényt visel, ezért két szót kibír.', 'Az első szó szétlövi a páncélját (darabokban lóg rajta), a második megöli.'],
   ['power', 'Elmegy a fény, és csak a közeli zombik szava látszik.', 'Írd be a biztosítékdoboz szavát: visszajön a fény, és az áram 3 másodpercre megbénít minden zombit.'],
   ['screamer', 'Messze megáll, és a sikolyával újabb zombikat hív.', 'Őt lődd le először!']
 ];
@@ -387,12 +451,13 @@ const WORDS3 = ('ágytál ápoló kórterem kórház orvos műtét szike kötsze
 const SIDES = ['sides', 'A metróban balról és jobbról is jönnek a zombik.', 'Figyeld mindkét oldalt, és a közelebbit lődd le először!'];
 const BOSS_AT = 100, BOSS_SAYS = 'a következő megálló a te sírod lesz'.split(' '); // kills; one word per hit
 const DARK_EVERY = 25, DARK_MAX = 15, STUN_TIME = 3, SCREAM_EVERY = 6, RESUME_SLOW = 1; // seconds
+const BOSS2_ESCORT = [['screamer', -1], ['screamer', 1], ['', -1], ['', 1]]; // LVL 2 boss start: [type, side] beside the Metrókirály
 const FUSES = ['biztosíték', 'áramkör', 'kapcsoló', 'generátor', 'feszültség', 'transzformátor'];
 const BLAST = .24, SLIME_TIME = 4, GRAB_TIME = 1.5;
 const FAT_BLAST = .12, FAT_MAX = 2; let fatBlast = false; // the Dagadt's burst: small reach, at most 2 others, no chain (testers: it cleared whole waves)
 const GOAL_POINTS = 15000, GOAL_GUN = 4; // LVL 1 ends with this many points in total and a Dual Beretta
-const GOAL_INFO = ['goal', 'Gyűjts összesen ' + GOAL_POINTS.toLocaleString('hu') + ' pontot több meneten át, és szerezz 5 Dual Berettát (5/5). Az 5. hullám után jön a Kidobó: ha legyőzöd, ad egy Berettát!', 'A haladásodat minden menet végén látod. Ha villog a FEGYVEREK gomb, nyiss ládát vagy craftolj!'];
-const KIDOBO_TUT = ['kidobo', 'Az 1. pálya bossza: egy hatalmas kidobó. Sok élete van: 5 szót kell beírnod, hogy legyőzd.', 'Rövid szavai vannak, de ne hagyd, hogy elérjen! Ha legyőzöd, 1 Dual Berettát ad.'];
+const GOAL_INFO = ['goal', 'Gyűjts összesen ' + GOAL_POINTS.toLocaleString('hu') + ' pontot több meneten át, és rakd össze sorban mind az 5 pisztolyt, az utolsó a Dual Beretta. Az 5. hullám után jön a Kidobó: ha legyőzöd, sok alkatrészt kapsz!', 'A haladásodat minden menet végén látod. Ha villog a FELSZERELÉS gomb, nyiss ládát vagy rakd össze a következő fegyvert!'];
+const KIDOBO_TUT = ['kidobo', 'Az 1. pálya bossza: egy hatalmas kidobó. Sok élete van: 5 szót kell beírnod, hogy legyőzd.', 'Rövid szavai vannak, de ne hagyd, hogy elérjen! Ha legyőzöd, sok alkatrészt kapsz a következő fegyveredhez.'];
 const RUNS_INFO = ['runs', 'Minden pálya 5 hullámból és egy bossból áll. Egy hullám egy adag zombi, utána rövid szünet és +25 élet.', 'Minden legyőzött boss után nehezebb lesz, de bónuszládát kapsz érte. Ha meghalsz, egy kicsit könnyebb lesz.'];
 const WORDS = ('alma ablak asztal autó arany bolt barát béka bot busz cica cipő cukor csont dob doboz dió ' +
   'erdő egér eső étel falu fény fazék gomba gép gomb ház hal hold híd hajó ing iskola jég játék kutya kenyér ' +
@@ -407,12 +472,13 @@ const WORDS2 = ('alagút állomás bejárat betegség csapda csatorna csontváz 
 
 // ---------- Weapons, skins, crates ----------
 const CRAFT = 5;         // this many of one gun = 1 of the next; also needed to use a stronger gun
-const BOSS_TOP = .3, TOP_GUN = { 2: 8, 3: 12, 4: 16 }; // LVL 2+: the boss drops the level's strongest gun with this chance
-const CRATE_EVERY = 25;  // kills per crate
+const BOSS_PARTS = [0, 35, 50, 70, 65]; // weapon parts for beating each level's boss (one currency for every gun; was: Kidobó +1 Dual Beretta piece, others 30% top-gun piece); LVL 1 (2026-12-18): first run at most the P250, all 5 pistols after ~6 runs
+const CRATE_EVERY = 50;  // kills per crate (was 25; 2026-12-18 slower start: after the first LVL 1 run at most the P250)
+const KILLS_PER_PART = 10; // kills per weapon part
 // Every pistol also keeps the abilities of the ones before it
 const GUNS = [
   { name: 'Revolver', info: 'Alap pisztoly' },
-  { name: 'P250', info: '+20% pont' },
+  { name: 'P250', info: '+20% pont, és kicsit hátralöki a többi zombit' },
   { name: 'Five-seven', info: 'A lövés hátralöki a többi zombit' },
   { name: 'Desert Eagle', info: 'Minden 5. lövés két zombit öl' },
   { name: 'Dual Beretta', info: 'Minden 3. lövés két zombit öl' },
@@ -422,10 +488,10 @@ const GUNS = [
   { name: 'MAG-7', info: 'Minden lövés két zombit öl' },
   { name: 'XM1014', info: 'Minden lövés két, minden 3. három zombit öl' },
   // LVL 3 SMGs: a streak of flawless words kills more, a typo resets it
-  { name: 'MAC-10', info: 'Sorozat: 5 hibátlan szó után +1 zombi lövésenként' },
-  { name: 'MP9', info: 'Sorozat: 4 hibátlan szó után +1 zombi' },
-  { name: 'UMP-45', info: 'Sorozat: 3 hibátlan szó után +1, 8 után +2 zombi' },
-  { name: 'P90', info: 'Sorozat: 2 hibátlan szó után +1, 6 után +2 zombi' },
+  { name: 'MAC-10', info: 'Sorozat: 5 hibátlan szó után +1 zombi lövésenként. Boss-találat: hátralöki a segítőit' },
+  { name: 'MP9', info: 'Sorozat: 4 hibátlan szó után +1 zombi. Boss-találat: nagyobb hátralökés' },
+  { name: 'UMP-45', info: 'Sorozat: 3 hibátlan szó után +1, 8 után +2 zombi. Boss-találat: erős hátralökés' },
+  { name: 'P90', info: 'Sorozat: 2 hibátlan szó után +1, 6 után +2 zombi. Boss-találat: messzire löki a segítőit' },
   // LVL 4 rifles: a long word (7+ letters) shoots through the zombies lined up behind
   { name: 'FAMAS', info: 'Átlövés: hosszú szóval +1 zombi mögötte' },
   { name: 'Galil', info: 'Átlövés: hosszú szóval +2 zombi mögötte' },
@@ -436,9 +502,54 @@ const PISTOLS = 5, SMGS = 9, RIFLES = 13;
 const STREAK = [[5], [4], [3, 8], [2, 6]]; // flawless words needed for each extra kill
 let streak = 0;
 const COMBO_EVERY = 5, COMBO_MAX = 5; // every 5 flawless words raise the point multiplier, up to x5; a typo resets it
-const combo = () => Math.min(COMBO_MAX, 1 + Math.floor(streak / COMBO_EVERY));
-const streakBonus = gun => gun < SMGS ? 0 : STREAK[Math.min(gun - SMGS, STREAK.length - 1)].filter(k => streak >= k).length; // rifles keep the P90 streak
+const combo = () => Math.min(COMBO_MAX, 1 + Math.floor((streak + streakEx()) / COMBO_EVERY));
+const streakBonus = gun => gun < SMGS ? 0 : (star() > 2 && gun < RIFLES ? STAR_STREAK : STREAK)[Math.min(gun - SMGS, STREAK.length - 1)].filter(k => streak + streakEx() >= k).length; // rifles keep the P90 streak
+// how far a shot throws back the others on its side, and how far a hit throws back the big one it hit (1 = the whole street), for each gun
+const PUSH = [0, .012, .06, .06, .06, .07, .14, .07, .08, .08, .08, .09, .09, .09, .1, .1, .11];
+const HIT_PUSH = [.08, .08, .08, .08, .08, .09, .12, .1, .1, .12, .14, .17, .2, .22, .25, .28, .32];
+const BOSS_PUSH = [0, 0, 0, 0, 0, 0, 0, 0, 0, .04, .07, .1, .14, .17, .2, .25, .3]; // a hit on the boss throws back his helpers: the SMGs and the rifles, the better the farther
+// Weapon stars: 1 = the gun is built, 2 = a stronger push, 3 = the gun's own perk; bought with parts for half / all of the gun's price
+const STAR_TEXT = [ // [star 2, star 3] for each gun; the rifles get theirs with LVL 4
+  ['Kicsit hátralöki a többi zombit', 'Minden 10. lövés két zombit öl'],
+  ['Másfélszeres hátralökés', '+40% pont a +20% helyett'],
+  ['Másfélszeres hátralökés', 'Minden 7. lövés két zombit öl'],
+  ['Másfélszeres hátralökés', 'Már minden 4. lövés két zombit öl'],
+  ['Másfélszeres hátralökés', 'Minden 6. lövés három zombit öl'],
+  ['Másfélszeres hátralökés', 'Minden 6. lövés három zombit öl'],
+  ['Másfélszeres hátralökés', 'A lökés a másik oldalra is hat, kisebb erővel'],
+  ['Másfélszeres hátralökés', 'Minden 4. lövés három zombit öl'],
+  ['Másfélszeres hátralökés', 'Már minden 2. lövés három zombit öl'],
+  ['Boss-találat: másfélszeres lökés', 'A sorozat már 4 hibátlan szó után indul'],
+  ['Boss-találat: másfélszeres lökés', 'A sorozat már 3 hibátlan szó után indul'],
+  ['Boss-találat: másfélszeres lökés', 'A +2 zombi már 6 hibátlan szó után jár'],
+  ['Boss-találat: másfélszeres lökés', 'Egy elírás csak felezi a sorozatot, és 12 hibátlan szó után +3 zombi']
+];
+const STAR_PUSH = 1.5, STAR_STREAK = [[4], [3], [3, 6], [2, 6, 12]], STAR_EXTRA = [n => +(n % 10 === 0), () => 0, n => +(n % 7 === 0), n => +(n % 4 === 0), n => n % 6 === 0 ? 2 : +(n % 3 === 0), n => n % 6 === 0 ? 2 : +(n % 2 === 0), n => +(n % 2 === 0), n => n % 4 === 0 ? 2 : 1, n => n % 2 === 0 ? 2 : 1];
+const starOf = i => full(i) || i === 0 ? Math.max(1, (save.stars && save.stars[i]) || 1) : 0; // 0: not built yet
+const star = () => starOf(save.gun); // of the gun in hand
+const pushOf = (i, boss) => (boss ? BOSS_PUSH[i] * (star() > 1 ? STAR_PUSH : 1) : i === 0 ? star() > 1 ? .012 : 0 : PUSH[i] * (star() > 1 && i < SMGS ? STAR_PUSH : 1)) * (lasting(3) ? 1.1 : 1); // Desert Eagle at 3 stars: +10% with any gun
+// Collection: every built gun gives points for good, and a level's full set one more grenade on that level; not in duels and practice
+const GUN_BONUS = .02, SETS = [null, [0, 4], [5, 8], [9, 12], [13, 16]];
+const ownedGuns = () => GUNS.filter((g, i) => (i < RIFLES || unlocked4()) && starOf(i)).length;
+const setHave = l => GUNS.filter((g, i) => i >= SETS[l][0] && i <= SETS[l][1] && starOf(i)).length, setAll = l => SETS[l][1] - SETS[l][0] + 1;
+const plainRun = () => !practice && !duel.on;
+const pointBonus = () => plainRun() ? 1 + ownedGuns() * GUN_BONUS + (lasting(1) ? .05 : 0) + (lasting(11) ? .05 : 0) + (master(3) ? .1 : 0) : 1, startGrenades = () => 2 + (plainRun() && setHave(level()) === setAll(level()) ? 1 : 0) + (master(1) ? 1 : 0);
+let bonusScore = 0; // the part of the score that came from the collection and the lasting bonuses
+// Lasting bonuses: a gun at 3 stars helps with any gun; a level whose guns are all at 3 stars is a master set (a skin and one more bonus); plain runs only, like the collection
+const EVER_TEXT = ['Menetenként az első elgépelés nem töri meg a sorozatot', '+5% pont', '+5% alkatrész a zombiktól és a főellenségtől', '+10% hátralökés', 'A főellenség első szava rövidebb', 'A zombik 3%-kal lassabbak', 'A gránát nagyobb körben robban, és 4 zombit ér el 3 helyett', '45 ölésenként jár láda 50 helyett', 'A 8+ betűs szó a mögötte jövő zombit is meglöki', 'A sorozat és a kombó 1 szóval hamarabb indul', 'A fertőzés 10%-kal lassabban nő', '+5% pont', '15 hibátlan szó után csökken a fertőzés'];
+const MASTER_TEXT = [null, '+1 gránát minden pályán', 'Menetenként egy harapás kivédve', '+10% pont'];
+const lasting = i => plainRun() && i < RIFLES && starOf(i) > 2;
+const masterOf = l => l < 4 && GUNS.every((g, i) => i < SETS[l][0] || i > SETS[l][1] || starOf(i) > 2), master = l => plainRun() && masterOf(l);
+const lastingCount = () => GUNS.filter((g, i) => i < RIFLES && starOf(i) > 2).length;
+const streakEx = () => lasting(9) ? 1 : 0; // MAC-10 at 3 stars: the streak counts one word more
+let newMaster = 0; // the level whose master set the last upgrade finished, for the popup
+function grantMasters() { // a finished master set gives its skin for good; returns the level just finished (0: none)
+  let got = 0;
+  for (let l = 1; l <= 3; l++) { const k = FINISH.findIndex(x => x.master === l); if (masterOf(l) && !save.skins.includes(k)) { save.skins.push(k); got = l; } }
+  return got;
+}
 function extraKills(gun, n) { // more zombies hit by shot number n
+  if (star() > 2 && gun < SMGS) return STAR_EXTRA[gun](n);
   return [0, 0, 0, +(n % 5 === 0), +(n % 3 === 0), +(n % 2 === 0), +(n % 2 === 0), 1, n % 3 === 0 ? 2 : 1][Math.min(gun, 8)] + streakBonus(gun);
 }
 const FINISH = [ // main colour, dark colour
@@ -448,27 +559,32 @@ const FINISH = [ // main colour, dark colour
   { name: 'Graffiti', c: ['#3a3f52', '#1f2230', (x, y) => (x * 3 + y * 5) % 7 < 2 ? '#ff4ad0' : (x + y * 2) % 9 === 0 ? '#7dff5a' : '#3a3f52'] },
   { name: 'Kórház', c: ['#f4f4f0', '#9aa3b5', (x, y) => x % 10 === 3 ? '#e03030' : x % 10 === 6 && y % 2 === 0 ? '#4adf6a' : '#f4f4f0'] },
   { name: 'Luna', c: ['#c8b8a8', '#7a6a5a', x => x % 4 === 0 ? '#5a4a3a' : x % 12 === 6 ? '#e8b0a8' : '#c8b8a8'] },
-  { name: 'Hibátlan', c: ['#e8f4ff', '#9fb0c8', (x, y) => (x + y + Math.floor((typeof time === 'number' ? time : 0) * 8)) % 12 === 0 ? '#ffd34d' : (x + y) % 2 ? '#ffffff' : '#e8f4ff'] }
+  { name: 'Hibátlan', c: ['#e8f4ff', '#9fb0c8', (x, y) => (x + y + Math.floor((typeof time === 'number' ? time : 0) * 8)) % 12 === 0 ? '#ffd34d' : (x + y) % 2 ? '#ffffff' : '#e8f4ff'] },
+  { name: 'Utcai mester', master: 1, c: ['#ffd34d', '#5a4a1a', (x, y) => (x + y) % 6 < 2 ? '#1a1a1a' : '#ffd34d'] }, // the master sets (all guns of a level at 3 stars)
+  { name: 'Metrós mester', master: 2, c: ['#2f56b0', '#16244a', (x, y) => y % 4 === 1 ? '#ffd34d' : '#2f56b0'] },
+  { name: 'Kórházi mester', master: 3, c: ['#e8fff8', '#3f8f84', (x, y) => (x * 2 + y) % 9 === 0 ? '#3fe0c0' : '#e8fff8'] }
 ];
 const FLAWLESS_SKIN = 9, FLAWLESS_BASE = .5, FLAWLESS_MAX = 10; // the Hibátlan skin: 0.5% in every crate, +1% for each run without a typo, at most 10%
+const GREY = ['Alap', '#9aa0a8']; // below Gyakori: the weapon part (r: -1)
+const rar = r => r < 0 ? GREY : RARITY[r];
 const RARITY = [['Gyakori', '#4b82e8'], ['Ritka', '#a855e0'], ['Epikus', '#e8352c'], ['Legendás', '#ffd34d'], ['Mitikus', '#ff4ad0']];
 const LOOTS = { 1: [ // p = chance in percent, total 100
-  { gun: 1, p: 47.2, r: 0 }, { char: 0, p: .15, r: 4 }, { char: 4, p: .15, r: 4 }, { skin: 1, p: 10, r: 0 }, { skin: 2, p: 10, r: 0 },
+  { part: 1, p: 30, r: -1 }, { gun: 1, p: 17.2, r: 0 }, { char: 0, p: .15, r: 4 }, { char: 4, p: .15, r: 4 }, { skin: 1, p: 10, r: 0 }, { skin: 2, p: 10, r: 0 },
   { gun: 2, p: 14, r: 1 }, { skin: 3, p: 6, r: 1 },
   { gun: 3, p: 4, r: 2 }, { skin: 4, p: 4, r: 2 }, { skin: 6, p: 2, r: 2 },
   { gun: 4, p: .5, r: 3 }, { skin: 5, p: 1.5, r: 3 }, { skin: 9, p: .5, r: 3 }
 ], 2: [
-  { gun: 4, p: 46.2, r: 0 }, { char: 2, p: .15, r: 4 }, { char: 3, p: .15, r: 4 }, { char: 0, p: .5, r: 4 }, { char: 4, p: .5, r: 4 }, { skin: 1, p: 10, r: 0 }, { skin: 2, p: 10, r: 0 },
+  { part: 1, p: 30, r: -1 }, { gun: 4, p: 16.2, r: 0 }, { char: 2, p: .15, r: 4 }, { char: 3, p: .15, r: 4 }, { char: 0, p: .5, r: 4 }, { char: 4, p: .5, r: 4 }, { skin: 1, p: 10, r: 0 }, { skin: 2, p: 10, r: 0 },
   { gun: 5, p: 14, r: 1 }, { skin: 3, p: 6, r: 1 },
   { gun: 6, p: 3, r: 2 }, { gun: 7, p: 1, r: 2 }, { skin: 4, p: 4, r: 2 }, { skin: 8, p: 2, r: 2 },
   { gun: 8, p: .5, r: 3 }, { skin: 5, p: 1.5, r: 3 }, { skin: 9, p: .5, r: 3 }
 ], 3: [
-  { gun: 8, p: 46.2, r: 0 }, { char: 1, p: .15, r: 4 }, { char: 5, p: .15, r: 4 }, { char: 0, p: .5, r: 4 }, { char: 4, p: .5, r: 4 }, { skin: 1, p: 10, r: 0 }, { skin: 2, p: 10, r: 0 },
+  { part: 1, p: 30, r: -1 }, { gun: 8, p: 16.2, r: 0 }, { char: 1, p: .15, r: 4 }, { char: 5, p: .15, r: 4 }, { char: 0, p: .5, r: 4 }, { char: 4, p: .5, r: 4 }, { skin: 1, p: 10, r: 0 }, { skin: 2, p: 10, r: 0 },
   { gun: 9, p: 14, r: 1 }, { skin: 3, p: 6, r: 1 },
   { gun: 10, p: 3, r: 2 }, { gun: 11, p: 1, r: 2 }, { skin: 4, p: 4, r: 2 }, { skin: 7, p: 2, r: 2 },
   { gun: 12, p: .5, r: 3 }, { skin: 5, p: 1.5, r: 3 }, { skin: 9, p: .5, r: 3 }
 ], 4: [
-  { gun: 12, p: 48.2, r: 0 }, { char: 6, p: .15, r: 4 }, { char: 7, p: .15, r: 4 }, { char: 0, p: .5, r: 4 }, { char: 4, p: .5, r: 4 }, { skin: 1, p: 10, r: 0 }, { skin: 2, p: 10, r: 0 },
+  { part: 1, p: 30, r: -1 }, { gun: 12, p: 18.2, r: 0 }, { char: 6, p: .15, r: 4 }, { char: 7, p: .15, r: 4 }, { char: 0, p: .5, r: 4 }, { char: 4, p: .5, r: 4 }, { skin: 1, p: 10, r: 0 }, { skin: 2, p: 10, r: 0 },
   { gun: 13, p: 14, r: 1 }, { skin: 3, p: 6, r: 1 },
   { gun: 14, p: 3, r: 2 }, { gun: 15, p: 1, r: 2 }, { skin: 4, p: 4, r: 2 },
   { gun: 16, p: .5, r: 3 }, { skin: 5, p: 1.5, r: 3 }, { skin: 9, p: .5, r: 3 }
@@ -482,13 +598,14 @@ const ALL = LOCAL && location.search.includes('minden'); // ?minden: test accoun
 const FRESH = LOCAL && new URLSearchParams(location.search).has('uj'); // ?uj: a brand-new player on every page load, own save, wiped at start
 const NONULDI = LOCAL && new URLSearchParams(location.search).has('nuldinelkul'); // ?nuldinelkul: LVL 4 open, Nuldi not yet found, wiped on every load
 const L3DONE = LOCAL && new URLSearchParams(location.search).has('lvl3kesz'); // ?lvl3kesz: LVL 1-3 won, P90 at 5/5, story after LVL 3 seen: what a player sees before LVL 4 comes out; wiped on every load
+const CRATETEST = LOCAL && new URLSearchParams(location.search).has('lada'); // ?lada: LVL 2 with 300 crates to open (LVL 1 guns + Nova owned), wiped on every load
 const DUALTEST = LOCAL && new URLSearchParams(location.search).has('dual'); // ?dual: one craft away from the 5th Dual Beretta, wiped on every load
-const SAVE_KEY = L3DONE ? 'zombie-type-lvl3kesz' : DUALTEST ? 'zombie-type-dual' : NONULDI ? 'zombie-type-nuldinelkul' : FRESH ? 'zombie-type-uj' : ALL ? 'zombie-type-minden' : TEST4 ? 'zombie-type-teszt4' : TEST3 ? 'zombie-type-teszt3' : TEST ? 'zombie-type-teszt' : 'zombie-type';
+const SAVE_KEY = CRATETEST ? 'zombie-type-lada' : L3DONE ? 'zombie-type-lvl3kesz' : DUALTEST ? 'zombie-type-dual' : NONULDI ? 'zombie-type-nuldinelkul' : FRESH ? 'zombie-type-uj' : ALL ? 'zombie-type-minden' : TEST4 ? 'zombie-type-teszt4' : TEST3 ? 'zombie-type-teszt3' : TEST ? 'zombie-type-teszt' : 'zombie-type';
 let PARTNER = null, partnerShot = 0, partnerFace = 1; // the other player's sprite in the co-op mode, its recoil timer and facing
 let duel = { on: false, over: false, lvl: 1, coop: false }; // multiplayer duel; while on, the duel's level is used
 let save = { level: TEST4 ? 4 : TEST3 ? 3 : TEST ? 2 : 1, won2: TEST3, won3: TEST4, won4: false, guns: [1, 0, 0, 0, 0, 0, 0, 0, 0], skins: [0], chars: [], char: -1, perm: [], storySeen: false, story2Seen: false, story3Seen: false, heat: [0, 0, 0, 0], gun: 0, skin: 0, crates: 0, total: 0, seen: [], mute: false, volume: 80, code: '', points: 0, won: false };
 try { // storage can be blocked, for example in an embedded page
-  if (FRESH || NONULDI || DUALTEST || L3DONE) localStorage.removeItem(SAVE_KEY);
+  if (FRESH || NONULDI || DUALTEST || L3DONE || CRATETEST) localStorage.removeItem(SAVE_KEY);
   const old = JSON.parse(localStorage.getItem(SAVE_KEY));
   if (old && Array.isArray(old.guns) && old.guns.length <= GUNS.length && Array.isArray(old.skins)) {
     save = { ...save, ...old };
@@ -496,19 +613,23 @@ try { // storage can be blocked, for example in an embedded page
 } catch (e) {}
 save.guns = save.guns.map(n => n || 0); // repairs slots broken to null by the old bug
 while (save.guns.length < GUNS.length) save.guns.push(0); // fresh saves and saves from before the shotguns get a slot for every gun
+if (save.guns[0] < CRAFT) save.guns[0] = CRAFT; // the Revolver is the starting pistol, always whole (zombies no longer drop it, so the P250 can be built from parts)
 if (ALL) { // test account: every level, gun, skin, character and Nuldi unlocked; tutorials and story chapter 1 stay unseen; chapters 2-5 count as seen so TÖRTÉNET replays all
   Object.assign(save, { won: true, won2: true, won3: true, won4: true, nuldi: true, story2Seen: true, story3Seen: true, story4Seen: true, story5Seen: true, guns: GUNS.map(() => CRAFT), perm: GUNS.map((g, i) => i), skins: FINISH.map((f, i) => i), crates: Math.max(save.crates, 99) });
 }
 if (NONULDI) { // LVL 1-3 won, story up to chapter 5 seen, menu tips seen; guns up to the P90 at 5/5, one FAMAS; no Nuldi
-  Object.assign(save, { level: 4, won: true, won2: true, won3: true, won4: false, nuldi: false, storySeen: true, story2Seen: true, story3Seen: true, story4Seen: true, story5Seen: true, guns: GUNS.map((g, i) => i < RIFLES ? CRAFT : i === RIFLES ? 1 : 0), perm: GUNS.map((g, i) => i).filter(i => i < RIFLES), gun: RIFLES, crates: 10, points: GOAL_POINTS, tourSeen: ['btn', 'lvlBtn', 'endBtn', 'pracBtn', 'storyBtn', 'invBtn', 'mpBtn', 'statBtn', 'achBtn', 'boardBtn', 'setBtn', 'invTip', 'goalTip', 'craftTut'] });
+  Object.assign(save, { level: 4, won: true, won2: true, won3: true, won4: false, nuldi: false, storySeen: true, story2Seen: true, story3Seen: true, story4Seen: true, story5Seen: true, guns: GUNS.map((g, i) => i < RIFLES ? CRAFT : i === RIFLES ? 1 : 0), perm: GUNS.map((g, i) => i).filter(i => i < RIFLES), gun: RIFLES, crates: 10, points: GOAL_POINTS, tourSeen: ['m-play', 'm-palyak', 'm-modok', 'm-felsz', 'm-ered', 'm-beall', 'm-sugo', 'btn', 'lvlBtn', 'endBtn', 'pracBtn', 'storyBtn', 'invBtn', 'mpBtn', 'statBtn', 'achBtn', 'boardBtn', 'setBtn', 'invTip', 'goalTip', 'craftTut'] });
 }
 if (L3DONE) { // LVL 1-3 won, guns up to the P90 at 5/5, chapters 1-4 seen (TÖRTÉNET replays the FOLYT. KÖV. ending), menu tips seen
-  Object.assign(save, { level: 3, won: true, won2: true, won3: true, won4: false, storySeen: true, story2Seen: true, story3Seen: true, story4Seen: true, ranOnce: true, guns: GUNS.map((g, i) => i < RIFLES ? CRAFT : 0), perm: GUNS.map((g, i) => i).filter(i => i < RIFLES), gun: RIFLES - 1, crates: 3, points: GOAL_POINTS, tourSeen: ['btn', 'lvlBtn', 'endBtn', 'pracBtn', 'storyBtn', 'invBtn', 'mpBtn', 'statBtn', 'achBtn', 'boardBtn', 'setBtn', 'invTip', 'goalTip', 'craftTut', 'jatekBtn', 'profilBtn'] });
+  Object.assign(save, { level: 3, won: true, won2: true, won3: true, won4: false, storySeen: true, story2Seen: true, story3Seen: true, story4Seen: true, ranOnce: true, guns: GUNS.map((g, i) => i < RIFLES ? CRAFT : 0), perm: GUNS.map((g, i) => i).filter(i => i < RIFLES), gun: RIFLES - 1, crates: 3, points: GOAL_POINTS, tourSeen: ['m-play', 'm-palyak', 'm-modok', 'm-felsz', 'm-ered', 'm-beall', 'm-sugo', 'btn', 'lvlBtn', 'endBtn', 'pracBtn', 'storyBtn', 'invBtn', 'mpBtn', 'statBtn', 'achBtn', 'boardBtn', 'setBtn', 'invTip', 'goalTip', 'craftTut', 'jatekBtn', 'profilBtn'] });
 }
 if (DUALTEST) { // LVL 1: points goal reached, Dual Beretta 4/5, Desert Eagle 5/5 ready to craft into the 5th; the craft lesson stays unseen
-  Object.assign(save, { level: 1, storySeen: true, ranOnce: true, points: GOAL_POINTS, guns: GUNS.map((g, i) => [1, 0, 0, CRAFT, CRAFT - 1][i] || 0), perm: [3], gun: 3, seen: ['goal', 'runs', 'grenade', 'runner', 'fat', 'tongue', 'tank', 'kidobo'], tourSeen: ['btn', 'lvlBtn', 'endBtn', 'pracBtn', 'storyBtn', 'invBtn', 'mpBtn', 'statBtn', 'achBtn', 'boardBtn', 'setBtn', 'invTip', 'goalTip'] });
+  Object.assign(save, { level: 1, storySeen: true, ranOnce: true, points: GOAL_POINTS, guns: GUNS.map((g, i) => [1, 0, 0, CRAFT, CRAFT - 1][i] || 0), perm: [3], gun: 3, parts: 80, partsFix: 1, seen: ['goal', 'runs', 'grenade', 'runner', 'fat', 'tongue', 'tank', 'kidobo'], tourSeen: ['m-play', 'm-palyak', 'm-modok', 'm-felsz', 'm-ered', 'm-beall', 'm-sugo', 'btn', 'lvlBtn', 'endBtn', 'pracBtn', 'storyBtn', 'invBtn', 'mpBtn', 'statBtn', 'achBtn', 'boardBtn', 'setBtn', 'invTip', 'goalTip'] });
 }
-function store() { save.guns.forEach((n, i) => { if (n >= CRAFT && !save.perm.includes(i)) save.perm.push(i); }); try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+if (CRATETEST) { // LVL 2: LVL 1 won, Revolver..Dual Beretta and Nova owned, 300 crates, no parts yet, menu tips seen
+  Object.assign(save, { level: 2, won: true, storySeen: true, story2Seen: true, ranOnce: true, points: GOAL_POINTS, guns: GUNS.map((g, i) => i <= 5 ? CRAFT : 0), perm: [0, 1, 2, 3, 4, 5], gun: 5, crates: 300, parts: 0, partsFix: 1, seen: ['goal', 'runs', 'grenade', 'runner', 'fat', 'tongue', 'tank', 'kidobo', 'sides', 'armor', 'screamer'], tourSeen: ['m-play', 'm-palyak', 'm-modok', 'm-felsz', 'm-ered', 'm-beall', 'm-sugo', 'btn', 'lvlBtn', 'endBtn', 'pracBtn', 'storyBtn', 'invBtn', 'mpBtn', 'statBtn', 'achBtn', 'boardBtn', 'setBtn', 'invTip', 'goalTip', 'craftTut', 'jatekBtn', 'profilBtn'] });
+}
+function store() { settleParts(); save.guns.forEach((n, i) => { if (n >= CRAFT && !save.perm.includes(i)) save.perm.push(i); }); try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 const unlocked = () => save.won || TEST; // LVL 2 and its weapons
 const full = i => save.perm.includes(i) || save.guns[i] >= CRAFT; // the strongest gun counts only at 5/5
 const unlocked3 = () => (save.won2 && full(8)) || TEST3; // LVL 3 and the SMGs: the boss of LVL 2 and its strongest gun, the XM1014
@@ -521,18 +642,75 @@ LEVEL = LEVELS[level()];
 // Room code characters for the duel (no look-alike letters)
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const cleanCode = t => t.toUpperCase().replace(/[^A-Z0-9]/g, '');
-function rollLoot() {
+// Progress on a level: the best wave reached there (save.bestWave), or the level beaten (boss down or the level's goal met)
+const lootProg = lv => (save.bossWon || [])[lv] || goalMet(lv) ? 1 : .1 + .18 * (Math.min(5, (save.bestWave || [])[lv] || 1) - 1); // wave 1: 10%, wave 3: 46%, wave 5: 82%, beaten: 100%
+const buildTarget = () => { // the gun being built now: the first one of the level not yet yours whose previous gun is (-1: none)
+  for (let j = baseGun() + 1; j <= [0, 4, 8, 12, GUNS.length - 1][level()]; j++) if (!full(j)) return full(j - 1) ? j : -1;
+  return -1;
+};
+function rawLoot() { // a crate item straight from the table: the spin strip shows these, so it looks varied
   const extra = Math.min(FLAWLESS_MAX - FLAWLESS_BASE, save.flawless || 0);
-  const LOOT = LOOTS[level()].map((l, i) => i === 0 ? { ...l, p: l.p - extra } : l.skin === FLAWLESS_SKIN ? { ...l, p: l.p + extra } : l);
+  const LOOT = LOOTS[level()].map(l => l.r === 0 && l.gun !== undefined ? { ...l, p: l.p - extra } : l.skin === FLAWLESS_SKIN ? { ...l, p: l.p + extra } : l);
+  const f = lootProg(level()); let cut = 0; // Legendás and Mitikus open up wave by wave until the level is beaten; what is held back goes to the weapon part
+  const PROG = LOOT.map(l => l.r >= 3 ? (cut += l.p * (1 - f), { ...l, p: l.p * f }) : l).map(l => l.part ? { ...l, p: l.p + cut } : l);
   let n = Math.random() * 100;
-  return LOOT.find(l => (n -= l.p) < 0) || LOOT[0];
+  return PROG.find(l => (n -= l.p) < 0) || PROG[1];
 }
-function craft(i) {
-  if (i >= gunCount() - 1 || save.guns[i] < CRAFT) return false;
-  save.guns[i] -= CRAFT; save.guns[i + 1]++;
-  if (!save.guns[save.gun]) save.gun = i + 1; // the equipped pistol was used up
-  store(); return true;
+const CHAR_STORY = { 0: 'story2Seen', 4: 'story2Seen', 2: 'story3Seen', 3: 'story3Seen', 1: 'story4Seen', 6: 'story5Seen', 7: 'story5Seen' }; // a story character can be won only after the scene where you meet them (Kata: only her shadow in chapter 3, met in chapter 4)
+const charMet = c => !CHAR_STORY[c] || !!save[CHAR_STORY[c]];
+function rollLoot() { // what you really get: a skin you have, a gun you have or a stronger gun turns into weapon parts
+  let l = rawLoot();
+  for (let k = 0; k < 50 && l.char !== undefined && !charMet(l.char); k++) l = rawLoot(); // not met yet: it can scroll past in the spin, but never wins
+  if (l.skin !== undefined && save.skins.includes(l.skin)) return { part: 1, r: l.r, fromSkin: l.skin }; // a skin you already have: weapon parts instead, in its rarity colour
+  return l.gun !== undefined && !canWhole(l.gun) ? { part: 1, r: l.r, from: l.gun } : { ...l }; // a copy: takeLoot marks the prize (whole, x), and the mark must not stay in the loot table; only the gun you are building can come whole; one you have or a stronger one comes as weapon parts, in its rarity colour
 }
+// A crate gun comes whole only if it is the next one to build
+function canWhole(g) { return g === buildTarget() && !full(g); }
+function cardTag(l) { // the corner label of a crate card: ÚJ! = comes whole, → ⚙ = comes as weapon parts
+  if (l.part && l.from !== undefined) return el('span', 'tag part', '→ ⚙');
+  if (l.gun === undefined || l.x > 1) return null;
+  if (l.whole || canWhole(l.gun)) return el('span', 'tag new', 'ÚJ!');
+  return l.gun === baseGun() && !full(l.gun) ? null : el('span', 'tag part', '→ ⚙');
+}
+function retag() { // after a gun is built or won, the cards still on the strip get today's labels (the won card keeps its ÚJ!)
+  for (const c of $('strip').children) if (c.loot && !c.loot.whole) { c.querySelector('.tag')?.remove(); const t = cardTag(c.loot); if (t) c.append(t); }
+}
+// Parts (ALKATRÉSZ) instead of crafting: pieces of a gun you already have for good (5/5) turn into parts,
+// and the next gun's missing pieces are bought with parts. Each level's 5 guns cost more the stronger they are.
+const BASE_PER_PART = 3; // spare pieces of the level's basic gun per part (sim 2026-12-17: Desert Eagle after ~4 LVL 1 runs; at 1 it was ~2)
+const PART_PRICE = [1, 3, 8, 20, 50]; // parts per piece, by the gun's place in its level (basic gun .. strongest)
+const LEVEL_MUL = [1, 1.6, 1.2, 2.0, 4.2]; // price multiplier for each level's stronger guns (sim 2026-12-18, v166 crate rule: Desert Eagle ~4 runs on LVL 1, top gun ~6/7/8 runs on LVL 2/3/4)
+const gunLevel = i => i <= 4 ? 1 : Math.ceil((i - 4) / 4) + 1;
+const PIECE_PRICE = { 2: 16, 3: 30, 4: 50 }; // own per-piece prices: Five-seven 80, Desert Eagle 150, Dual Beretta 250 in all (2026-12-18 bot sims, was 65 / 160 / 400)
+const partPrice = i => PIECE_PRICE[i] ?? Math.round(PART_PRICE[i <= 4 ? i : ((i - 1) % 4) + 1] * LEVEL_MUL[gunLevel(i)]);
+function settleParts() { // spare pieces of finished guns become parts; returns how many parts came in
+  let got = 0;
+  save.guns.forEach((n, i) => {
+    if (n <= CRAFT) return;
+    if (i === baseGun()) { save.partFrac = (save.partFrac || 0) + n - CRAFT; got += Math.floor(save.partFrac / BASE_PER_PART); save.partFrac %= BASE_PER_PART; } // the level's basic gun (what every zombie drops): BASE_PER_PART spare pieces make 1 part
+    else got += (n - CRAFT) * partPrice(i);
+    save.guns[i] = CRAFT;
+  });
+  save.parts = (save.parts || 0) + got; return got;
+}
+const gunPct = i => full(i) ? 1 : Math.min(1, (Math.min(CRAFT, save.guns[i]) * partPrice(i) + (i > 0 && full(i - 1) ? save.parts || 0 : 0)) / (CRAFT * partPrice(i))); // the parts you hold count only for the next gun you can build; later guns show only their own pieces (Kidobó, boss drop)
+const buyCost = j => (CRAFT - Math.min(CRAFT, save.guns[j])) * partPrice(j);
+const canBuy = j => j > 0 && j < gunCount() && !full(j) && full(j - 1) && (save.parts || 0) >= buyCost(j);
+const gunPrice = i => i ? CRAFT * partPrice(i) : 20; // all five pieces
+const starCost = i => starOf(i) === 1 ? Math.round(gunPrice(i) / 2) : gunPrice(i);
+// any gun you have can be upgraded at once; #gunTip says that the next gun is the faster way (bot sims 2026-12-20)
+const canStar = i => i < RIFLES && i < gunCount() && starOf(i) > 0 && starOf(i) < 3 && (save.parts || 0) >= starCost(i);
+function buyStar(i) {
+  if (!canStar(i)) return false;
+  save.parts -= starCost(i); save.stars = { ...save.stars, [i]: starOf(i) + 1 }; newMaster = grantMasters(); store(); return true;
+}
+function buyGun(j) { // the missing pieces of gun j for parts: it becomes 5/5, yours for good
+  if (!canBuy(j)) return false;
+  save.parts -= buyCost(j); save.guns[j] = CRAFT; store(); return true;
+}
+if (!save.partsFix) { save.parts = 0; save.partsFix = 1; store(); } // once: parts given at the old basic-gun price (50) are taken back
+settleParts(); // old saves: spare pieces become parts right away
+grantMasters(); // a master set finished before: its skin
 // On every level, a gun stronger than the level's basic gun can be used only with CRAFT pieces of it
 // Once a gun has reached CRAFT pieces it stays usable for good, even after the pieces are traded in
 const canUse = i => save.perm.includes(i) || save.guns[i] >= CRAFT || (i <= baseGun() && save.guns[i] > 0);
@@ -550,19 +728,26 @@ const endlessSpeed = () => practice ? .7 : endless ? 1 + Math.min(1.5, Math.max(
 const waveSize = i => { const h = heat(), x = Math.max(0, i - WAVES.length + 1), [n, sp] = [(LEVEL.waveN || WAVES.map(w => w[0]))[Math.min(i, WAVES.length - 1)], WAVES[Math.min(i, WAVES.length - 1)][1]].map((v, k) => v + x * (k ? 2 : 5)); return [Math.round(n * (1 + Math.min(.5, h * .1))), Math.min(n, sp + Math.min(4, h))]; };
 const MULTI = [[5, .5], [3, 4], [2, 10]]; // gun crates: [amount, chance in percent]; 5x is very rare
 const rollMulti = (bonus = 0) => { let p = Math.random() * 100; for (const [x, c] of MULTI) { const e = c + (x === 2 ? 2 : x === 3 ? 1 : 0) * bonus; if (p < e) return x; p -= e; } return 1; }; // bonus: heat, for the basic gun
+const SKIN_PARTS = [3, 5, 10, 20]; // parts for a skin you already have, by rarity: Gyakori, Ritka, Epikus, Legendás
+const gunParts = l => Math.round((SKIN_PARTS[Math.max(0, l.r)] || SKIN_PARTS[0]) * LEVEL_MUL[gunLevel(l.from)]); // a crate gun you have (or a locked one) by rarity, like skins, times the level multiplier (bot sims 2026-12-18: the full piece price let a locked Dual Beretta give ~78)
+const PART_ROLL = [[80, 1, 3], [17, 4, 6], [3, 7, 10]]; // weapon part from a crate: [chance %, least, most]
+const partRoll = () => { let p = Math.random() * 100; for (const [c, lo, hi] of PART_ROLL) { if ((p -= c) < 0) return lo + Math.floor(Math.random() * (hi - lo + 1)); } return 1; };
 function takeLoot(l) { // returns the text to show
+  if (l.part) { const n = l.fromSkin !== undefined ? SKIN_PARTS[Math.max(0, l.r)] || SKIN_PARTS[0] : l.from !== undefined && l.from !== baseGun() ? gunParts(l) : partRoll(); save.parts = (save.parts || 0) + n; return l.from !== undefined ? GUNS[l.from].name + (full(l.from) ? ' már megvan' : ' még zárva') + ' → alkatrész lett belőle' : 'Fegyveralkatrész'; } // the least valuable item; the amount shows in the (+N alkatrész) note
   if (l.char !== undefined) {
     if (save.chars.includes(l.char)) { save.crates += 5; return CHARS[l.char].name + ' már megvan: +5 láda'; }
     save.chars.push(l.char); return 'Karakter: ' + CHARS[l.char].name;
   }
   if (l.gun !== undefined) { // sometimes a bonus: 2x, 3x, or very rarely 5x of the same gun
-    const x = l.x = rollMulti(l.gun === baseGun() ? heat() : 0); save.guns[l.gun] += x;
-    if (x === 5) setTimeout(() => unlock('lucky'), 5200); // after the spin shows it // l.x: shown on the card in the spin
+    if (l.gun !== baseGun()) { save.guns[l.gun] = CRAFT; l.x = 1; l.whole = true; return GUNS[l.gun].name + ' · a tiéd!'; } // the gun you are building comes whole
+    const x = l.x = rollMulti(l.gun === baseGun() ? heat() : 0);
+    // l.x: shown on the card in the spin
+    save.guns[l.gun] += x;
     return x > 1 ? x + 'x ' + ['', '', 'DUPLA', 'TRIPLA', '', 'ÖTSZÖRÖS'][x] + '! ' + x + ' db ' + GUNS[l.gun].name : GUNS[l.gun].name;
   }
   if (save.skins.includes(l.skin)) {
-    const n = level() >= 2 ? 3 : 10; save.guns[baseGun()] += n;
-    return FINISH[l.skin].name + ' skin már megvan: +' + n + ' ' + GUNS[baseGun()].name;
+    const n = SKIN_PARTS[Math.max(0, l.r)] || SKIN_PARTS[0]; save.parts = (save.parts || 0) + n; // a skin you have comes apart into parts, more for a rarer one
+    return FINISH[l.skin].name + ' skin már megvan → alkatrész';
   }
   save.skins.push(l.skin); return FINISH[l.skin].name + ' skin';
 }
@@ -791,7 +976,7 @@ let zid = 0; // label order id for each zombie
 const WALK_TIME = 1.6; let oldBg = null, walkT = 0; // between waves the hero walks on: the old place scrolls out, the new one scrolls in
 const walkOff = () => { if (walkT <= 0 || !oldBg) return 0; const p = 1 - walkT / WALK_TIME, e = p < .5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2; return Math.round(e * W); };
 let zombies = [], corpses = [], parts = [], shot = null;
-let kills = 0, score = 0, spawnT = 0, danger = 0, shootT = 0, matchLen = 0, time = 0, overAt = 0, lastWord = '', shots = 0, gotCrates = 0, slime = 0, nextTank = TANK_EVERY, round = 1, introducing = null, moanT = 2, biteT = 0, stepT = 0, backToRun = false;
+let killParts = 0, kills = 0, score = 0, spawnT = 0, danger = 0, shootT = 0, matchLen = 0, time = 0, overAt = 0, lastWord = '', shots = 0, gotCrates = 0, slime = 0, nextTank = TANK_EVERY, round = 1, introducing = null, moanT = 2, biteT = 0, stepT = 0, backToRun = false;
 let face = 1, lastSide = 1, fuse = null, fuseT = 0, darkT = DARK_EVERY, stun = 0, slowT = 0, bossCame = false, bossDead = false;
 let firstRun = false, grenades = 2, luna = null, lunaUsed = false; // grenades: type "gránát", twice per run
 let armed = false, bomb = null, blasting = false, shake = 0; // a grenade ready to throw, one in the air, its explosion
@@ -913,6 +1098,18 @@ const gunIcon = (id, skin) => makeSprite(id < PISTOLS ? 16 : 24, 12, r => {
   if (id >= PISTOLS) return drawGun(r, id, 9, 4, FINISH[skin].c);
   if (id === 4) { drawGun(r, 4, 6, 1, FINISH[skin].c); drawGun(r, 4, 2, 5, FINISH[skin].c); } else drawGun(r, id, 2, 4, FINISH[skin].c);
 });
+const PART_COL = { L: '#d5dae0', M: '#9aa0a8', S: '#646a73', D: '#3a3e46', Y: '#e8c050', y: '#a8822e', T: '#a8703e', U: '#7e5028', V: '#55341a' }; // light, mid, shadow, dark, brass, brass shadow, wood light/mid/dark
+const PART_ICONS = [ // weapon parts, 16x12 like a pistol icon (alkatresz-latvanyterv.html): every card shows one at random so the spin looks varied
+  ['.....YYYy.......', '.....yyyy.......', '....LLLLLL......', '....LMMMMS......', '....LMMMMS......', '.....LMMMMS.....', '.....LMMMMS.....', '......LMMMMS....', '......LMMMMS....', '.....LLLLLLLS...', '.....SSSSSSSS...'], // magazine
+  ['', '', '..............L.', 'LLLLLLLLLLLLLLL.', 'LDMDMMMDDMMMMMML', 'LDMDMMMDDMMMMMMS', 'LMMMMMMMMMMMMMMS', 'SSSSSSSSSSSSSSS.'], // slide
+  ['', '', '', 'LLLL........L...', 'LMMMLLLLLLLLLLLL', 'LMDMMMMMMMMMMMMD', 'LMMMSSSSSSSSSSSS', 'SSSS............'], // barrel
+  ['', '.LLLLLLLLLLLLL..', '.MMMMMMMMMMMMS..', '.SSS.LMS..LMS...', '....LM.L...MS...', '....LM.LS..MS...', '....LM..S..MS...', '.....LM....MS...', '......LMMMMS....', '.......SSSS.....'], // trigger and guard
+  ['', '', '.L...L...L...L..', 'L.M.L.M.L.M.L.M.', '..M.L.M.L.M.L.M.', '..MS..MS..MS..MS', '...S...S...S...S'], // spring
+  ['...TTTTTTT......', '...TUUUUUV......', '...TUVUVUV......', '...TUUUUUV......', '....TUVUVUV.....', '....TUUUUUV.....', '....TUVUVUV.....', '.....TUUUUUV....', '.....TUVUVUV....', '.....TUUUUUV....', '.....VVVVVVV....'], // wooden grip
+  ['', '', '.....LLLLLLLLL..', 'LLLLLLMMMMMMMMS.', 'LMDMLLMMMMMMMMS.', 'LMMMMMSSSSSSSSS.', 'SSSS.LS.........', '.....LMS........', '......LLS.......', '......LMMS......', '.......SS.......'], // rifle bolt
+];
+const partIcon = (k = Math.floor(Math.random() * PART_ICONS.length)) => makeSprite(16, 12, r =>
+  PART_ICONS[k].forEach((row, y) => [...row].forEach((ch, x) => PART_COL[ch] && r(x, y, 1, 1, PART_COL[ch]))));
 const SKINS = [['#5b6b8a', '#46536e', '#86a957'], ['#8a5a5a', '#6b4444', '#739a5c'], ['#7c7350', '#5f583c', '#9ab26a'], ['#5d7a70', '#466057', '#8fa06a']];
 const ZOMBIE = SKINS.map(k => [0, 1, 2, 3].map(f => makeSprite(24, 31, drawZombie(...k, f))));
 const SPECIAL = {
@@ -1036,14 +1233,26 @@ const SPECIAL_DRAW = { ...SPECIAL };
 for (const k in SPECIAL) { const d = SPECIAL[k]; SPECIAL[k] = [0, 1, 2, 3].map(f => makeSprite(TYPES[k].w, TYPES[k].h, d(f))); }
 const typeOf = z => TYPES[z.type] || NORMAL;
 const POLICE_OFF = [0, 1, 2, 3].map(f => makeSprite(28, 31, r => { const b = f % 2; drawZombie('#26324f', '#1c2640', '#86a957', f)(r); r(10, 1 + b, 10, 4, '#1c2640'); r(13, 12, 3, 2, '#ffd34d'); })); // the shield is gone
-const spriteOf = (z, f) => z.type === 'police' && z.hp < 2 ? POLICE_OFF[f] : z.type && !(z.type === 'armor' && z.hp < 2) ? SPECIAL[z.type][f] : ZOMBIE[z.skin][f];
-// Nuldi, a brown-spotted dachshund, two walking frames, facing right
+const ARMOR_OFF = [0, 1, 2, 3].map(f => makeSprite(24, 31, r => { // the vest shot to pieces: a dented, cracked helmet with no visor, shards of the vest hanging on
+  const b = f % 2; drawZombie('#2c3440', '#1f252e', '#86a957', f)(r);
+  r(10, 1 + b, 10, 3, '#97a1af'); r(12, 1 + b, 3, 1, '#c3ccd8'); r(14, 2 + b, 1, 2, '#3a414c'); r(15, 3 + b, 2, 1, '#3a414c'); r(18, 1 + b, 2, 1, '#2c3440');
+  r(10, 11 + b, 4, 4, '#97a1af'); r(10, 11 + b, 4, 1, '#c3ccd8'); r(12, 13 + b, 1, 2, '#3a414c');
+  r(17, 12 + b, 3, 2, '#97a1af'); r(18, 14 + b, 2, 2, '#7d8795'); r(17, 12 + b, 1, 1, '#3a414c');
+  r(11, 17 + b, 2, 1, '#7d8795'); r(16, 17 + b, 1, 1, '#7d8795');
+}));
+const spriteOf = (z, f) => z.type === 'police' && z.hp < 2 ? POLICE_OFF[f] : z.type === 'armor' && z.hp < 2 ? ARMOR_OFF[f] : z.type ? SPECIAL[z.type][f] : ZOMBIE[z.skin][f];
+// Nuldi, a chocolate dapple dachshund (after the owner's photos): merle coat, white blaze and chest, tan cheeks, pink nose, one blue eye; two walking frames, facing right
 const DOG = [0, 1].map(f => makeSprite(27, 12, r => {
-  const c = '#a0612e', spot = '#5a3418';
-  if (f) r(1, 4, 4, 1, c); else { r(1, 2, 3, 1, c); r(3, 3, 1, 2, c); }   // the wagging tail
-  r(4, 4, 16, 5, c); r(5, 8, 14, 1, '#8a5226'); r(8, 4, 4, 2, spot); r(14, 5, 3, 3, spot); r(5, 6, 2, 2, spot); // the long body
-  r(19, 1, 6, 5, c); r(24, 3, 3, 2, c); r(26, 3, 1, 1, '#14060a'); r(22, 2, 1, 1, '#14060a'); r(19, 2, 2, 5, spot); r(19, 6, 2, 1, '#d23b34'); // head, nose, ear, collar
-  for (const x of f ? [6, 16] : [5, 17]) { r(x, 9, 2, 3, c); r(x, 11, 2, 1, spot); }
+  const c = "#4e2c18", lt = "#b9a691", mid = "#7d6450", tan = "#b0662e", wh = "#f4f2ec";
+  const fleck = (pts, col = lt) => { for (const [x, y, w = 1] of pts) r(x, y, w, 1, col); }; // the dapple: grey-cream marbling over chocolate
+  if (f) { r(0, 4, 5, 1, c); r(0, 4, 1, 1, wh); fleck([[2, 4]]); } else { r(2, 1, 1, 3, c); r(3, 3, 1, 2, c); r(1, 0, 1, 2, c); r(1, 0, 1, 1, wh); fleck([[2, 2]]); } // the wagging tail, white tip
+  r(4, 4, 15, 5, c); // the long body
+  fleck([[5, 5, 2], [6, 6], [8, 4, 3], [9, 5], [11, 6, 2], [12, 7], [14, 4, 2], [15, 5], [16, 7], [7, 7], [17, 4]]); fleck([[10, 4], [13, 5], [6, 4], [16, 5]], mid);
+  r(18, 5, 2, 4, wh); r(17, 8, 1, 1, tan); // white chest
+  r(19, 1, 5, 5, c); r(23, 1, 1, 5, wh); r(24, 3, 2, 3, wh); r(26, 3, 1, 2, "#d9918f"); r(26, 4, 1, 1, "#8a4a40"); // head, white blaze down the muzzle, pink nose with a brown spot
+  r(22, 4, 1, 2, tan); r(21, 2, 2, 1, tan); r(22, 3, 1, 1, "#6fb0e0"); fleck([[20, 1], [21, 1]]); // tan brow and cheek, the blue eye
+  r(19, 2, 2, 6, mid); r(19, 7, 1, 1, mid); fleck([[19, 3], [20, 5], [19, 6]]); fleck([[20, 3]], c); // the long floppy ear, dappled
+  for (const x of f ? [6, 16] : [5, 17]) { const front = x > 12; r(x, 9, 2, 3, front ? wh : c); if (!front) { r(x, 11, 2, 1, wh); fleck([[x, 9]]); } } // back legs dappled, front legs white
 }));
 SPECIAL.nuldi = [0, 1, 0, 1].map(f => DOG[f]); // the picture on Nuldi's tutorial card
 // Luna, a white cat (easter egg), two walking frames, facing right
@@ -1056,6 +1265,7 @@ const CAT = [0, 1].map(f => makeSprite(18, 13, r => {
 }));
 function throwGrenade(z) { // flies in an arc to the zombie, then blows it and its neighbours up; the boss loses one word
   armed = false; grenades--; clearInput(); sfx('toss');
+  if (!practice) unlock('grenade'); // TŰZSZERÉSZ: only a real throw counts (the first run starts with 0 grenades, so a count check fired at once)
   const [tx, ty] = zPos(z);
   bomb = { x0: playerX() + 22, y0: groundY - 18, z, x1: tx + 12, y1: ty + 20, t: 0, dur: .6 };
   face = z.side || face; hud();
@@ -1064,11 +1274,14 @@ function explode() {
   const { z, x1, y1 } = bomb; bomb = null; sfx('boom'); shake = .35;
   for (let i = 0; i < 36; i++) parts.push({ x: x1, y: y1, vx: -110 + Math.random() * 220, vy: -140 + Math.random() * 110, t: .4 + Math.random() * .5, floor: y1 + 9, c: ['#ffb020', '#ff5a20', '#fff3a0', '#3a3a3a'][i % 4] });
   blasting = true;
-  const near = zombies.filter(o => o === z || (o.side === z.side && Math.abs(o.d - z.d) < BLAST * 1.3)).sort((a, b) => Math.abs(a.d - z.d) - Math.abs(b.d - z.d)).slice(0, 3); // at most 3, the closest ones
+  const near = zombies.filter(o => o === z || (o.side === z.side && Math.abs(o.d - z.d) < BLAST * (lasting(6) ? 1.6 : 1.3))).sort((a, b) => Math.abs(a.d - z.d) - Math.abs(b.d - z.d)).slice(0, lasting(6) ? 4 : 3); // at most 3 (4 with the Sawed-Off bonus), the closest ones
   for (const o of near) if (zombies.includes(o)) { if (lastShield(o)) { o.broken = true; o.lockT = 0; parts.push({ x: x1 - 20, y: y1 - 40, vx: 0, vy: -10, t: 1.5, text: 'PAJZS LEROBBANT!', c: '#ffb020' }); continue; } if (isBoss(o)) { if (!shielded(o)) kill(o, true); } else { o.hp = 1; kill(o, true); } }
-  blasting = false; hud();
-}function callLuna() {
-  unlock('cat'); lunaUsed = true; luna = { x: 2, t: 0 }; clearInput(); sfx('meow');
+  blasting = false; lostWord(); hud();
+}
+function callLuna(remote) { // remote: the co-op guest called her, the host only plays it
+  if (!remote) { unlock('cat'); lunaUsed = true; clearInput(); }
+  if (duel.coop && !isHost) { send({ t: 'luna' }); sfx('meow'); return; }
+  luna = { x: 2, t: 0 }; sfx('meow');
   for (const [at, dx] of [[0, 0], [.6, 6]]) parts.push({ x: 8 + dx, y: groundY - 22 - dx, vx: 0, vy: -12, t: 1 + at, text: 'MIAU!', c: '#fff' });
 }
 function scratch(z) { // Luna's claws: a boss loses one word, everything else dies
@@ -1405,7 +1618,7 @@ function pickWord(t = NORMAL) {
   // Distinct first letters keep the target unambiguous
   const far = t.words ? 99 : t.tiny ? 0 : lv >= 2 ? 3 : 0; // LVL 2-4 words are longer; the mall cat keeps its short word
   const free = (practice || t.words || [WORDS, WORDS, WORDS2, WORDS3, WORDS4][lv]).filter(w => w !== lastWord && !used.some(u => u[0] === w[0]));
-  const fit = free.filter(w => w.length >= (t.min || 0) && w.length <= (t.max || 99) + far), list = fit.length ? fit : free.length ? free : (practice || t.words || WORDS3);
+  const other = free.length ? [] : (practice || []).filter(w => !used.some(u => u.startsWith(w) || w.startsWith(u))), fit = free.filter(w => w.length >= (t.min || 0) && w.length <= (t.max || 99) + far), list = fit.length ? fit : free.length ? free : other.length ? other : (practice || t.words || WORDS3);
   return list[Math.floor(Math.random() * list.length)];
 }
 function pickType(special) {
@@ -1418,7 +1631,7 @@ function pickType(special) {
 }
 function spawnNext() { // the next zombie of the wave; during the boss fight plain ones keep coming
   if (breakT > 0 || luna) return;
-  if (round > WAVES.length && !endless) { if (zombies.some(z => z.type === 'doctor')) { if (zombies.filter(z => !isBoss(z)).length < DOCTOR_ADDS) spawn(''); } else if (zombies.some(z => z.type === 'director')) spawn(''); else if (zombies.some(z => z.type === 'kidobo')) spawn(Math.random() < .25 ? pickType(true) || '' : ''); return; } // beside the Kidobó plain zombies keep coming, now and then a special one // the Metro King brings guards only when hit, so he can be alone
+  if (round > WAVES.length && !endless) { if (zombies.some(z => z.type === 'doctor')) { if (zombies.filter(z => !isBoss(z)).length < DOCTOR_ADDS) spawn(''); } else if (zombies.some(z => z.type === 'director')) spawn(''); else if (zombies.some(z => z.type === 'kidobo')) spawn(Math.random() < .25 ? pickType(true) || '' : ''); return; } // beside the Kidobó plain zombies keep coming, now and then a special one // the Metro King starts with an escort (BOSS2_ESCORT), later brings guards only when hit, so he can be alone
   if (waveLeft <= 0) return;
   const want = Math.random() < spLeft / waveLeft, type = pickType(want);
   if (want && !type && spLeft >= waveLeft) {
@@ -1432,6 +1645,7 @@ function startWave() {
   sfx('round'); hud(); feat.hurt = false;
   if (round > WAVES.length && !endless) { // boss
     bossCame = true; spawn(['', 'kidobo', 'boss', 'doctor', 'director'][level()]); saleT = 4; cartT = 6; shutT = SHUTTER_EVERY;
+    if (level() === 2) for (const [type, side] of BOSS2_ESCORT) spawn(type, undefined, side); // the Metrókirály arrives with 2 screamers (one from each side) and 2 plain zombies
     parts.push({ x: W / 2 - 10, y: 30, vx: 0, vy: 0, t: 2, text: 'BOSS!', c: '#ff5a4d' });
     if (level() === 1 && !practice && !save.seen.includes('kidobo')) introduce(KIDOBO_TUT); // once: who the first boss is
     return;
@@ -1440,6 +1654,7 @@ function startWave() {
   parts.push({ x: W / 2 - 18, y: 30, vx: 0, vy: 0, t: 1.8, text: round + '. HULLÁM' });
   if (round === petWave) spawnCage();
   let next = null;
+  if (practice) return; // no cards: the special zombies do not come here, and the infection is off
   if (firstRun) { // wave 2: what waves are, 3: grenades, 4-5: the first special zombies
     if (round === 2 && !save.seen.includes('runs')) next = RUNS_INFO;
     else if (round === 3) { grenades = 2; next = GRENADE; }
@@ -1450,27 +1665,30 @@ function startWave() {
 function endWave() {
   if (!feat.hurt && !practice && !duel.on) unlock('untouched');
   breakT = WAVE_BREAK; round++;
+  if (!practice && !duel.on && !endless) { save.bestWave = save.bestWave || []; if (round > (save.bestWave[level()] || 1)) { save.bestWave[level()] = round; store(); } } // the furthest wave reached on this level opens rarer crate items
   if (!duel.on) { oldBg = bg; walkT = WALK_TIME; [, pickScene, pickMetro, pickHospital, pickMall][level()](round); } // a new place after every wave, scrolled in
   petUsed = false;
   if (dogOn() && Math.random() < .25) { save.crates++; gotCrates++; store(); sfx('bark'); parts.push({ x: playerX(), y: groundY - 52, vx: 0, vy: -8, t: 2, text: 'NULDI HOZOTT EGY LÁDÁT!', c: '#e8c890' }); }
   if (life < 100) { life = Math.min(100, life + WAVE_HEAL); parts.push({ x: W / 2 - 18, y: 44, vx: 0, vy: 0, t: 2, text: '+' + WAVE_HEAL + ' ÉLET', c: '#5fd04a' }); }
   parts.push({ x: W / 2 - 30, y: 30, vx: 0, vy: 0, t: 2, text: 'HULLÁM TELJESÍTVE', c: '#5fd04a' });
 }
-function spawn(type = '', at) {
+function spawn(type = '', at, side) { // side: force -1 (left) or 1 (right) on LVL 2
   const lanes = [0, 1, 2].sort(() => Math.random() - .5);
   const lane = lanes.find(l => !zombies.some(z => z.lane === l && z.d > .85)) ?? lanes[0];
   const t = TYPES[type] || NORMAL;
-  if (level() === 2) lastSide = Math.random() < .65 ? -lastSide : lastSide; else lastSide = 1;
+  if (level() === 2 && side) lastSide = side; else if (level() === 2) lastSide = Math.random() < .65 ? -lastSide : lastSide; else lastSide = 1;
   if (type) sfx('call', type, .7 * lastSide);
   if (type && dogOn() && !isBoss({ type })) { sfx('bark'); parts.push({ x: playerX() + 8, y: groundY - 24, vx: 0, vy: -10, t: .9, text: type === 'cat' ? 'GRRR!' : 'VAU!', c: '#e8c890' }); } // Nuldi warns
   if (type) parts.push({ x: lastSide > 0 ? W - 50 : 4, y: 14 + 12 * parts.filter(p => p.text && p.c).length, vx: 0, vy: 0, t: 1.8, text: t.name + '!', c: t.color });
   let d = at ?? 1;
   if (at === undefined && level() === 3 && !isBoss({ type }) && zombies.length && Math.random() < DOOR_CHANCE) { // bursts out of a ward door
-    const i = !type && Math.random() < NEAR_DOOR ? 0 : 1; d = DOORS[i]; // the nearer door: plain zombies only, and less often doorOpen[i] = .7; sfx('door');
+    const i = !type && Math.random() < NEAR_DOOR ? 0 : 1; d = DOORS[i]; // the nearer door: plain zombies only, and less often
+    doorOpen[i] = .7; sfx('door');
     const x = doorX(d);
     for (let k = 0; k < 14; k++) parts.push({ x: x + 9, y: groundY - 30 + Math.random() * 20, vx: -40 + Math.random() * 80, vy: -40 + Math.random() * 30, t: .5, floor: groundY + 2, c: k % 2 ? '#6d7f77' : '#3e4c47' });
   }
   zombies.push({ id: ++zid, type, hp: t.hp, side: lastSide, grab: 0, scream: SCREAM_EVERY - 2, heal: 0, call: 0, word: type === 'boss' ? BOSS_SAYS[0] : type === 'police' ? pickWord({ words: SHIELDS }) : pickWord(t), d, lane, skin: Math.floor(Math.random() * SKINS.length), ph: Math.random() * 4 });
+  if (isBoss({ type }) && type !== 'boss' && lasting(4)) { const z = zombies[zombies.length - 1]; for (let k = 0; k < 3; k++) { const w = pickWord(t); if (w.length < z.word.length) z.word = w; } } // the Dual Beretta at 3 stars: the shortest of a few picks
 }
 // ---------- LVL 4: the magazine, Nuldi and the pet shop ----------
 const dogOn = () => !!save.nuldi && level() >= 4 && !duel.on;
@@ -1520,10 +1738,13 @@ function takeCure() {
 }
 function typo() { // returns true if the infection killed the player
   feat.clean = false; feat.accent = 0;
-  if (combo() > 1 && state === 'play') parts.push({ x: playerX() + 30, y: groundY - 60, vx: 0, vy: -8, t: .9, text: 'KOMBÓ VÉGE', c: '#7b849f' });
-  streak = 0; hud();
+  const keep = save.gun === 12 && star() > 2; // the P90 with 3 stars loses only half of the streak
+  const saved = streak > 0 && state === 'play' && lasting(0) && !run.kept; // the Revolver at 3 stars: the first typo of a run keeps the streak
+  if (saved) { run.kept = true; parts.push({ x: playerX() + 30, y: groundY - 60, vx: 0, vy: -8, t: 1.1, text: 'SOROZAT MEGMENTVE', c: '#9fd8ff' }); }
+  else if (combo() > 1 && state === 'play') parts.push({ x: playerX() + 30, y: groundY - 60, vx: 0, vy: -8, t: .9, text: keep ? 'SOROZAT FELEZVE' : 'KOMBÓ VÉGE', c: '#7b849f' });
+  streak = saved ? streak : keep ? Math.floor(streak / 2) : 0; hud();
   if (level() !== 3 || state !== 'play' || practice) return false;
-  infect = Math.min(1, infect + INFECT_HIT); sickT = .25; sfx('sick'); hud();
+  infect = Math.min(1, infect + INFECT_HIT * (lasting(10) ? .9 : 1)); sickT = .25; sfx('sick'); hud();
   if (infect >= 1) { gameOver('Elkapott a fertőzés!'); return true; }
   return false;
 }
@@ -1536,6 +1757,20 @@ function zPos(z) { // left top corner of the zombie sprite
 }
 let remoteKill = false; // co-op host: a kill the guest typed, so the host's own hero does not fire
 function coopKill(z) { remoteKill = true; try { kill(z); } finally { remoteKill = false; } }
+function gunExtras(z, long, x, y) { // what the gun does to the others when a typed word hits z; never to the boss, he takes typed words only
+  const others = () => zombies.filter(o => o !== z && !isBoss(o) && o.side === z.side).sort((a, b) => a.d - b.d); // only the side the shot went (LVL 2)
+  const push = pushOf(save.gun, isBoss(z)), both = save.gun === 6 && star() > 2; // the Sawed-Off with 3 stars pushes the other side a little too
+  for (const o of both ? zombies.filter(o => o !== z && !isBoss(o)) : others()) o.d = Math.min(1, o.d + (o.side === z.side ? push : push * .12));
+  if (lasting(8) && lastWord.length >= 8) { const b = others().find(o => o.d > z.d); if (b) b.d = Math.min(1, b.d + .1); } // XM1014 at 3 stars: an 8+ letter word shoves the next one behind
+  if (isBoss(z) && zombies.includes(z)) return; // hit, not killed: his helpers are only thrown back
+  if (streakBonus(save.gun)) parts.push({ x: playerX(), y: groundY - 44, vx: 0, vy: -12, t: .8, text: 'SOROZAT ' + streak, c: '#5ab4ff' });
+  for (let n = extraKills(save.gun, shots); n > 0; n--) { const near = others()[0]; if (near) kill(near, true); }
+  if (save.gun >= RIFLES && long) { // the rifles shoot through the ones lined up behind
+    const behind = others().filter(o => o.d > z.d).slice(0, [1, 2, 2, 3][save.gun - RIFLES]);
+    if (behind.length) parts.push({ x: x + 10, y: y - 14, vx: 0, vy: -10, t: .9, text: 'ÁTLÖVÉS!', c: '#ffb020' });
+    for (const o of behind) if (zombies.includes(o)) { if (save.gun >= 15 && o.type === 'police') o.hp = 1; kill(o, true); }
+  }
+}
 function kill(z, second) {
   if (duel.coop && !isHost) { // co-op guest: the host owns the zombies, so only tell it and show the shot
     if (second) return;
@@ -1548,20 +1783,23 @@ function kill(z, second) {
     if (z.word.length >= 12 && feat.clean) unlock('long');
     if (!loose() && ACCENT.test(z.word) && ++feat.accent >= 50) unlock('accent');
     if (z.type === 'tongue' && z.grab > 0) cnt().tongue++;
-    if (z.hp <= 1) { const c = cnt(); if (!c.types.includes(z.type)) c.types.push(z.type); if (z.type === 'tank') c.tank++; if (z.type === 'boss' && !run.bad && grenades === 2) unlock('king'); }
+    if (z.hp <= 1) { const c = cnt(); if (!c.types.includes(z.type)) c.types.push(z.type); if (z.type === 'tank') c.tank++; if (z.type === 'boss' && !run.bad && grenades >= startGrenades()) unlock('king'); }
     feat.clean = true;
   }
   if (!second && duel.coop && !remoteKill) send({ t: 'pshot', side: z.side }); // the other player sees you fire
   if (!second) { face = z.side; streak++; if (duel.on && !duel.coop && streak % 5 === 0) sendZombie(streak % 10 === 0); }
-  if (!second && streak % COMBO_EVERY === 0 && combo() > 1 && streak <= COMBO_EVERY * (COMBO_MAX - 1)) { // the multiplier went up
+  if (!second && lasting(12) && level() === 3 && streak % 15 === 0 && infect > 0) { infect = Math.max(0, infect - INFECT_HIT); parts.push({ x: playerX() + 30, y: groundY - 72, vx: 0, vy: -8, t: 1.1, text: 'FERTŐZÉS CSÖKKENT', c: '#7dff5a' }); } // the P90 at 3 stars
+  if (!second && (streak + streakEx()) % COMBO_EVERY === 0 && combo() > 1 && streak + streakEx() <= COMBO_EVERY * (COMBO_MAX - 1)) { // the multiplier went up
     parts.push({ x: playerX() + 30, y: groundY - 60, vx: 0, vy: -8, t: 1.3, text: 'KOMBÓ x' + combo() + '!', c: '#ff8a2a' }); sfx('win', Math.min(4, combo() - 1));
   }
   if (!second && level() === 4) ammo = Math.max(0, ammo - 1); // every shot uses a round
   if (!second && level() === 4 && ammo === 0) sfx('dry'); // the magazine just ran dry: an empty click warns at once
   if (!second && dogOn() && streak % 10 === 0) dogBite();
-  const long = z.word.length >= PIERCE_LEN, [x, y] = zPos(z), gain = Math.round(z.word.length * 10 * (save.gun >= 1 ? 1.2 : 1) * (z.type ? 2 : 1) * (1 + heat() * .2) * combo() * (save.gun === 16 && long ? 2 : 1)), t = typeOf(z);
+  const long = z.word.length >= PIERCE_LEN, [x, y] = zPos(z), plain = z.word.length * 10 * (save.gun >= 1 ? save.gun === 1 && star() > 2 ? 1.4 : 1.2 : 1) * (z.type ? 2 : 1) * (1 + heat() * .2) * combo() * (save.gun === 16 && long ? 2 : 1), gain = Math.round(plain * pointBonus()), t = typeOf(z);
+  bonusScore += gain - Math.round(plain);
   if (z.hp > 1) { // the tank needs several words
-    z.hp--; lastWord = z.word; z.word = z.type === 'boss' ? BOSS_SAYS[t.hp - z.hp] : pickWord(t); if (z.type !== 'boss') z.d = Math.min(1, z.d + .08); // the Metrókirály is not pushed back
+    z.hp--; lastWord = z.word; z.word = z.type === 'boss' ? BOSS_SAYS[t.hp - z.hp] : pickWord(t); if (z.type !== 'boss') z.d = Math.min(1, z.d + (second ? .08 : HIT_PUSH[save.gun] * (lasting(3) ? 1.1 : 1))); // the Metrókirály is not pushed back
+    if (z.type === 'armor') { const [ax, ay] = zPos(z); for (let k = 0; k < 10; k++) parts.push({ x: ax + 14, y: ay + 14, vx: z.side * (20 + Math.random() * 60), vy: -60 + Math.random() * 50, t: .6, floor: ay + 29, c: k % 3 ? '#97a1af' : '#c3ccd8' }); } // the vest bursts: grey shards fly off
     if (z.type === 'boss') { // roars and calls 3 guards and 1 special: his shield is back; every 2nd hit a train rushes through and hides the words
       sfx('call', 'boss', .7 * z.side); for (let k = 0; k < 3; k++) spawn(''); spawn(Math.random() < .5 ? 'armor' : 'screamer');
       if ((t.hp - z.hp) % 2 === 0) { trainT = TRAIN_TIME; sfx('step'); parts.push({ x: W / 2 - 40, y: 30, vx: 0, vy: 0, t: 1.4, text: 'SZERELVÉNY ÉRKEZIK!', c: '#ffd34d' }); }
@@ -1575,13 +1813,15 @@ function kill(z, second) {
     if (!blasting) shot = { x: x + 10, y: y + 10, t: .09, also: second ? shot : null };
     for (let i = 0; i < 8; i++) parts.push({ x: x + 10, y: y + 8, vx: z.side * (10 + Math.random() * 40), vy: -40 + Math.random() * 40, t: .5, floor: y + 29, c: '#a3242a' });
     parts.push({ x: x + 6, y: y - 12, vx: 0, vy: -14, t: .9, text: '+' + gain });
+    if (!second && z.type !== 'boss') gunExtras(z, long, x, y); // not at the Metrókirály: his guards must be typed
     hud(); return;
   }
   zombies.splice(zombies.indexOf(z), 1);
   kills++; score += gain; lastWord = z.word;
-  if (!practice) { save.points += gain; save.guns[baseGun()]++; save.total++; } // every zombie drops the basic gun of the level; practice gives nothing
-  if (isBoss(z)) { bossDead = true; if (z.type === 'kidobo') { if (!practice) save.guns[GOAL_GUN]++; parts.push({ x: x - 10, y: y - 16, vx: 0, vy: -10, t: 2, text: '+1 DUAL BERETTA', c: '#ffd34d' }); } else { save.crates += 3; gotCrates += 3; if (!practice && !duel.on && Math.random() < BOSS_TOP) { const top = TOP_GUN[level()]; save.guns[top]++; parts.push({ x: x - 10, y: y - 28, vx: 0, vy: -10, t: 2.5, text: '+1 ' + GUNS[top].name.toUpperCase() + '!', c: '#ffd34d' }); } } } // the Kidobó drops a Dual Beretta, the other bosses 3 crates
-  if (!practice && (save.total % CRATE_EVERY === 0 || z.type === 'tank')) { save.crates++; gotCrates++; parts.push({ x: x - 4, y: y - 16, vx: 0, vy: -10, t: 1.6, text: '+1 LÁDA' }); }
+  if (!practice) { save.points += gain; save.total++; save.killFrac = (save.killFrac || 0) + (lasting(2) ? 1.05 : 1); if (save.killFrac >= KILLS_PER_PART) { save.killFrac -= KILLS_PER_PART; save.parts = (save.parts || 0) + 1; killParts++; } } // every KILLS_PER_PART zombies give 1 weapon part (was: the basic gun of the level, 3 spare pieces = 1 part); practice gives nothing
+  if (isBoss(z)) { bossDead = true; if (!practice && !duel.on && !endless) { save.bossWon = save.bossWon || []; save.bossWon[level()] = 1; } if (z.type !== 'kidobo' && !duel.on) { save.crates += 3; gotCrates += 3; } if (!practice && !duel.on) { const bp = Math.round(BOSS_PARTS[level()] * (lasting(2) ? 1.05 : 1)); save.parts = (save.parts || 0) + bp; parts.push({ x: x - 10, y: y - 28, vx: 0, vy: -10, t: 2.5, text: '+' + bp + ' ALKATRÉSZ', c: '#ffd34d' }); } } // every boss drops weapon parts (BOSS_PARTS), the bosses after the Kidobó also 3 crates
+  let crate = false; if (!practice) { save.crateKills = (save.crateKills ?? (save.total - 1) % CRATE_EVERY) + 1; if (save.crateKills >= (lasting(7) ? 45 : CRATE_EVERY)) { save.crateKills = 0; crate = true; } } // MAG-7 at 3 stars: a crate every 45 kills
+  if (!practice && (crate || z.type === 'tank')) { save.crates++; gotCrates++; parts.push({ x: x - 4, y: y - 16, vx: 0, vy: -10, t: 1.6, text: '+1 LÁDA' }); }
   store();
   danger = 0; if (!blasting) { shootT = .16; shot = { x: x + 10, y: y + 13, t: .09, also: second ? shot : null }; } // a grenade kills without a shot
   if (!second) sfx('shot', save.gun);
@@ -1591,17 +1831,7 @@ function kill(z, second) {
   parts.push({ x: x + 6, y: y - 2, vx: 0, vy: -14, t: .9, text: '+' + gain });
   if (!second) {
     shots++;
-    if (save.gun >= 2) for (const o of zombies) if (!isBoss(o) && o.side === z.side) o.d = Math.min(1, o.d + (save.gun === 6 ? .14 : .06)); // only the side the shot went (LVL 2), and never the boss, so he keeps coming even if only his helpers are shot
-    if (streakBonus(save.gun)) parts.push({ x: playerX(), y: groundY - 44, vx: 0, vy: -12, t: .8, text: 'SOROZAT ' + streak, c: '#5ab4ff' });
-    for (let n = extraKills(save.gun, shots); n > 0; n--) {
-      const near = zombies.filter(o => !isBoss(o) && o.side === z.side).sort((a, b) => a.d - b.d)[0]; // the boss takes typed words only; the extra kill goes the way the shot went, never to the other side (LVL 2)
-      if (near) kill(near, true);
-    }
-    if (save.gun >= RIFLES && long) { // the rifles shoot through the ones lined up behind
-      const behind = zombies.filter(o => !isBoss(o) && o.side === z.side && o.d > z.d).sort((a, b) => a.d - b.d).slice(0, [1, 2, 2, 3][save.gun - RIFLES]);
-      if (behind.length) parts.push({ x: x + 10, y: y - 14, vx: 0, vy: -10, t: .9, text: 'ÁTLÖVÉS!', c: '#ffb020' });
-      for (const o of behind) if (zombies.includes(o)) { if (save.gun >= 15 && o.type === 'police') o.hp = 1; kill(o, true); }
-    }
+    gunExtras(z, long, x, y);
   }
   if (z.type === 'cart') { // the one in the trolley jumps out and carries on
     const rt = Math.random() < .5 ? pickType(true) : '';
@@ -1629,7 +1859,7 @@ function lightsOn(typed) {
     stun = STUN_TIME; danger = 0; score += 100; save.points += 100; store(); sfx('zap');
     if (++feat.lights >= 3) unlock('lights');
     parts.push({ x: W / 2 - 8, y: groundY - 50, vx: 0, vy: -10, t: 1, text: '+100' }); hud();
-  } else if (!typed && matchLen && !findMatch(input.value)) clearInput();
+  } else if (!typed) lostWord();
 }
 function burst(x, y) {
   sfx('burst');
@@ -1646,8 +1876,15 @@ function hud() {
 }
 function update(dt) {
   time += dt; if (state === 'play') run.time += dt; if (infect > 0) feat.infected = true;
-  if (duel.coop && !isHost) { hud(); return; } // co-op guest: zombies, life and waves come from the host
-  if (duel.coop && (netT -= dt) <= 0) { netT = .1; send({ t: 'co', life, round, score, z: zombies.map(z => [z.id, z.type, z.hp, Math.round(z.d * 1000) / 1000, z.lane, z.side, z.word, z.skin, z.grab]) }); }
+  graceT = Math.max(0, graceT - dt);
+  if (duel.coop && !isHost) { // co-op guest: zombies, life and waves come from the host; the infection and the grenade are its own
+    if (pickup) { if ((pickup.t -= dt) <= 0) { cureT = 6; pickup = null; } }
+    else if (level() === 3 && infect >= CURE_FROM && (cureT -= dt) <= 0) spawnCure();
+    shake = Math.max(0, shake - dt);
+    if (bomb && (bomb.t += dt) >= bomb.dur) { send({ t: 'gren', id: bomb.z.id }); burst(bomb.x1 - 12, bomb.y1 - 20); sfx('boom'); shake = .35; bomb = null; }
+    lostWord(); hud(); return;
+  }
+  if (duel.coop && (netT -= dt) <= 0) { netT = .1; send({ t: 'co', life, round, score, z: zombies.map(z => [z.id, z.type, z.hp, Math.round(z.d * 1000) / 1000, z.lane, z.side, z.word, z.skin, z.grab, z.broken ? 1 : 0, z.lockT || 0]) }); }
   else if (duel.on && !duel.coop && (netT -= dt) <= 0) { netT = .4; send({ t: 'state', hp: life / 100 * (1 - infect), wave: round, score }); }
   const walk = Math.max(LEVEL.walkTimeMin, LEVEL.walkTime - (Math.min(round, WAVES.length) - 1) / (WAVES.length - 1) * (LEVEL.walkTime - LEVEL.walkTimeMin)) / (1 + Math.min(.25, heat() * .05)) / endlessSpeed(); // heat and the endless mode: faster
   stun = Math.max(0, stun - dt);
@@ -1655,12 +1892,12 @@ function update(dt) {
     if (fuse) { if ((fuseT -= dt) <= 0) lightsOn(false); }
     else if ((darkT -= dt) <= 0) blackout();
   }
-  if (pickup) { if ((pickup.t -= dt) <= 0) { if (pickup.medkit) medT = 8; else cureT = 6; pickup = null; if (matchLen && !findMatch(input.value)) clearInput(); } } // antidote / first aid come and go
+  if (pickup) { if ((pickup.t -= dt) <= 0) { if (pickup.medkit) medT = 8; else cureT = 6; pickup = null; lostWord(); } } // antidote / first aid come and go
   else if (level() === 3 && infect >= CURE_FROM && (cureT -= dt) <= 0) spawnCure();
   else if (life < MED_FROM && (medT -= dt) <= 0) spawnMed();
   if (bomb && (bomb.t += dt) >= bomb.dur) explode();
   shutterT = Math.max(0, shutterT - dt); trainT = Math.max(0, trainT - dt);
-  if (cage && (cage.t -= dt) <= 0) { cage = null; parts.push({ x: W / 2 - 30, y: 30, vx: 0, vy: -6, t: 2, text: 'ELKÉSTÉL... LEGKÖZELEBB!', c: '#e8c890' }); if (matchLen && !findMatch(input.value)) clearInput(); }
+  if (cage && (cage.t -= dt) <= 0) { cage = null; parts.push({ x: W / 2 - 30, y: 30, vx: 0, vy: -6, t: 2, text: 'ELKÉSTÉL... LEGKÖZELEBB!', c: '#e8c890' }); lostWord(); }
   shake = Math.max(0, shake - dt);
   if (luna) { // the cat meows twice, then walks across and scratches every zombie it passes
     luna.t += dt; if (luna.t > 1.3) luna.x += dt * 70;
@@ -1682,9 +1919,9 @@ function update(dt) {
       z.mutated = true; const old = z.word; z.word = pickWord(t); lastWord = old; sfx('mutate');
       const [x, y] = zPos(z);
       for (let i = 0; i < 12; i++) parts.push({ x: x + 12, y: y + 10, vx: -50 + Math.random() * 100, vy: -60 + Math.random() * 40, t: .5, floor: y + 29, c: '#c27fd0' });
-      if (matchLen && !findMatch(input.value)) clearInput();
+      lostWord();
     }
-    if (z.lockT > 0 && (z.lockT -= dt) <= 0 && matchLen && !findMatch(input.value)) clearInput(); // the Kidobó's word unlocks
+    if (z.lockT > 0 && (z.lockT -= dt) <= 0) lostWord(); // the Kidobó's word unlocks
     if (z.held > 0) { z.held -= dt; continue; } // Nuldi holds it by the leg
     if (z.type === 'director') { // sales on the speakers, trolleys, and the shutter when he is close
       if ((saleT -= dt) <= 0) { saleT = SALE_EVERY; sfx('sale'); parts.push({ x: W / 2 - 30, y: 26, vx: 0, vy: 0, t: 1.8, text: 'AKCIÓ! -30%', c: '#ffb020' }); for (let k = 0; k < 3 && zombies.filter(o => o.type === 'cat').length < 3; k++) spawn('cat'); }
@@ -1696,7 +1933,7 @@ function update(dt) {
     }
     if (z.type === 'screamer' && z.d <= t.stop) {
       if ((z.scream += dt) >= SCREAM_EVERY) { z.scream = 0; sfx('call', 'screamer', z.side * .5); for (let i = 0; i < 2 && zombies.length < 7; i++) spawn(''); }
-    } else if (z.d > t.stop && !(z.type === 'boss' && shielded(z))) { z.d = Math.max(t.stop, z.d - dt / walk * t.speed * (z.type === 'kidobo' && shielded(z) ? .4 : 1)); z.grab = 0; } // the Kidobó walks slower while his shield is up
+    } else if (z.d > t.stop && !(z.type === 'boss' && shielded(z))) { z.d = Math.max(t.stop, z.d - dt / walk * t.speed * (z.type === 'kidobo' && shielded(z) ? .4 : 1) * (lasting(5) ? .97 : 1)); z.grab = 0; } // the Kidobó walks slower while his shield is up
     else if (t.stop) { if (!z.grab) sfx('grab'); z.grab += dt; } // the tongue takes a moment to reach you
   }
   if ((moanT -= dt) <= 0 && zombies.length) { // now and then one of them groans
@@ -1708,7 +1945,7 @@ function update(dt) {
   const fat = zombies.find(z => z.type === 'fat' && z.d === 0);
   if (fat) { // reached you: bursts and covers the words with slime
     burst(...zPos(fat)); slime = SLIME_TIME; zombies.splice(zombies.indexOf(fat), 1);
-    if (matchLen && !findMatch(input.value)) clearInput();
+    lostWord();
   }
   spawnT -= dt;
   if (walkT > 0 && (walkT -= dt) <= 0) { walkT = 0; oldBg = null; }
@@ -1720,8 +1957,9 @@ function update(dt) {
     danger += dt;
     if ((biteT -= dt) <= 0) {
       biteT = BITE_EVERY; sfx('bite');
-      const dmg = biters.reduce((s, z) => s + (BITE[z.type] || BITE_HIT), 0); if (!practice) { life = Math.max(0, life - dmg); feat.hurt = true; if (life < 10) feat.low = true; } // nobody dies while practising
-      parts.push({ x: playerX() + 4, y: groundY - 40, vx: 0, vy: -16, t: .7, text: '-' + dmg, c: '#e8352c' });
+      const dmg = biters.reduce((s, z) => s + (BITE[z.type] || BITE_HIT), 0), guard = !practice && master(2) && !run.guard; if (guard) run.guard = true; // the METRÓ master set: the first bite of a run does no harm
+      if (!practice && !guard) { life = Math.max(0, life - dmg); feat.hurt = true; if (life < 10) feat.low = true; } // nobody dies while practising
+      parts.push({ x: playerX() + 4, y: groundY - 40, vx: 0, vy: -16, t: guard ? 1.1 : .7, text: guard ? 'KIVÉDVE!' : '-' + dmg, c: guard ? '#9fd8ff' : '#e8352c' });
       if (!life) { hud(); gameOver(); return; }
     }
   } else { danger = 0; biteT = .3; } // a short moment before the first bite
@@ -1749,6 +1987,8 @@ function findMatch(text) {
   }
   return null;
 }
+let graceT = 0; // seconds while wrong letters are forgiven
+function lostWord() { if (matchLen && !findMatch(input.value)) { clearInput(); graceT = 1; } } // the word being typed is gone (grenade, Mutáns, time ran out)
 function clearInput() { input.value = ''; matchLen = typedLen = 0; input.classList.remove('bad'); }
 function onType(e) {
   if (state !== 'play') { clearInput(); return; }
@@ -1766,8 +2006,9 @@ function onType(e) {
   if (m && m.part === m.z.word) { run.ok += m.part.length - matchLen; run.words++; clearInput(); if (m.z.cage) { rescueNuldi(); return; } if (armed && zombies.includes(m.z)) throwGrenade(m.z); else if (m.z.fuse) lightsOn(true); else if (m.z.antidote) takeCure(); else if (m.z.medkit) takeMed(); else kill(m.z); return; }
   if (/\s$/.test(raw)) { clearInput(); return; } // space = start again
   const len = m ? m.part.length : 0;
+  if (graceT > 0 && !m && text && !secretOK(text)) { clearInput(); return; }
   // A typo: a new letter that does not carry on the word (counted once until a word matches again)
-  if (text.length > typedLen && len <= matchLen && !input.classList.contains('bad') && !secretOK(text) && (run.bad++, missed(text), typo())) return;
+  if (text.length > typedLen && len <= matchLen && graceT <= 0 && !input.classList.contains('bad') && !secretOK(text) && (run.bad++, missed(text), typo())) return;
   typedLen = m ? m.part.length : text.length;
   if (m && m.z.side) face = m.z.side;
   if (len > matchLen) { danger = 0; run.ok += len - matchLen; } // only correct letters hold the zombies back
@@ -1780,7 +2021,7 @@ input.addEventListener('input', onType);
 // ---------- States ----------
 function show(title, color, shade, msg, btn) {
   if (title) drawTitle(title, color, shade);
-  $('title').hidden = !title; $('msg').textContent = msg; $('btn').textContent = btn; $('overlay').hidden = false; $('card').hidden = true; $('invBtn').hidden = $('setBtn').hidden = false; $('mpBtn').hidden = duel.on || state !== 'menu'; // the duel is started from the main menu
+  $('title').hidden = !title; $('msg').hidden = false; $('msg').textContent = msg; $('btn').textContent = btn; $('overlay').hidden = false; $('card').hidden = true; $('invBtn').hidden = $('setBtn').hidden = false;
   $('quitBtn').hidden = !(state === 'paused' || (!duel.on && ['over', 'done'].includes(state))); $('quitBtn').textContent = state === 'paused' ? 'KILÉPÉS' : 'FŐMENÜ'; badge();
 }
 function start() {
@@ -1790,12 +2031,12 @@ function start() {
   if (level() === 3 && !duel.on) pickHospital(); // another ward of the hospital every run
   petWave = level() === 4 && !duel.on && !practice && !save.nuldi && Math.random() < (NONULDI ? 1 : PET_CHANCE) ? 1 + Math.floor(Math.random() * WAVES.length) : 0; // the pet shop: on one random wave, or not at all
   if (level() === 4 && !duel.on) pickMall(1); // another shop every wave
-  zombies = []; corpses = []; parts = []; shot = null; walkT = 0; oldBg = null;
-  kills = score = danger = shootT = shots = gotCrates = slime = 0; nextTank = TANK_EVERY; round = 1; introducing = null; lastWord = '';
+  zombies = []; corpses = []; parts = []; shot = null; walkT = 0; oldBg = null; graceT = 0;
+  bonusScore = 0; kills = score = danger = shootT = shots = gotCrates = slime = killParts = 0; nextTank = TANK_EVERY; round = 1; introducing = null; lastWord = '';
   face = lastSide = 1; fuse = null; darkT = 8; stun = 0; bossCame = bossDead = false;
   armed = false; bomb = null; shake = 0;
-  infect = sickT = streak = 0; run = { ok: 0, bad: 0, time: 0, words: 0, na: false }; feat = { hurt: false, low: false, lights: 0, meds: 0, clean: true, accent: 0, infected: false };
-  if (!practice && !duel.on) { const now = Date.now(); quickN = now - (save.lastEnd || 0) < 60000 ? quickN + 1 : 1; if (quickN >= 5) setTimeout(() => unlock('quick')); if (new Date().getHours() === 0) setTimeout(() => unlock('night')); const day = new Date().toISOString().slice(0, 10), c = cnt(); if (!c.days.includes(day)) c.days.push(day); } life = 100; medT = 6; pickup = null; luna = null; lunaUsed = false; grenades = 2; cureT = 4; doorOpen = [0, 0]; ammo = AMMO; cage = null; petUsed = false; shutterT = 0;
+  infect = sickT = streak = 0; run = { ok: 0, bad: 0, time: 0, words: 0, na: false, kept: false, guard: false }; // kept: the Revolver bonus used, guard: the METRÓ master bite used feat = { hurt: false, low: false, lights: 0, meds: 0, clean: true, accent: 0, infected: false };
+  if (!practice && !duel.on) { const now = Date.now(); quickN = now - (save.lastEnd || 0) < 60000 ? quickN + 1 : 1; if (quickN >= 5) setTimeout(() => unlock('quick')); if (new Date().getHours() === 0) setTimeout(() => unlock('night')); const day = new Date().toISOString().slice(0, 10), c = cnt(); if (!c.days.includes(day)) c.days.push(day); } life = 100; medT = 6; pickup = null; luna = null; lunaUsed = false; grenades = startGrenades(); cureT = 4; doorOpen = [0, 0]; ammo = AMMO; cage = null; petUsed = false; shutterT = 0;
   const base = baseGun();
   if (save.gun < base) { // LVL 2: the Dual Beretta, LVL 3: the XM1014 is the basic gun
     if (!save.guns.slice(base).some(n => n)) save.guns[base] = 1;
@@ -1810,7 +2051,7 @@ function start() {
   if (!practice && !endless && !duel.on && save.ranOnce && !save.seen.includes('runs')) introduce(RUNS_INFO); // at the start of the second run: what LVL, run and wave mean
   if (level() === 1 && !save.won && !practice && !endless && !duel.on && !save.seen.includes('goal')) introduce(GOAL_INFO); // after the story, at the very start of the first LVL 1 run
   if (level() === 2 && !save.seen.includes('sides')) introduce(SIDES);
-  if (level() === 3 && !save.seen.includes('infect')) introduce(INFECT);
+  if (level() === 3 && !practice && !save.seen.includes('infect')) introduce(INFECT);
   if (level() === 4 && petWave === 1) spawnCage();
   if (level() === 4 && !save.seen.includes('reload')) introduce(RELOAD);
 }
@@ -1826,9 +2067,9 @@ function pause(force) {
 function gameOver(why) {
   if (!duel.on && !endless && save.heat[level()]) { save.heat[level()]--; store(); } // a death takes the heat one step back
   if (duel.on && !duel.over) { send({ t: 'dead' }); endDuel(false); return; }
-  if (!practice && !endless) { save.ranOnce = true; store(); } // the first run is over: the next start explains runs and waves
+  if (!practice && !endless && !duel.on) { save.ranOnce = true; store(); } // the first run is over: the next start explains runs and waves
   sfx('over'); state = 'over'; overAt = performance.now(); clearInput(); input.blur();
-  show('GAME OVER', '#e8352c', '#5c0f12', `${endless ? record() : ''}${why ? why + '\n' : ''}Megölt zombik: ${kills}\nPontszám: ${score}\nSzerzett: ${kills} ${GUNS[baseGun()].name}, ${gotCrates} láda${statLine()}${endless ? '' : lvl1Progress()}`, 'ÚJRA');
+  show('GAME OVER', '#e8352c', '#5c0f12', `${endless ? record() : ''}${why ? why + '\n' : ''}Megölt zombik: ${kills}\nPontszám: ${score}${bonusScore ? ' (bónuszok: +' + num(bonusScore).replace(/ /g, ' ') + ')' : ''}\nSzerzett: ${killParts} alkatrész a zombiktól, ${gotCrates} láda${statLine()}${endless ? '' : lvl1Progress()}`, 'ÚJRA');
 }
 function introduce(info) { // the game waits while the card is open
   if (duel.on) return; // no cards in a duel: the other player does not wait
@@ -1839,7 +2080,7 @@ function introduce(info) { // the game waits while the card is open
   name.style.color = $('card').style.borderColor = t.color;
   how.append(el('b', '', 'Tipp: '), tip); text.append(name, el('p', '', does), how);
   img.width = t.w; img.height = t.h; img.getContext('2d').drawImage(SPECIAL[type][0], 0, 0);
-  $('card').replaceChildren(img, text); $('card').hidden = false; $('invBtn').hidden = $('setBtn').hidden = $('mpBtn').hidden = $('quitBtn').hidden = true;
+  $('card').replaceChildren(img, text); $('card').hidden = false; $('invBtn').hidden = $('setBtn').hidden = $('quitBtn').hidden = true;
 }
 function endIntro() {
   save.seen.push(introducing); store();
@@ -1850,9 +2091,11 @@ function endIntro() {
 }
 function menu() {
   endless = false; practice = null; state = 'menu'; walkT = 0; oldBg = null; bomb = luna = null; armed = false; stun = shake = slowT = 0; zombies = []; corpses = []; parts = []; fuse = pickup = cage = null; infect = 0; life = 100; ammo = AMMO; kills = score = danger = slime = 0; hud();
-  show('ZOMBIE TYPE', '#8fc24a', '#33521c', 'Gépeld be a zombik feletti szavakat, mielőtt elérnek!\n' + (loose() ? 'Ékezet nélkül is jó (Beállítások).' : 'Az ékezet is számít (Beállításokban kikapcsolható).'), 'START');
+  show('ZOMBIE TYPE', '#8fc24a', '#33521c', 'Gépeld be a zombik feletti szavakat, mielőtt elérnek!\n' + (loose() ? 'Ékezet nélkül is jó (Beállítások).' : 'Az ékezet is számít (Beállításokban kikapcsolható).'), 'JÁTÉK');
+  $('msg').hidden = !!save.storySeen; // only a new player needs the one-line how-to in the menu
   setSub(''); $('tip').textContent = 'Túlélőtipp: ' + randTip();
 }
+function setLevel(n) { save.level = n; store(); LEVEL = LEVELS[level()]; buildBackground(); hud(); badge(); }
 function chooseLevel(n) { save.level = n; store(); LEVEL = LEVELS[level()]; menu(); buildBackground(); }
 function finishRun() { // all 5 waves (and the boss on LVL 2-3) are done: the run ends with a win
   if (duel.on) { if (!duel.over) { send({ t: 'done' }); endDuel(true); } return; }
@@ -1863,26 +2106,30 @@ function finishRun() { // all 5 waves (and the boss on LVL 2-3) are done: the ru
   if (h) { save.crates += h; gotCrates += h; }
   save.heat[lv] = goalMet(lv) ? 0 : Math.min(HEAT_MAX, (save.heat[lv] || 0) + 1);
   if (!duel.on) { if (feat.low) unlock('lastmin'); if (h >= 4) unlock('heat'); if (lv === 3 && !feat.infected) unlock('clean'); }
-  const beretta = lv === 1 && !practice; // the Kidobó of this run dropped a Dual Beretta
-  if (!practice) save.ranOnce = true;
+  const bossP = !practice && !duel.on ? BOSS_PARTS[lv] : 0; // the boss of this run dropped weapon parts
+  if (!practice && !duel.on) save.ranOnce = true;
   store(); sfx('win', 3); state = 'done'; overAt = performance.now(); clearInput(); input.blur();
   const how = ['', 'Legyőzted a Kidobót.', 'Legyőzted a Metrókirályt. Jutalmad 3 láda.', 'Legyőzted a Főorvost. Jutalmad 3 láda.', 'Legyőzted az Áruházigazgatót. Jutalmad 3 láda.'][lv];
-  show('LVL ' + lv, '#ffd34d', '#a3731c', (first ? 'PÁLYA TELJESÍTVE!\n' : 'TÚLÉLTED!\n') + how + (lv === 2 && first ? (unlocked3() ? '\nMegnyílt a kórház és az SMG-k!' : '\nA kórházhoz 5/5 XM1014 kell!') : '') + (lv === 3 && first ? (unlocked4() ? '\nMegnyílt a pláza és a puskák!' : '\nA plázához 5/5 P90 kell!') : '') +
-    `\nMegölt zombik: ${kills}\nPontszám: ${score}\nSzerzett: ${kills} ${GUNS[baseGun()].name}, ${gotCrates} láda${h ? ' (+' + h + ' bónusz a nehézségért)' : ''}${beretta ? ', +1 Dual Beretta' : ''}${statLine()}${flawlessMsg}${lv === 1 ? lvl1Progress() : ''}`, (toHospital = lv === 2 && unlocked3()) ? '3. PÁLYA' : (toEnd = lv === 3 && !save.story4Seen) ? 'TOVÁBB' : (toMall = lv === 3 && unlocked4()) ? '4. PÁLYA' : 'ÚJRA');
-  if (beretta) checkWin(); // the Beretta of this run may complete LVL 1 at once
+  show('LVL ' + lv, '#ffd34d', '#a3731c', (first ? 'PÁLYA TELJESÍTVE!\n' : 'TÚLÉLTED!\n') + how + (lv === 2 && first ? (unlocked3() ? '\nMegnyílt a kórház és az SMG-k!' : '\nA kórházhoz rakd össze az XM1014-et!') : '') + (lv === 3 && first ? (unlocked4() ? '\nMegnyílt a pláza és a puskák!' : '\nA plázához rakd össze a P90-et!') : '') +
+    `\nMegölt zombik: ${kills}\nPontszám: ${score}${bonusScore ? ' (bónuszok: +' + num(bonusScore).replace(/ /g, ' ') + ')' : ''}\nSzerzett: ${killParts} alkatrész a zombiktól, ${gotCrates} láda${h ? ' (+' + h + ' bónusz a nehézségért)' : ''}${bossP ? ', +' + bossP + ' alkatrész a bosstól' : ''}${statLine()}${flawlessMsg}${lv === 1 ? lvl1Progress() : ''}`, (toHospital = lv === 2 && unlocked3()) ? '3. PÁLYA' : (toEnd = lv === 3 && !save.story4Seen) ? 'TOVÁBB' : (toMall = lv === 3 && unlocked4()) ? '4. PÁLYA' : 'ÚJRA');
+  if (lv === 1 && !practice) checkWin(); // LVL 1 may be complete at once
 }
 function bar10(v, max) { const n = Math.round(10 * Math.min(v, max) / max); return '█'.repeat(n) + '░'.repeat(10 - n); }
 function lvl1Next() { // the one concrete thing to do next on LVL 1
-  const p = Math.min(save.points, GOAL_POINTS), b = Math.min(save.guns[GOAL_GUN], CRAFT);
-  if (save.crates > 0) return 'Nyisd ki a ládáidat (' + save.crates + ') a FEGYVEREK menüben!';
-  if (b < CRAFT && save.guns.slice(0, GOAL_GUN).some(n => n >= CRAFT)) return 'Craftolj a FEGYVEREK menüben: ' + CRAFT + ' egyforma pisztolyból 1 erősebb lesz.';
-  if (b < CRAFT) return 'Győzd le a Kidobót az 5. hullám után: 1 Dual Berettát ad.';
+  const p = Math.min(save.points, GOAL_POINTS), b = full(GOAL_GUN) ? CRAFT : 0;
+  if (save.crates > 0) return 'Nyisd ki a ládáidat (' + save.crates + ') a FELSZERELÉS menüben!';
+  if (b < CRAFT && GUNS.slice(0, GOAL_GUN + 1).some((g, j) => canBuy(j))) return 'Van elég alkatrészed: rakd össze a következő pisztolyt a FELSZERELÉS menüben.';
+  if (b < CRAFT) return 'Győzd le a Kidobót az 5. hullám után: +' + BOSS_PARTS[1] + ' alkatrész.';
   return 'Még ' + num(GOAL_POINTS - p) + ' pont kell. Játssz még egy menetet!';
 }
 function lvl1Progress() { // progress bars toward the LVL 1 goal for the end screens
   if (level() !== 1 || save.won || duel.on || practice) return '';
-  const p = Math.min(save.points, GOAL_POINTS), b = Math.min(save.guns[GOAL_GUN], CRAFT);
-  return `\n\nAZ 1. PÁLYA CÉLJA\nPont: ${bar10(p, GOAL_POINTS)} ${num(p)} / ${num(GOAL_POINTS)}\nDual Beretta: ${bar10(b, CRAFT)} ${b} / ${CRAFT}\n> ${lvl1Next()}`;
+  const p = Math.min(save.points, GOAL_POINTS), b = ladderCount();
+  return `\n\nAZ 1. PÁLYA CÉLJA\nPont: ${bar10(p, GOAL_POINTS)} ${num(p)} / ${num(GOAL_POINTS)}\nPisztolyok: ${bar10(b, 5)} ${b} / 5 összerakva\n> ${lvl1Next()}`;
+}
+function ladderCount() { // how many of the chosen level's 5 guns (its basic gun up to its strongest) are yours
+  let n = 0; for (let j = baseGun(); j <= [0, 4, 8, 12, GUNS.length - 1][level()]; j++) if (canUse(j)) n++; // the basic gun counts from the start
+  return n;
 }
 function checkWin() {
   if (duel.on) { if (bossDead && state === 'play') { bossDead = false; finishRun(); } return; }
@@ -1903,30 +2150,155 @@ addEventListener('keydown', e => {
   if (!$('board').hidden) { if (e.key === 'Escape') closeBoard(); return; }
   if (!$('prac').hidden) { if (e.key === 'Escape') closePrac(); return; }
   if (!$('achs').hidden) { if (e.key === 'Escape') closeAch(); return; }
+  if (!$('gunPop').hidden) { if (e.key === 'Escape') closeGunPop(); else if (e.key === 'Tab') e.preventDefault(); return; }
   if (!$('inv').hidden) { if (e.key === 'Escape') closeInv(); return; }
   if (!$('mp').hidden) { if (e.key === 'Escape') closeMp(); return; }
   if (MENU_TYPING && menuKey(e)) return; // a menu command typed in the main menu (off for now)
-  if (state === 'menu' && $('overlay').dataset.sub && (e.key === 'Escape' || (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)))) { e.preventDefault(); if (e.key === 'Escape') $('subBack').click(); return; } // in a submenu: Esc goes back, Enter only presses a button
-  if (e.target === $('invBtn') || e.target === $('mpBtn') || e.target === $('quitBtn') || e.target === $('storyBtn') || e.target === $('pauseBtn') || e.target === $('lvlBtn') || e.target === $('setBtn') || e.target === $('jatekBtn') || e.target === $('profilBtn') || e.target === $('subBack') || e.target === $('statBtn') || e.target === $('endBtn') || e.target === $('pracBtn') || e.target === $('achBtn') || e.target === $('boardBtn') || e.target === $('mute') || e.target === $('fsBtn')) return;
+  if (state === 'menu' && $('overlay').dataset.sub && (e.key === 'Escape' || (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)))) { e.preventDefault(); if (e.key === 'Escape') menuBack(); return; } // in a submenu: Esc goes back, Enter only presses a button
+  if (e.target instanceof HTMLButtonElement && e.target !== $('btn')) return; // the button handles its own keys
   if (e.key === 'Enter' && state !== 'play') { e.preventDefault(); if (!e.repeat && (!['over', 'won', 'done', 'duelEnd'].includes(state) || performance.now() - overAt > 400)) action(); }
-  if (e.key === 'Escape') { if (state === 'story') endStory(); else if (state === 'menu' && $('overlay').dataset.sub) setSub(''); else clearInput(); }
+  if (e.key === 'Escape') { if (state === 'story') endStory(); else clearInput(); }
 });
-$('lvlBtn').addEventListener('click', () => chooseLevel(level() % (unlocked4() ? 4 : unlocked3() ? 3 : 2) + 1));
+$('lvlBtn').addEventListener('click', () => { menu(); setSub('palyak'); });
 $('stage').addEventListener('mousedown', e => { if (state === 'play') e.preventDefault(); }); // keep focus
 
-// ---------- Main menu: submenus and typed commands (v111) ----------
-function setSub(s) { // '' = top level, 'jatek' / 'profil' = a submenu
+// ---------- Main menu (v180): every item says in one line what it does; a locked one shows what opens it ----------
+const LVL_NAME = ['', 'Utca', 'Metró', 'Kórház', 'Pláza'], LVL_TOP = [0, 4, 8, 12];
+const lvlOpen = l => l === 1 || (l === 2 ? unlocked() : l === 3 ? unlocked3() : unlocked4());
+const lvlDone = l => !!save[['', 'won', 'won2', 'won3', 'won4'][l]];
+const lvlTitle = l => l + '. ' + LVL_NAME[l].toLocaleUpperCase('hu');
+// an item: [key, name, explanation, what it does (null = only text), { mark, cls, icon }]
+const toSub = (k, n, t, o) => [k, n, t, () => setSub(k), { mark: '›', ...o }];
+const doIt = (k, n, t, f, o) => [k, n, t, f, { mark: '▶', ...o }];
+const note = (k, n, t, o) => [k, n, t, null, o || {}];
+const locked = (k, n, t) => note(k, n, t, { mark: '🔒', cls: 'lock' });
+function lvlNeeds(l) { // what is still missing for a closed level
+  if (l === 4 && LVL4_SOON) return 'Hamarosan.';
+  if (l > 2 && !lvlOpen(l - 1)) return 'Előbb nyisd meg a ' + (l - 1) + '. pályát.';
+  if (l === 2) return 'Gyűjts ' + num(GOAL_POINTS) + ' pontot (most ' + num(Math.min(save.points, GOAL_POINTS)) + '), és rakd össze a Dual Berettát.';
+  const need = [];
+  if (!lvlDone(l - 1)) need.push(l === 3 ? 'győzd le a Metrókirályt' : 'győzd le a Főorvost');
+  if (!full(LVL_TOP[l - 1])) need.push('rakd össze ezt: ' + GUNS[LVL_TOP[l - 1]].name);
+  const t = need.join(', és '); return t.charAt(0).toUpperCase() + t.slice(1) + '.';
+}
+function playLevel(l) { setLevel(l); action(); } // action(): the story comes first for a new player
+const anyBuy = () => GUNS.slice(0, gunCount()).some((g, j) => canBuy(j));
+function gunLine() {
+  const all = GUNS.slice(0, gunCount()), buy = all.findIndex((g, j) => canBuy(j)), i = buy >= 0 ? buy : all.findIndex((g, j) => j > 0 && !full(j) && !canUse(j));
+  return 'Nálad: ' + GUNS[save.gun].name + '. ' + (i < 0 ? all.some((g, j) => canStar(j)) ? 'Van elég alkatrészed egy fejlesztéshez!' : 'Mind megvan.' : canBuy(i) ? 'Összerakhatod: ' + GUNS[i].name + '!' : 'Következő: ' + GUNS[i].name + '.');
+}
+const crateLine = () => save.crates ? save.crates + ' láda vár rád.' : 'Most nincs ládád. Játék közben szerzel.';
+const CHAPTER_AT = ['Az 1. pálya előtt.', 'Az 1. pálya után.', 'A 2. pálya után.', 'A 3. pálya után.', 'A 4. pálya előtt.'];
+const chapterSeen = i => !!save[['storySeen', 'story2Seen', 'story3Seen', 'story4Seen', 'story5Seen'][i]];
+function zombieItems() { // the same texts as on the cards; a zombie not met yet stays a secret
+  const top = [4, 3, 2, 1].find(lvlOpen), list = [];
+  [[], [...INTRO, KIDOBO_TUT], INTRO2, INTRO3, INTRO4].forEach((g, l) => g.forEach(([t, does, tip]) => {
+    if (!TYPES[t].speed) return; // cards that are not zombies
+    list.push(save.seen.includes(t) || l < top ? note('z-' + t, TYPES[t].name, does + ' Tipp: ' + tip, { icon: SPECIAL[t][0] }) : locked('z-' + t, '???', (l === 1 ? 'Az ' : 'A ') + l + '. pályán találkozol vele.'));
+  }));
+  return list;
+}
+const MENUS = { // key: [title, the screen above it, its items]
+  '': ['MENÜ', null, () => [
+    doIt('play', 'JÁTÉK', (save.storySeen ? 'Folytatás: ' : 'Kezdés: ') + level() + '. pálya, ' + LVL_NAME[level()], action, { cls: 'play' }),
+    toSub('palyak', 'PÁLYÁK', 'Válassz helyszínt.'),
+    toSub('modok', 'JÁTÉKMÓDOK', 'Egyedül vagy baráttal.'),
+    toSub('felsz', 'FELSZERELÉS', save.crates ? crateLine() : anyBuy() ? 'Összerakhatsz egy új fegyvert!' : 'Fegyverek, ládák, karakterek.', { cls: save.crates || anyBuy() ? 'hot pulse' : '' }),
+    toSub('ered', 'EREDMÉNYEIM', 'Rekordok, kihívások, ranglista.')
+  ]],
+  palyak: ['PÁLYÁK', '', () => [1, 2, 3, 4].map(l => {
+    const now = l === level();
+    if (!lvlOpen(l)) return locked('lvl' + l, lvlTitle(l), lvlNeeds(l));
+    return doIt('lvl' + l, lvlTitle(l), lvlDone(l) ? 'Teljesítve. Újra játszhatod.' : now ? 'Most itt tartasz.' : 'Nyitva. Kattints, és indul.', () => playLevel(l), { mark: lvlDone(l) ? '✓' : '▶', cls: now ? 'hot' : '' });
+  })],
+  modok: ['JÁTÉKMÓDOK', '', () => [
+    ...(save.storySeen ? [toSub('vegtelen', 'VÉGTELEN MÓD', 'Meddig bírod? A pontod a ranglistára kerül.'), doIt('gyak', 'GYAKORLÁS', 'Lassú zombik, nem halhatsz meg.', openPrac, { mark: '›' })]
+      : [locked('vegtelen', 'VÉGTELEN MÓD', 'Az első játékod után nyílik meg.'), locked('gyak', 'GYAKORLÁS', 'Az első játékod után nyílik meg.')]),
+    toSub('barat', 'JÁTÉK BARÁTTAL', 'Szobakóddal, két gépen.'),
+    save.storySeen ? toSub('tort', 'TÖRTÉNET ÚJRANÉZÉSE', 'A már látott fejezetek.') : locked('tort', 'TÖRTÉNET ÚJRANÉZÉSE', 'Itt lesznek a már látott fejezetek.')
+  ]],
+  vegtelen: ['VÉGTELEN MÓD', 'modok', () => [1, 2, 3, 4].filter(lvlOpen).map(l => {
+    const best = (save.records || []).filter(r => r.l === l).reduce((m, r) => Math.max(m, r.s), 0);
+    return doIt('end' + l, lvlTitle(l), best ? 'Rekordod: ' + num(best) + ' pont.' : 'Még nincs rekordod itt.', () => { setLevel(l); endless = true; start(); });
+  })],
+  barat: ['JÁTÉK BARÁTTAL', 'modok', () => [
+    doIt('parbaj', 'PÁRBAJ', 'Egymás ellen. Minden 5. hibátlan szavad zombit küld neki.', () => openMp(false), { mark: '›' }),
+    doIt('egyutt', 'EGYÜTT (BÉTA)', 'Egy csapatban, közös zombik ellen.', () => openMp(true), { mark: '›' })
+  ]],
+  tort: ['TÖRTÉNET ÚJRANÉZÉSE', 'modok', () => [
+    ...CHAPTER_AT.map((t, i) => chapterSeen(i) ? doIt('ch' + i, i + 1 + '. FEJEZET', t, () => startStory(i, 'one')) : locked('ch' + i, i + 1 + '. FEJEZET', i === 4 && LVL4_SOON ? 'Hamarosan.' : t)),
+    ...(chapterSeen(1) ? [doIt('chAll', 'MIND EGYMÁS UTÁN', 'Az összes látott fejezet, elölről.', () => startStory(0, true))] : [])
+  ]],
+  felsz: ['FELSZERELÉS', '', () => [
+    doIt('lada', 'LÁDANYITÁS', crateLine(), () => openInv('lada'), { mark: '›', cls: save.crates ? 'hot' : '' }),
+    doIt('fegyver', 'FEGYVEREK', gunLine(), () => openInv('fegyver'), { mark: '›', cls: anyBuy() ? 'hot' : '' }),
+    doIt('skin', 'FEGYVERSKINEK', 'Csak a kinézet változik.', () => openInv('skin'), { mark: '›' }),
+    doIt('kar', 'KARAKTEREK', 'Kivel játszol?', () => openInv('kar'), { mark: '›' }),
+    doIt('sajat', 'SAJÁT KARAKTER', 'Haj, ruha, színek.', () => openInv('sajat'), { mark: '›' })
+  ]],
+  ered: ['EREDMÉNYEIM', '', () => [
+    doIt('stat', 'STATISZTIKA', 'Sebesség, pontosság, rekordok.', openStats, { mark: '›' }),
+    doIt('kih', 'KIHÍVÁSOK', 'Titkos feladatok, ládát kapsz értük.', openAch, { mark: '›' }),
+    doIt('rang', 'RANGLISTA', 'A legjobb végtelen módos pontok.', openBoard, { mark: '›' })
+  ]],
+  sugo: ['SÚGÓ', '', () => [
+    toSub('hogyan', 'HOGYAN JÁTSSZ?', 'A legfontosabbak röviden.'),
+    toSub('zombik', 'ZOMBIK', 'Melyik mit tud?'),
+    doIt('bemutato', 'MENÜBEMUTATÓ', 'Luna újra végigvezet a menün.', () => { save.tourSeen = undefined; store(); setSub(''); setTimeout(tourCheck, 100); })
+  ]],
+  hogyan: ['HOGYAN JÁTSSZ?', 'sugo', () => [
+    note('h1', '1. GÉPELJ', 'Írd be a zombi feletti szót, mielőtt elér. Az Esc törli a félbehagyott szót.'),
+    note('h2', '2. GYŰJTS', 'A zombikból, a ládákból és a bossokból alkatrészt kapsz.'),
+    note('h3', '3. ERŐSÖDJ', 'Alkatrészből rakd össze a következő fegyvert a FELSZERELÉS menüben.'),
+    note('h4', '4. JUSS TOVÁBB', 'Minden pálya 5 hullám és egy boss. A PÁLYÁK menü mutatja, mi nyitja a következőt.')
+  ]],
+  zombik: ['ZOMBIK', 'sugo', zombieItems]
+};
+let menuFrom = ''; // the item last opened: the focus returns there
+function menuItem([k, n, t, f, o]) {
+  const b = el(f ? 'button' : 'div', 'it ' + (o.cls || '')), s = el('span'); b.id = 'm-' + k;
+  if (f) { b.type = 'button'; b.onclick = () => { menuFrom = b.id; f(); }; }
+  if (o.icon) { const c = document.createElement('canvas'); c.width = o.icon.width; c.height = o.icon.height; c.getContext('2d').drawImage(o.icon, 0, 0); b.append(c); }
+  s.append(el('b', '', n)); if (t) s.append(el('small', '', t)); b.append(s);
+  if (o.mark) b.append(el('i', '', o.mark));
+  return b;
+}
+function drawMenu() {
+  const m = $('menu'), k = $('overlay').dataset.sub || '';
+  if (state !== 'menu') { m.replaceChildren(); return; }
+  const [title, , items] = MENUS[k], had = m.contains(document.activeElement) ? document.activeElement.id : '', out = items().map(menuItem);
+  if (k) {
+    const path = []; for (let p = k; p !== null; p = MENUS[p][1]) path.unshift(MENUS[p][0]);
+    const h = el('header'), b = el('button', '', '‹ VISSZA'); b.type = 'button'; b.id = 'm-back'; b.onclick = menuBack;
+    h.append(b, el('h2', '', title)); out.unshift(h, el('p', 'path', path.join(' › ')));
+    if (k === 'palyak') out.push(el('p', 'note', $('goal').textContent));
+  } else {
+    const f = el('div', 'foot');
+    for (const [id, n, go] of [['beall', 'BEÁLLÍTÁSOK', openSettings], ['sugo', 'SÚGÓ', () => setSub('sugo')]]) { const b = el('button', '', n); b.type = 'button'; b.id = 'm-' + id; b.onclick = () => { menuFrom = b.id; go(); }; f.append(b); }
+    out.push(f);
+  }
+  m.replaceChildren(...out);
+  if (had && $(had)) $(had).focus({ preventScroll: true });
+}
+function setSub(s) { // '' = the main menu, otherwise a key of MENUS
   const o = $('overlay');
   if (s) o.dataset.sub = s; else delete o.dataset.sub;
   $('menuType').dataset.buf = ''; $('menuType').textContent = '';
-  if (s) { const b = [...document.querySelectorAll('.g-' + s)].find(x => !x.hidden); if (b) b.focus(); setTimeout(tourCheck, 300); } // ÚJ! tips for the buttons inside
+  drawMenu(); o.scrollTop = 0;
+  if (s) ($('menu').querySelector('button.it') || $('m-back')).focus({ preventScroll: true });
+}
+function menuBack() { const was = $('overlay').dataset.sub; setSub(MENUS[was][1]); menuFrom = 'm-' + was; backFocus(); }
+function backFocus() { if (state === 'menu') ($(menuFrom) || $('menu').querySelector('button')).focus(); else $('btn').focus(); } // after a dialog closes
+function drawLevels(id, label) { // the level buttons inside a dialog; nothing to choose while only one is open
+  const open = [1, 2, 3, 4].filter(lvlOpen), box = $(id); box.hidden = open.length < 2;
+  box.replaceChildren(el('span', '', label), ...open.map(l => { const b = button(l + '. ' + LVL_NAME[l], () => { setLevel(l); drawLevels(id, label); box.querySelector('.on').focus(); }); b.classList.toggle('on', l === level()); return b; }));
 }
 function randTip() {
-  const t = ['Gépelj gyorsan, de pontosan: a hibátlan pálya jutalmat ér.', 'A FEGYVEREK menüben ' + CRAFT + ' egyforma fegyverből egy erősebbet craftolhatsz.', 'A gyakorlásban nem halhatsz meg: ott gyakorold a nehéz betűket.', 'Az Esc törli a félbehagyott szót.', 'A végtelen módban hullám hullám után nő a tét.', 'A ládákból ritka skinek is eshetnek.'];
+  const t = ['Gépelj gyorsan, de pontosan: a hibátlan pálya jutalmat ér.', 'A felesleges fegyverekből alkatrész lesz: ebből veheted meg a következő fegyvert.', 'A gyakorlásban nem halhatsz meg: ott gyakorold a nehéz betűket.', 'Az Esc törli a félbehagyott szót.', 'A végtelen módban hullám hullám után nő a tét.', 'A ládákból ritka skinek is eshetnek.'];
   return t[Math.floor(Math.random() * t.length)];
 }
 const MENU_TYPING = false; // the typed menu is parked (user, v112)
-const MENU_CMD = { start: 'btn', palya: 'lvlBtn', jatek: 'jatekBtn', vegtelen: 'endBtn', gyakorlas: 'pracBtn', tortenet: 'storyBtn', parbaj: 'mpBtn', fegyver: 'invBtn', profil: 'profilBtn', stat: 'statBtn', teljesitmeny: 'achBtn', ranglista: 'boardBtn', beallitas: 'setBtn', vissza: 'subBack' };
+const MENU_CMD = { jatek: 'm-play', palya: 'm-palyak', mod: 'm-modok', felszereles: 'm-felsz', eredmeny: 'm-ered', beallitas: 'm-beall', sugo: 'm-sugo', vissza: 'm-back' };
 function menuKey(e) { // letters typed in the main menu pick a menu item by its name, accents optional
   if (state !== 'menu' || $('overlay').hidden || tourOn() || e.ctrlKey || e.metaKey || e.altKey) return false;
   const line = $('menuType'); let buf = line.dataset.buf || '';
@@ -1934,28 +2306,27 @@ function menuKey(e) { // letters typed in the main menu pick a menu item by its 
   else if (/^\p{L}$/u.test(e.key)) buf = (buf + e.key.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()).slice(-14);
   else return false;
   e.preventDefault(); line.dataset.buf = buf; line.textContent = buf;
-  const hit = Object.keys(MENU_CMD).find(w => buf.endsWith(w) && !$(MENU_CMD[w]).hidden && (w !== 'vissza' || $('overlay').dataset.sub));
+  const hit = Object.keys(MENU_CMD).find(w => buf.endsWith(w) && $(MENU_CMD[w]));
   if (hit) { const b = $(MENU_CMD[hit]); line.dataset.buf = ''; b.classList.add('typed'); setTimeout(() => { b.classList.remove('typed'); line.textContent = ''; b.click(); }, 180); }
   return true;
 }
-$('jatekBtn').addEventListener('click', () => setSub('jatek'));
-$('profilBtn').addEventListener('click', () => setSub('profil'));
-$('subBack').addEventListener('click', () => { const was = $('overlay').dataset.sub; setSub(''); const b = $(was === 'profil' ? 'profilBtn' : 'jatekBtn'); if (!b.hidden) b.focus(); });
 input.addEventListener('blur', pause);
 input.addEventListener('focus', () => { if (!$('board').hidden || !$('inv').hidden || !$('settings').hidden || !$('mp').hidden || !$('stats').hidden || !$('prac').hidden || !$('achs').hidden) input.blur(); else if (state === 'paused') resume(); else if (state === 'story') input.blur(); else if (state === 'menu') { if (save.storySeen || duel.on) start(); else { input.blur(); startStory(); } } });
 for (const e of ['pointerdown', 'touchend', 'keydown']) addEventListener(e, wakeAudio, { capture: true, passive: true });
 function setMute(m) {
   save.mute = m; store(); if (out) out.gain.value = loudness();
   $('volume').value = save.volume; $('volText').textContent = m ? 'némítva' : save.volume + '%';
-  $('soundBtn').textContent = m ? 'HANG BEKAPCSOLÁSA' : 'NÉMÍTÁS';
+  $('soundBtn').textContent = 'HANG: ' + (m ? 'KI' : 'BE');
   $('mute').classList.toggle('off', m); $('mute').setAttribute('aria-pressed', String(!m));
 }
 $('mute').addEventListener('mousedown', e => e.preventDefault()); // keep the phone keyboard open
 $('pauseBtn').addEventListener('click', () => { if (state === 'play') input.blur(); else if (state === 'paused') resume(); }); // blur pauses
 $('quitBtn').addEventListener('click', () => { // back to the menu; in a duel this gives up
-  if (duel.on) { if (!duel.over) { send({ t: 'dead' }); duel.over = true; } leaveDuel(); } else menu();
+  if (duel.on) { if (!duel.over) { send({ t: 'dead' }); duel.over = true; } leaveDuel(); } else {
+    if (state === 'paused' && endless && !practice && score > 0) { record(); toast('Végtelen mód: ' + num(score) + ' pont elmentve'); }
+    menu();
+  }
 });
-$('storyBtn').addEventListener('click', () => startStory(0, true));
 function toggleSound() { if (save.mute && !save.volume) save.volume = 50; setMute(!save.mute); }
 $('mute').addEventListener('click', toggleSound);
 $('soundBtn').addEventListener('click', () => toggleSound());
@@ -1972,7 +2343,7 @@ function accentFix(text) { // the typed letters get the accents of the word they
   }
   return text;
 }
-function drawAccent() { $('accentBtn').textContent = 'ÉKEZET NÉLKÜL: ' + (loose() ? 'BE' : 'KI'); }
+function drawAccent() { $('accentBtn').textContent = 'ÉKEZETEK: ' + (loose() ? 'NEM KELLENEK' : 'KELLENEK'); }
 $('accentBtn').addEventListener('click', () => { save.noAccent = !loose(); store(); drawAccent(); });
 drawAccent();
 $('volume').addEventListener('input', () => { save.volume = +$('volume').value; setMute(save.volume === 0); });
@@ -1990,9 +2361,9 @@ document.addEventListener('fullscreenchange', fullLabel); document.addEventListe
 $('fsBtn').hidden = !(document.fullscreenEnabled || document.webkitFullscreenEnabled); // iPhone Safari has no page full screen: no button there
 $('fsBtn').addEventListener('mousedown', e => e.preventDefault()); // keep the phone keyboard open
 $('fsBtn').addEventListener('click', () => { $('fullBtn').click(); if (state === 'play') input.focus({ preventScroll: true }); });
-$('setBtn').addEventListener('click', () => {
-  $('settings').hidden = false; $('setClose').focus(); });
-function closeSettings() { $('settings').hidden = true; $('btn').focus(); }
+function openSettings() { $('settings').hidden = false; $('setClose').focus(); }
+$('setBtn').addEventListener('click', openSettings);
+function closeSettings() { $('settings').hidden = true; backFocus(); }
 $('setClose').addEventListener('click', closeSettings);
 setMute(!!save.mute);
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); }); // pause() ignores duels itself
@@ -2001,7 +2372,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pause
 // 1. At home with Luna, the TV goes strange. 2. A green meteor hits the city. 3. People turn, the hero watches.
 // 4. Luna slips out into the night. 5. The hero sets out after her.
 const PANELS = 5, PANEL_TIME = 3.6; // every chapter has 5 panels
-// Chapter 2, after LVL 1: 1. Robi, a pizza courier, is trapped on a car roof in front of a club, the Kidobó guards him; the hero beats him. 2. Robi hands the hero a Dual Beretta.
+// Chapter 2, after LVL 1: 1. Robi, a pizza courier, is trapped on a car roof in front of a club, the Kidobó guards him; the hero beats him. 2. Robi thanks the hero with a pizza; the hero wolfs down a slice and wants another.
 // 3. Bandi, the sheriff, holds out at his police car; the hero helps. 4. Bandi's map shows the metro, Luna's paw prints lead there.
 // 5. The two wave goodbye, the hero goes down the metro stairs, green eyes shine in the dark.
 const SC = document.createElement('canvas'); SC.width = 160; SC.height = 100; const sg = SC.getContext('2d');
@@ -2038,6 +2409,7 @@ function drawStory(i, t) {
       if (ch === 'c>') { r(x + 9, y + 1, 9, 7, '#fff'); r(x + 10, y + 4, 5, 1, '#14060a'); r(x + 13, y + 3, 1, 3, '#14060a'); r(x + 14, y + 2, 1, 5, '#14060a'); }
       r(x + 2, y + 2, 1, 1, '#14060a'); r(x + 6, y + 2, 1, 1, '#14060a'); r(x + 2, y + 3, 5, 4, '#14060a'); r(x + 3, y + 4, 1, 1, '#7dff5a'); r(x + 5, y + 4, 1, 1, '#7dff5a');
     }
+    else if (ch === 'p') { r(x + 2, y + 2, 6, 1, '#c9862e'); r(x + 2, y + 3, 5, 1, '#f2c440'); r(x + 3, y + 4, 3, 1, '#f2c440'); r(x + 3, y + 5, 2, 1, '#f2c440'); r(x + 3, y + 6, 1, 1, '#f2c440'); r(x + 4, y + 3, 1, 1, '#c8302c'); } // a pizza slice: one more!
     else if (ch === 'h') { r(x + 2, y + 2, 2, 2, '#e8352c'); r(x + 5, y + 2, 2, 2, '#e8352c'); r(x + 2, y + 3, 5, 2, '#e8352c'); r(x + 3, y + 5, 3, 1, '#e8352c'); r(x + 4, y + 6, 1, 1, '#e8352c'); } // heart
     else { r(x + 3, y + 2, 4, 1, '#14060a'); r(x + 6, y + 3, 1, 2, '#14060a'); r(x + 4, y + 5, 2, 1, '#14060a'); r(x + 4, y + 7, 2, 1, '#14060a'); }
   };
@@ -2132,12 +2504,24 @@ function drawChapter2(i, t, r, img, bubble, night) {
     img(HERO[t > .9 && t < 1.5 && Math.floor(t * 10) % 2 ? 1 : 0], 2, 45);
     if (t > .9 && t < 1.5 && Math.floor(t * 10) % 2) storyShot(26, 56, 88);                                // shots
   }
-  if (i === 1) { // he climbs down and hands over a Dual Beretta
+  if (i === 1) { // he climbs down and says thanks with a pizza: the hero wolfs down a slice and wants another
     street(); r(96, 62, 48, 11, '#5a2a2a'); r(104, 54, 30, 8, '#4a2222');
-    img(HERO[0], 40, 45); img(ROBI, 78, 45, true);
-    const sx = Math.max(62, 74 - t * 6);                                                                     // the two pistols move over
-    for (const k of [0, 4]) { r(sx + k, 56 + k / 2, 7, 2, '#c8ccd4'); r(sx + k + 5, 58 + k / 2, 2, 3, '#3a3a44'); r(sx + k, 56 + k / 2, 1, 1, '#ffd34d'); }
-    if (t > 1.2) bubble(50, 30, 'h');
+    const bites = t < 1.5 ? 0 : Math.min(4, 1 + Math.floor((t - 1.5) / .35)), chew = bites > 0 && bites < 4 && Math.floor(t * 8) % 2;
+    img(HOME, 40, 45 + (chew ? 1 : 0)); img(ROBI, 78, 45, true);
+    const open = t > .4;                                                                                     // Robi's pizza box: the lid flips up
+    if (open) { r(86, 47, 10, 7, '#d8a03a'); r(87, 48, 8, 5, '#c08a2c'); r(86, 54, 10, 3, '#d8a03a'); r(87, 54, 8, 1, '#f2c440'); r(89, 54, 1, 1, '#c8302c'); r(92, 54, 1, 1, '#c8302c'); }
+    else { r(86, 53, 10, 3, '#d8a03a'); r(86, 55, 10, 1, '#a87a2a'); }
+    const slice = (x, y, from) => { // a slice of pizza, tip to the left; 'from' columns of the tip already eaten
+      for (let c = from; c < 7; c++) { const top = y + 3 - Math.floor(c / 2); r(x + c, top, 1, c + 1, c === 6 ? '#c9862e' : '#f2c440'); }
+      if (from <= 3) r(x + 3, y + 3, 1, 1, '#c8302c'); if (from <= 5) { r(x + 5, y + 1, 1, 1, '#c8302c'); r(x + 5, y + 5, 1, 1, '#c8302c'); }
+    };
+    if (open && t < 3.1) {
+      const k = Math.min(1, Math.max(0, (t - .7) / .8)), sx = Math.round(86 - k * 29), sy = Math.round(52 + k * 0);    // the slice flies over to the hero's mouth
+      slice(sx, sy + (chew ? 1 : 0), bites * 2 - (bites === 4 ? 1 : 0));
+      if (bites > 0 && bites < 4 && Math.floor(t * 6) % 3 !== 0) { const st = sx + bites * 2; r(56, 55 + (chew ? 1 : 0), Math.max(1, st - 56), 1, '#f6d870'); } // a cheese string stretches from the mouth
+      if (bites > 0) for (let n = 0; n < 4; n++) { const ft = (t * 1.7 + n * .27) % 1; r(55 + (n * 3) % 6, 58 + Math.round(ft * 14), 1, 1, n % 2 ? '#f2c440' : '#c9862e'); } // crumbs falling
+    }
+    if (t > 3.1) { bubble(50, 30, 'p'); bubble(86, 33, 'h'); }                                               // one more, please! / Robi is happy
   }
   if (i === 2) { // the sheriff fights at his police car; the hero and Robi join in
     street();
@@ -2413,6 +2797,7 @@ function nextPanel() {
 }
 function endStory() {
   save[['storySeen', 'story2Seen', 'story3Seen', 'story4Seen', 'story5Seen'][storyCh]] = true; store();
+  if (storyReplay === 'one') { menu(); setSub('tort'); menuFrom = 'm-ch' + storyCh; backFocus(); return; } // one chapter picked in the menu
   if (storyReplay && storyCh === 3) unlock('teller'); // the replay goes through every chapter seen, so all 4
   if (storyReplay) { if (storyCh === 0 && save.story2Seen) startStory(1, true); else if (storyCh === 1 && save.story3Seen) startStory(2, true); else if (storyCh === 2 && save.story4Seen) startStory(3, true); else if (storyCh === 3 && save.story5Seen) startStory(4, true); else menu(); return; }
   if (storyCh === 3) { if (unlocked4()) startStory(4); else menu(); return; } // after the hospital: on to the mall once it is open
@@ -2448,7 +2833,7 @@ function drawStats() {
   if (!top.length) list.push(el('p', '', 'Még nincs elírásod. Szép munka!'));
   const rec = el('h3', '', 'Végtelen mód rekordjai'), recs = (save.records || []).map((r, k) => row((k + 1) + '. ' + r.d + ' · ' + r.l + '. pálya · ' + r.w + '. hullám', num(r.s) + ' pont'));
   for (const [ch, n] of top) { const d = el('div', 'miss'), bar = el('i'); bar.style.width = n / most * 100 + '%'; d.append(el('b', '', ch.toUpperCase()), bar, el('span', '', n + 'x')); list.push(d); }
-  list.push(rec, ...(recs.length ? recs : [el('p', '', 'Még nincs rekord. Indítsd el a végtelen módot a főmenüből!')]));
+  list.push(rec, ...(recs.length ? recs : [el('p', '', 'Még nincs rekord. Indítsd el a végtelen módot a JÁTÉKMÓDOK menüből!')]));
   $('statList').replaceChildren(...list);
 }
 function record() { // the endless run ends: into the table of the 10 best
@@ -2458,10 +2843,9 @@ function record() { // the endless run ends: into the table of the 10 best
   const k = t.indexOf(r);
   return 'VÉGTELEN MÓD · ' + round + '. hullám\n' + (k === 0 ? 'ÚJ REKORD!\n' : k > 0 ? k + 1 + '. hely a rekordtáblán\n' : '');
 }
-function closeStats() { $('stats').hidden = true; $('btn').focus(); }
-$('statBtn').addEventListener('click', () => { drawStats(); $('stats').hidden = false; $('statClose').focus(); });
+function closeStats() { $('stats').hidden = true; backFocus(); }
+function openStats() { drawStats(); $('stats').hidden = false; $('statClose').focus(); }
 $('statClose').addEventListener('click', closeStats);
-$('endBtn').addEventListener('click', () => { endless = true; start(); });
 
 // ---------- Online scoreboard: the best endless runs per level, on the server ----------
 const SCORE_REMOTE = 'https://zombie.flongyo.com/api/score.php'; // used only when the game runs on itch.io
@@ -2499,8 +2883,8 @@ function drawBoard() {
     $('boardList').replaceChildren(...(rows.length ? rows : [el('p', '', 'Még senki nincs fent. Légy te az első!')]));
   }).catch(() => $('boardList').replaceChildren(el('p', '', 'Az online ranglista most nem érhető el.')));
 }
-function closeBoard() { $('board').hidden = true; $('btn').focus(); }
-$('boardBtn').addEventListener('click', () => { $('nick').value = save.nick || ''; boardLvl = level(); drawBoard(); $('board').hidden = false; $('boardClose').focus(); });
+function closeBoard() { $('board').hidden = true; backFocus(); }
+function openBoard() { $('nick').value = save.nick || ''; boardLvl = level(); drawBoard(); $('board').hidden = false; $('boardClose').focus(); }
 $('boardClose').addEventListener('click', closeBoard);
 $('nickForm').addEventListener('submit', e => {
   e.preventDefault();
@@ -2525,8 +2909,8 @@ function startPractice(kind) {
   practice = list; endless = true; $('prac').hidden = true; start();
   parts.push({ x: W / 2 - 24, y: 44, vx: 0, vy: 0, t: 2.5, text: 'GYAKORLÁS · kilépés: II', c: '#5ab4ff' });
 }
-function closePrac() { $('prac').hidden = true; $('btn').focus(); }
-$('pracBtn').addEventListener('click', () => { $('myWords').value = save.myWords || ''; $('pracMsg').textContent = ''; $('prac').hidden = false; $('pracClose').focus(); });
+function closePrac() { $('prac').hidden = true; backFocus(); }
+function openPrac() { $('myWords').value = save.myWords || ''; $('pracMsg').textContent = ''; drawLevels('pracLevels', 'Pálya:'); $('prac').hidden = false; $('pracClose').focus(); }
 $('pracClose').addEventListener('click', closePrac);
 $('pracHard').addEventListener('click', () => startPractice('hard'));
 $('pracMiss').addEventListener('click', () => startPractice('miss'));
@@ -2536,12 +2920,12 @@ const ACH = [ // id, name, how, crates, done?, tier (1 easy - 4 very hard); a fa
   ['first', 'ELSŐ VÉR', 'Ölj meg egy zombit.', 1, () => save.total >= 1, 1],
   ['won1', 'UTCAI HŐS', 'Teljesítsd az 1. pályát.', 1, () => save.won, 1],
   ['combo', 'KOMBÓMESTER', 'Érd el az x5 kombót.', 1, () => !practice && combo() >= 5, 1],
-  ['grenade', 'TŰZSZERÉSZ', 'Dobj el egy gránátot.', 1, () => state === 'play' && !practice && grenades < 2, 1],
+  ['grenade', 'TŰZSZERÉSZ', 'Dobj el egy gránátot.', 1, () => false, 1],
   ['runs', 'SZORGALMAS', 'Játssz le 10 menetet.', 1, () => ST().runs >= 10, 1],
   ['brain', 'ZOMBI VAGY?', 'Gépeld be: agy.', 1, () => false, 1],
   ['cat', 'CICABARÁT', 'Hívd be Lunát a nevével.', 1, () => false, 1],
-  ['teller', 'TÖRTÉNETMESÉLŐ', 'Nézd végig mind a 4 fejezetet a TÖRTÉNET gombbal.', 1, () => false, 1],
-  ['lucky', 'SZERENCSEFIA', 'Kapj 5x-ös szorzót a ládából.', 1, () => false, 1],
+  ['teller', 'TÖRTÉNETMESÉLŐ', 'Nézd végig mind a 4 fejezetet a MIND EGYMÁS UTÁN gombbal.', 1, () => false, 1],
+  ['lucky', 'SZERENCSEFIA', 'Pörgess ki egy Legendás vagy Mitikus tárgyat egy ládából.', 1, () => false, 1],
   ['night', 'ÉJFÉLI MŰSZAK', 'Játssz éjfél és hajnali 1 között.', 1, () => false, 1],
   ['quick', 'CSAK EGY UTOLSÓT', 'Kezdj 5 menetet egymás után, mindig 1 percen belül.', 1, () => false, 1],
   ['won2', 'A METRÓKIRÁLY BUKÁSA', 'Győzd le a Metrókirályt.', 2, () => save.won2, 2],
@@ -2570,12 +2954,12 @@ const ACH = [ // id, name, how, crates, done?, tier (1 easy - 4 very hard); a fa
   ['clean', 'AN-TI-DÓ-TUM', 'Teljesítsd a 3. pályát fertőzés nélkül.', 5, () => false, 4],
   ['king', 'KIRÁLYGYILKOS', 'Győzd le a Metrókirályt gránát és elírás nélkül.', 5, () => false, 4],
   ['hopeless', 'REMÉNYTELEN', 'Érd el a 25. hullámot a végtelen módban.', 5, () => endless && !practice && round >= 25, 4],
-  ['skins', 'DIVATDIKTÁTOR', 'Gyűjts össze minden skint.', 5, () => save.skins.length >= FINISH.length, 4],
-  ['guns', 'FEGYVERMESTER', 'Szerezd meg mind a 9 fegyvert 5/5-re.', 5, () => GUNS.every((_, i) => full(i)), 4],
+  ['skins', 'DIVATDIKTÁTOR', 'Gyűjts össze minden skint.', 5, () => FINISH.every((x, k) => x.master || save.skins.includes(k)), 4],
+  ['guns', 'FEGYVERMESTER', 'Rakd össze a megnyitott pályák összes fegyverét.', 5, () => GUNS.every((_, i) => full(i) || (LVL4_SOON && i >= RIFLES)), 4],
   ['tenk', 'TÍZEZER ZOMBI', 'Ölj meg összesen 10 000 zombit.', 5, () => save.total >= 10000, 4],
 ];
 const TIERS = ['', 'KÖNNYŰ', 'KÖZEPES', 'NEHÉZ', 'NAGYON NEHÉZ'], TIER_COL = ['', '#8fc24a', '#5ab4ff', '#ff8a2a', '#e8352c'];
-const ZTYPES = ['', ...Object.keys(TYPES).filter(k => TYPES[k].speed)]; // every kind of zombie, the plain one too
+const ZTYPES = ['', ...Object.keys(TYPES).filter(k => TYPES[k].speed && !(LVL4_SOON && ['police', 'cart', 'cat', 'director'].includes(k)))]; // every kind of zombie, the plain one too
 const cnt = () => { const c = save.cnt || (save.cnt = {}); c.tongue = c.tongue || 0; c.tank = c.tank || 0; c.crates = c.crates || 0; c.types = c.types || []; c.days = c.days || []; return c; };
 let flawlessMsg = ""; // shown at the end of a run without a typo
 let feat = { hurt: false, low: false, lights: 0, meds: 0, clean: true, accent: 0, infected: false }, quickN = 0; // this run's deeds
@@ -2583,7 +2967,7 @@ function unlock(id) {
   const a = ACH.find(x => x[0] === id), got = save.ach || (save.ach = []);
   if (!a || got.includes(id)) return;
   got.push(id); save.crates += a[3]; store(); sfx('win', 4);
-  const t = $('toast'); t.textContent = 'TELJESÍTMÉNY: ' + a[1] + ' · +' + a[3] + ' láda'; t.hidden = false;
+  const t = $('toast'); t.textContent = 'KIHÍVÁS KÉSZ: ' + a[1] + ' · +' + a[3] + ' láda'; t.hidden = false;
   clearTimeout(t.timer); t.timer = setTimeout(() => { t.hidden = true; }, 3500);
 }
 function checkAch() { if (duel.on) return; for (const a of ACH) if (!(save.ach || []).includes(a[0]) && a[4]()) unlock(a[0]); }
@@ -2599,12 +2983,12 @@ function drawAch() { // grouped by difficulty; a locked one stays a secret
   }
   $('achList').replaceChildren(...list);
 }
-function closeAch() { $('achs').hidden = true; $('btn').focus(); }
-$('achBtn').addEventListener('click', () => { drawAch(); $('achs').hidden = false; $('achClose').focus(); });
+function closeAch() { $('achs').hidden = true; backFocus(); }
+function openAch() { drawAch(); $('achs').hidden = false; $('achClose').focus(); }
 $('achClose').addEventListener('click', closeAch);
 // ---------- Multiplayer duel (WebRTC through the free PeerJS broker) ----------
 const PEER_JS = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', ROOM = 'zombie-type-duel-';
-const SEND = { 1: ['runner', 'fat', 'tongue'], 2: ['runner', 'fat', 'tongue', 'armor', 'screamer'], 3: ['runner', 'fat', 'tongue', 'armor', 'nurse', 'crawler', 'mutant'] };
+const SEND = { 1: ['runner', 'fat', 'tongue'], 2: ['runner', 'fat', 'tongue', 'armor', 'screamer'], 3: ['runner', 'fat', 'tongue', 'armor', 'nurse', 'crawler', 'mutant'], 4: ['runner', 'fat', 'tongue', 'armor', 'police', 'cart', 'cat'] };
 let peer = null, conn = null, isHost = false, netT = 0, opp = null;
 function loadPeer() {
   return window.Peer ? Promise.resolve() : new Promise((ok, no) => {
@@ -2612,13 +2996,15 @@ function loadPeer() {
   });
 }
 const mpStatus = t => { $('mpStatus').textContent = t; };
-function resetPeer() { try { if (conn) conn.close(); if (peer) peer.destroy(); } catch (e) {} peer = conn = null; $('mpStart').hidden = true; }
+function resetPeer() { try { if (conn) conn.close(); if (peer) peer.destroy(); } catch (e) {} peer = conn = null; mpButtons(); }
+let mpTeam = false; // true: EGYÜTT was picked in the menu, false: PÁRBAJ
+function mpButtons() { const ok = !!(conn && conn.open && isHost); $('mpStart').hidden = !ok || mpTeam; $('mpCoop').hidden = !ok || !mpTeam; }
 async function hostRoom() {
   resetPeer(); mpStatus('Szoba létrehozása...');
   try { await loadPeer(); } catch (e) { mpStatus('Nem sikerült betölteni a párbaj modult. Ellenőrizd az internetet!'); return; }
   const code = Array.from({ length: 4 }, () => CODE_CHARS[Math.floor(Math.random() * 31)]).join('');
   isHost = true; peer = new Peer(ROOM + code);
-  peer.on('open', () => mpStatus('Szobakód: ' + code + '\nKüldd el a barátodnak, és várj, amíg csatlakozik.\nPálya: ' + level() + '. (a menüben választott)'));
+  peer.on('open', () => mpStatus('Szobakód: ' + code + '\nKüldd el a barátodnak, és várj, amíg csatlakozik.'));
   peer.on('connection', c => { if (conn) c.close(); else setConn(c); });
   peer.on('error', e => mpStatus(e.type === 'unavailable-id' ? 'Ez a kód épp foglalt, próbáld újra!' : 'Kapcsolódási hiba (' + e.type + ').'));
 }
@@ -2633,20 +3019,21 @@ async function joinRoom(code) {
 function setConn(c) {
   conn = c;
   c.on('open', () => {
-    mpStatus(isHost ? 'A barátod csatlakozott! Indíthatod a párbajt vagy az együtt-játékot.' : 'Csatlakoztál! Várd meg, amíg a szoba gazdája elindítja.');
-    $('mpStart').hidden = $('mpCoop').hidden = !isHost;
+    mpStatus(isHost ? 'A barátod csatlakozott! Indíthatod a játékot.' : 'Csatlakoztál! Várd meg, amíg a szoba gazdája elindítja.');
+    mpButtons();
     send({ t: 'look', look: save.look || {} }); // the other player sees your KARAKTERED survivor
   });
   c.on('data', onNet);
   c.on('close', () => {
-    conn = null; $('mpStart').hidden = true; mpStatus('A kapcsolat megszakadt.');
+    conn = null; mpButtons(); mpStatus('A kapcsolat megszakadt.');
     if (duel.on && !duel.over) endDuel(null);
   });
 }
 const send = m => { try { if (conn && conn.open) conn.send(m); } catch (e) {} };
 function startDuel(lvl, fromNet, noAcc, coop) {
   practice = null; endless = false;
-  duel.coop = !!coop; duel.on = true; duel.over = false; duel.lvl = lvl; duel.loose = !!noAcc; // the host's accent setting counts for both players opp = { hp: 1, wave: 1, score: 0 };
+  duel.coop = !!coop; duel.on = true; duel.over = false; duel.lvl = lvl; duel.loose = !!noAcc; // the host's accent setting counts for both players
+  opp = coop ? null : { hp: 1, wave: 1, score: 0 };
   LEVEL = LEVELS[lvl]; buildBackground(); $('mp').hidden = true; start();
   parts.push({ x: W / 2 - 40, y: 60, vx: 0, vy: 0, t: 3, text: (duel.coop ? 'EGYÜTT' : 'PÁRBAJ') + (duel.loose ? ': ÉKEZET NÉLKÜL' : ': ÉKEZETTEL'), c: '#ffd34d' });
   if (fromNet) { pause(true); input.blur(); } // no user gesture here: the FOLYTATÁS tap opens the phone keyboard
@@ -2663,16 +3050,18 @@ function onNet(m) {
   else if (m.t === 'pshot' && duel.coop) { partnerShot = .16; partnerFace = m.side < 0 ? -1 : 1; sfx('shot', 0); }
   else if (m.t === 'co' && duel.coop && !isHost && Array.isArray(m.z)) { // the host's zombies: keep the old objects so they do not flicker
     const old = new Map(zombies.map(z => [z.id, z]));
-    zombies = m.z.filter(a => Array.isArray(a) && (a[1] === '' || TYPES[a[1]] !== undefined)).map(a => Object.assign(old.get(a[0]) || { ph: Math.random() * 4, heal: 0, call: 0, scream: 0 }, { id: a[0], type: a[1], hp: +a[2] || 1, d: +a[3] || 0, lane: a[4] | 0, side: a[5] < 0 ? -1 : 1, word: String(a[6] || ''), skin: (a[7] | 0) % SKINS.length, grab: +a[8] || 0 }));
+    zombies = m.z.filter(a => Array.isArray(a) && (a[1] === '' || TYPES[a[1]] !== undefined)).map(a => Object.assign(old.get(a[0]) || { ph: Math.random() * 4, heal: 0, call: 0, scream: 0 }, { id: a[0], type: a[1], hp: +a[2] || 1, d: +a[3] || 0, lane: a[4] | 0, side: a[5] < 0 ? -1 : 1, word: String(a[6] || ''), skin: (a[7] | 0) % SKINS.length, grab: +a[8] || 0, broken: !!a[9], lockT: +a[10] || 0 }));
     life = Math.max(0, Math.min(100, +m.life || 0)); round = +m.round || 1; score = +m.score || 0;
-    if (matchLen && !findMatch(input.value)) clearInput();
+    lostWord();
   }
   else if (m.t === 'state') opp = { hp: +m.hp || 0, wave: +m.wave || 1, score: +m.score || 0 };
-  else if (m.t === 'send' && duel.on && !duel.over && state === 'play' && zombies.length < 9 && (m.type === '' || SEND[3].includes(m.type))) {
+  else if (m.t === 'send' && duel.on && !duel.over && state === 'play' && zombies.length < 9 && (m.type === '' || SEND[level()].includes(m.type))) {
     spawn(m.type); parts.push({ x: W / 2 - 30, y: 46, vx: 0, vy: 0, t: 1.4, text: 'AZ ELLENFÉL KÜLDÖTT!', c: '#ff8fa8' });
   }
   else if (m.t === 'dead' && duel.on && !duel.over) endDuel(!duel.coop); // in co-op the host's death is everyone's
-  else if (m.t === 'done' && duel.on && !duel.over) endDuel(false);
+  else if (m.t === 'done' && duel.on && !duel.over) endDuel(!!duel.coop); // a duel: the other one finished first; together: both won
+  else if (m.t === 'gren' && duel.coop && isHost && state === 'play') { const z = zombies.find(o => o.id === m.id); if (z) { const mine = bomb, [x, y] = zPos(z); bomb = { z, x1: x + 12, y1: y + 20 }; explode(); bomb = mine; } } // the guest's grenade lands here
+  else if (m.t === 'luna' && duel.coop && isHost && state === 'play' && !luna) callLuna(true);
 }
 function endDuel(won) { // won: true, false, or null when the connection broke
   duel.over = true; sfx(won ? 'win' : 'over', 3);
@@ -2680,9 +3069,13 @@ function endDuel(won) { // won: true, false, or null when the connection broke
   show('', '', '', (won === null ? 'A KAPCSOLAT MEGSZAKADT' : duel.coop ? (won ? 'GYŐZTETEK!' : 'ELESTETEK!') : won ? 'NYERTÉL!' : 'VESZTETTÉL!') + `\nMegölt zombik: ${kills}\nPontszám: ${score}` + (opp && won !== null ? `\nEllenfél pontszáma: ${opp.score}` : ''), 'MENÜ');
 }
 function leaveDuel() { duel.on = duel.coop = false; LEVEL = LEVELS[level()]; buildBackground(); menu(); }
-function openMp() { $('mp').hidden = false; $('mpClose').focus(); if (!conn) mpStatus(''); }
-function closeMp() { $('mp').hidden = true; $('btn').focus(); if (!duel.on) resetPeer(); }
-$('mpBtn').addEventListener('click', openMp);
+function openMp(team) {
+  mpTeam = team; $('mpTitle').textContent = team ? 'EGYÜTT (BÉTA)' : 'PÁRBAJ';
+  $('mpInfo').textContent = team ? 'Két játékos, mindenki a saját gépén, közös zombik ellen, közös élettel. Egyikőtök létrehozza a szobát, a másik beírja a kódját.' : 'Két játékos, ugyanaz a pálya, mindenki a saját gépén. Minden 5. hibátlan szó után egy zombit küldesz az ellenfélnek, a 10. után különlegeset. Az nyer, aki tovább bírja, vagy előbb végez.';
+  drawLevels('mpLevels', 'Pálya (a szoba gazdája dönt):'); mpButtons();
+  $('mp').hidden = false; $('mpClose').focus(); if (!conn) mpStatus('');
+}
+function closeMp() { $('mp').hidden = true; backFocus(); if (!duel.on) resetPeer(); }
 $('mpClose').addEventListener('click', closeMp);
 $('mpHost').addEventListener('click', hostRoom);
 $('mpJoin').addEventListener('submit', e => { e.preventDefault(); $('mpCode').blur(); joinRoom(cleanCode($('mpCode').value)); });
@@ -2692,60 +3085,117 @@ $('mpCoop').addEventListener('click', () => { const lvl = level(), na = loose();
 // ---------- Inventory screen ----------
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 function button(text, fn, off) { const b = el('button', 'alt', text); b.type = 'button'; b.disabled = !!off; b.onclick = fn; return b; }
-let spinning = false, pistolsOpen = false;
+let spinning = false, gunTab = 0; // gunTab: the level whose guns are shown
 const num = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
+function drawNextGun() { // after a run: how far the next gun or star is; LVL 1 has its own progress lines
+  const box = $('nextGun'), n = Math.min(gunCount(), RIFLES), list = [...Array(n).keys()], build = list.find(i => i > 0 && !full(i) && full(i - 1)), stars = list.filter(i => starOf(i) && starOf(i) < 3);
+  const i = build ?? (stars.includes(save.gun) ? save.gun : stars[0]);
+  box.hidden = !['over', 'done'].includes(state) || duel.on || practice || !!lvl1Progress() || i === undefined; if (box.hidden) return;
+  const cost = i === build ? buyCost(i) : starCost(i), have = save.parts || 0, what = GUNS[i].name + (i === build ? '' : ' ★' + (starOf(i) + 1)), up = stars.filter(canStar).length;
+  const mid = el('div', '', have >= cost ? 'Van elég alkatrészed: ' + what + '!' : 'Még ' + num(cost - have) + ' alkatrész: ' + what), p = el('div', 'prog'), bar = el('i');
+  bar.style.width = Math.min(100, have / cost * 100) + '%'; p.append(bar); mid.append(p); if (build !== undefined && up) mid.append(el('small', '', up + ' fegyveredet most is fejlesztheted.'));
+  if (i !== build && starOf(i) === 2) mid.append(el('small', 'ever', '∞ ★3-nál: ' + EVER_TEXT[i]));
+  box.replaceChildren(gunIcon(i, 0), mid);
+}
 function badge() {
-  $('goal').hidden = state === 'intro' || state === 'won' || (lvl1Progress() && ['over', 'done'].includes(state) && !endless); // the end screen already shows the LVL 1 progress
+  $('goal').hidden = state === 'menu' || state === 'intro' || state === 'won' || (lvl1Progress() && ['over', 'done'].includes(state) && !endless); // the end screen already shows the LVL 1 progress
   $('overlay').classList.toggle('main', state === 'menu'); // the main menu is one tidy column
-  $('storyBtn').hidden = !save.storySeen || duel.on || state !== 'menu';
-  $('statBtn').hidden = $('achBtn').hidden = $('boardBtn').hidden = duel.on || state !== 'menu';
-  $('endBtn').hidden = $('pracBtn').hidden = duel.on || state !== 'menu' || !save.storySeen;
-  $('soonBtn').hidden = !LVL4_SOON || unlocked4() || !unlocked3() || state !== 'menu'; // after LVL 3: the next level is coming
-  $('lvlBtn').hidden = !unlocked() || !['menu', 'over', 'done'].includes(state);
-  $('jatekBtn').hidden = state !== 'menu' || ['endBtn', 'pracBtn', 'storyBtn', 'mpBtn'].every(id => $(id).hidden); // a group with nothing in it is not shown
-  $('profilBtn').hidden = state !== 'menu' || ['statBtn', 'achBtn', 'boardBtn'].every(id => $(id).hidden);
-  if (state !== 'menu' && $('overlay').dataset.sub) setSub('');
-  $('lvlBtn').textContent = ['', 'PÁLYA: 1. UTCA', 'PÁLYA: 2. METRÓ', 'PÁLYA: 3. KÓRHÁZ', 'PÁLYA: 4. PLÁZA'][level()];
-  $('goal').textContent = level() === 4 ? (save.won4 ? 'LVL 4 teljesítve' : 'LVL 4 célja: éld túl az 5 hullámot,\nés győzd le az Áruházigazgatót! 6 lövés után írd be: tölt.') + (save.nuldi ? '' : '\nValahol a plázában egy tacskó vár rád...') : level() === 3 ? (save.won3 ? 'LVL 3 teljesítve' : 'LVL 3 célja: éld túl az 5 hullámot,\nés győzd le a Főorvost! Vigyázz, minden elírás fertőz.') : level() === 2 ? (unlocked3() ? 'LVL 2 teljesítve' : 'LVL 2 célja: győzd le a Metrókirályt az 5 hullám után: ' + (save.won2 ? 'megvan' : 'még nincs') + '\nXM1014: ' + (full(8) ? 'megvan (5/5)' : Math.min(save.guns[8], CRAFT) + '/' + CRAFT)) : save.won ? 'LVL 1 teljesítve' : 'LVL 1 célja: ' + num(Math.min(save.points, GOAL_POINTS)) + ' / ' + num(GOAL_POINTS) + ' pont összesen\nDual Beretta: ' + (full(GOAL_GUN) ? 'megvan (5/5)' : Math.min(save.guns[GOAL_GUN], CRAFT) + '/' + CRAFT) + '\n> ' + lvl1Next();
+  $('lvlBtn').hidden = !unlocked() || !['over', 'done'].includes(state);
+  if (state !== 'menu') delete $('overlay').dataset.sub;
+  $('goal').textContent = level() === 4 ? (save.won4 ? 'LVL 4 teljesítve' : 'LVL 4 célja: éld túl az 5 hullámot,\nés győzd le az Áruházigazgatót! 6 lövés után írd be: tölt.') + (save.nuldi ? '' : '\nValahol a plázában egy tacskó vár rád...') : level() === 3 ? (save.won3 ? 'LVL 3 teljesítve' : 'LVL 3 célja: éld túl az 5 hullámot,\nés győzd le a Főorvost! Vigyázz, minden elírás fertőz.') : level() === 2 ? (unlocked3() ? 'LVL 2 teljesítve' : 'LVL 2 célja: győzd le a Metrókirályt az 5 hullám után: ' + (save.won2 ? 'megvan' : 'még nincs') + '\nFegyverek: ' + ladderCount() + ' / 5 összerakva (utolsó: XM1014)') : save.won ? 'LVL 1 teljesítve' : 'LVL 1 célja: ' + num(Math.min(save.points, GOAL_POINTS)) + ' / ' + num(GOAL_POINTS) + ' pont összesen\nPisztolyok: ' + ladderCount() + ' / 5 összerakva (utolsó: Dual Beretta)' + '\n> ' + lvl1Next();
   if (state === 'menu') setTimeout(tourCheck, 400); // the menu tour, or an ÚJ! tip for a button that just appeared
-  const n = save.crates + save.guns.slice(0, gunCount() - 1).filter(c => c >= CRAFT).length;
-  $('invBtn').textContent = 'FEGYVEREK' + (n ? ' (' + n + ')' : '');
-  $('invBtn').classList.toggle('pulse', n > 0 && state === 'menu'); // a crate to open or a gun to craft
+  $('invBtn').textContent = 'FELSZERELÉS' + (save.crates ? ' · ' + save.crates + ' láda' : '');
+  drawNextGun(); drawMenu(); drawInvTabs();
+}
+function assemble(cv, seed, pct) { // a gun not yet yours is put together piece by piece: pct of its 4x4 blocks in colour, the rest a dark shape
+  const c = cv.getContext('2d'), w = cv.width, h = cv.height, d = c.getImageData(0, 0, w, h), B = 4, blocks = [];
+  const solid = (bx, by) => { for (let y = by; y < Math.min(h, by + B); y++) for (let x = bx; x < Math.min(w, bx + B); x++) if (d.data[(y * w + x) * 4 + 3]) return true; return false; };
+  for (let by = 0; by < h; by += B) for (let bx = 0; bx < w; bx += B) if (solid(bx, by)) blocks.push([bx, by]);
+  const mix = ([bx, by]) => (Math.imul(bx + 7, 73856093) ^ Math.imul(by + 3, 19349663) ^ Math.imul(seed + 1, 83492791)) >>> 0; // the same order every time for one gun
+  blocks.sort((a, b) => mix(a) - mix(b));
+  const on = new Set(blocks.slice(0, Math.round(pct * blocks.length)).map(b => b.join()));
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const k = (y * w + x) * 4; if (!d.data[k + 3] || on.has([x - x % B, y - y % B].join())) continue;
+    d.data[k] *= .22; d.data[k + 1] *= .22; d.data[k + 2] *= .25;
+  }
+  c.putImageData(d, 0, 0); cv.style.filter = 'none';
+}
+let craftMarked = false;
+const tabGuns = l => GUNS.map((g, i) => i).filter(i => i < gunCount() && i >= [0, 0, 4, 8, 12][l] && i <= [0, 4, 8, 12, 16][l]); // a level's guns: its basic gun up to its strongest (the next level's basic gun)
+const starEl = n => { const e = el('span', 'stars', '★'.repeat(n)); e.append(el('i', '', '☆'.repeat(3 - n))); e.setAttribute('role', 'img'); e.setAttribute('aria-label', n + ' csillag a 3-ból'); return e; };
+function drawBonus() { // lasting bonuses (3 stars), master sets, and the collection
+  const n = ownedGuns(), h = el('h3'), sets = el('div', 'sets'), top = unlocked4() ? 4 : 3;
+  h.append(el('span', '', 'ÖRÖK BÓNUSZOK ' + lastingCount() + '/' + RIFLES), el('span', '', 'gyűjtői: +' + Math.round(n * GUN_BONUS * 100) + '% pont'));
+  for (let l = 1; l <= top; l++) {
+    const all = setAll(l), m = GUNS.filter((g, i) => i >= SETS[l][0] && i <= SETS[l][1] && starOf(i) > 2).length, have = setHave(l), ok = l < 4 ? m === all : have === all, box = el('div', 'set' + (ok ? ' ok' : '')), t = el('b'), pips = el('div', 'pips');
+    t.append(el('span', '', LVL_NAME[l].toLocaleUpperCase('hu')), el('span', '', l < 4 ? ok ? '✓ MESTER' : '★3: ' + m + '/' + all : ok ? '✓ KÉSZ' : have + '/' + all));
+    for (let i = SETS[l][0]; i <= SETS[l][1]; i++) pips.append(el('i', starOf(i) > 2 || (l === 4 && starOf(i)) ? 'f' : starOf(i) ? 'h' : ''));
+    box.append(t, pips, el('small', '', l < 4 ? 'Mesterkészlet: ' + FINISH.find(x => x.master === l).name + ' skin, és ' + MASTER_TEXT[l].toLocaleLowerCase('hu') : '+1 gránát ezen a pályán')); sets.append(box);
+  }
+  const act = GUNS.map((g, i) => i < RIFLES && starOf(i) > 2 ? EVER_TEXT[i] : null).filter(Boolean).concat([1, 2, 3].filter(masterOf).map(l => MASTER_TEXT[l] + ' (mester)')), ul = el('ul', 'act');
+  (act.length ? act : ['Még nincs: fejlessz egy fegyvert ★3-ig']).forEach(x => ul.append(el('li', act.length ? '' : 'none', x)));
+  $('gunBonus').replaceChildren(h, el('p', '', 'Minden ★3 fegyver örök bónuszt ad, ami bármelyik fegyverrel működik. Minden összerakott fegyver +2% pont, egy pálya teljes készlete +1 gránát ott. Párbajban, együtt módban és gyakorlásban nem számít.'), sets, el('div', 'acth', 'MOST AKTÍV'), ul);
+}
+function drawGunTabs() {
+  const had = $('gunTabs').contains(document.activeElement), top = unlocked4() ? 4 : unlocked3() ? 3 : unlocked() ? 2 : 1;
+  gunTab = Math.min(gunTab || level(), top); $('gunTabs').hidden = top < 2;
+  $('gunTabs').replaceChildren(...[1, 2, 3, 4].slice(0, top).map(l => { const b = button(LVL_NAME[l].toLocaleUpperCase('hu'), () => { gunTab = l; drawInv(); }); b.classList.toggle('on', l === gunTab); b.setAttribute('aria-pressed', String(l === gunTab)); return b; }));
+  if (had) $('gunTabs').querySelector('.on').focus();
+}
+function gunRow(i) {
+  const gun = GUNS[i], ok = canUse(i), pct = gunPct(i), st = ok ? 'ok' : i > 0 && full(i - 1) ? 'next' : 'lock', n = starOf(i), have = save.parts || 0; // the gun ladder: yours, the next one to build, or locked until the one before it is built
+  const row = el('div', 'gun' + (save.gun === i ? ' on' : '') + (st === 'ok' ? '' : ' ' + st) + (n === 3 ? ' s3' : '')), mid = el('div', '', gun.name + (ok ? '' : ' · ' + Math.floor(pct * 100) + '%')), btns = el('div', 'btns');
+  mid.append(ok && n && i < RIFLES ? starEl(n) : el('span', 'badge ' + st, { ok: '✓ MEGVAN', next: '▶ KÖVETKEZŐ', lock: '🔒 ZÁRVA' }[st]), el('small', '', gun.info));
+  if (ok) {
+    btns.append(button(save.gun === i ? 'NÁLAD' : 'VÁLASZT', () => { save.gun = i; changed(); }, save.gun === i));
+    if (n && i < RIFLES) {
+      if (n > 1) mid.append(el('small', 'got', '★2 ' + STAR_TEXT[i][0]));
+      if (n > 2) { mid.append(el('small', 'got', '★3 ' + STAR_TEXT[i][1])); btns.append(button('★★★ MAX', null, true)); }
+      else {
+        const cost = starCost(i); mid.append(el('small', 'up', 'Következő ★' + (n + 1) + ': ' + STAR_TEXT[i][n - 1]));
+        const b = button('⚙ ' + num(cost) + ' FEJLESZTÉS', () => { if (buyStar(i)) { sfx('craft'); changed(); gunPopup(i, false); } }, !canStar(i)); b.dataset.star = i; btns.append(b);
+      }
+      mid.append(el('small', 'ever' + (n > 2 ? ' on' : ''), (n > 2 ? '∞ Örök bónusz: ' : '∞ ★3-nál örök bónusz: ') + EVER_TEXT[i]));
+    }
+  } else { // not yet yours: how far it is put together, and the button that finishes it with parts
+    const cost = buyCost(i), ready = i > 0 && full(i - 1), p = el('div', 'prog'), bar = el('i'); bar.style.width = pct * 100 + '%'; p.append(bar);
+    mid.append(el('small', '', ready ? 'Összerakáshoz: ' + num(Math.min(have, cost)) + '/' + num(cost) + ' alkatrész' : 'Előbb rakd össze: ' + GUNS[i - 1].name), p);
+    const cb = button('⚙ ' + num(cost) + ' ÖSSZERAKÁS', () => { if (buyGun(i)) { sfx('craft'); changed(); gunPopup(i, true); } }, !canBuy(i));
+    cb.dataset.to = gun.name; cb.classList.add('build');
+    if (canBuy(i) && !craftMarked) { cb.id = 'craftBtn'; craftMarked = true; } // the first gun you can build: Luna points at it
+    btns.append(cb);
+  }
+  const icon = gunIcon(i, save.skin); if (!ok) assemble(icon, i, pct);
+  row.append(icon, mid, btns); return row;
+}
+let popGun = 0;
+function gunPopup(i, built) { // a new gun or star, shown big
+  const n = starOf(i), l = gunLevel(i), t = el('h3', '', built ? 'ÖSSZERAKTAD!' : 'FEJLESZTVE!'), b = button('RENDBEN', closeGunPop), list = [t, gunIcon(i, save.skin)]; t.id = 'gunPopT'; popGun = i;
+  if (i < RIFLES) list.push(starEl(n)); list.push(el('h3', '', GUNS[i].name), el('p', '', built ? GUNS[i].info : STAR_TEXT[i][n - 2]));
+  if (!built && n > 2 && i < RIFLES) list.push(el('p', 'ev', '∞ ÖRÖK BÓNUSZ: ' + EVER_TEXT[i]), el('p', '', 'Mostantól bármelyik fegyverrel működik.'));
+  if (!built && newMaster) { const ml = newMaster; newMaster = 0; list.push(el('p', 'master', ml && LVL_NAME[ml].toLocaleUpperCase('hu') + ' MESTERKÉSZLET! ' + FINISH.find(x => x.master === ml).name + ' skin, és ' + MASTER_TEXT[ml].toLocaleLowerCase('hu') + '.')); $('gunPop').classList.add('gold'); } else $('gunPop').classList.remove('gold');
+  if (built) { list.push(el('p', 'g', 'Gyűjtői bónusz: +2% pont (összesen +' + Math.round(ownedGuns() * GUN_BONUS * 100) + '%)')); if (setHave(l) === setAll(l)) list.push(el('p', 'g', 'TELJES KÉSZLET: ' + LVL_NAME[l] + '! Mostantól +1 gránáttal indulsz ezen a pályán.')); }
+  $('gunPop').replaceChildren(...list, b); $('gunPop').hidden = false; b.focus();
+}
+function closeGunPop() {
+  $('gunPop').hidden = true;
+  ($('guns').querySelector('[data-star="' + popGun + '"]:not(:disabled)') || $('gunTabs').querySelector('.on') || $('invClose')).focus(); setTimeout(craftTour, 300);
 }
 function drawInv() {
   $('crates').textContent = save.crates;
   $('open').disabled = spinning || !save.crates;
-  let craftMarked = false;
-  let rows = GUNS.slice(0, gunCount()).map((gun, i) => {
-    const n = save.guns[i], row = el('div', 'gun' + (save.gun === i ? ' on' : '') + (n || save.perm.includes(i) || save.guns.slice(i + 1).some(x => x) ? '' : ' none')); // dark only while never had: a gun crafted away (a better one exists) keeps its colours
-    const mid = el('div', '', gun.name + ' × ' + n), btns = el('div', 'btns');
-    mid.append(el('small', '', gun.info));
-    const ok = canUse(i);
-    if (n && !ok) mid.append(el('small', '', 'Használatához ' + CRAFT + ' darab kell: még ' + (CRAFT - n)));
-    btns.append(button(save.gun === i ? 'NÁLAD' : ok || i <= baseGun() ? 'VÁLASZT' : n + '/' + CRAFT, () => { save.gun = i; changed(); }, !ok || save.gun === i));
-    if (i < gunCount() - 1) {
-      const p = el('div', 'prog'), bar = el('i'); bar.style.width = Math.min(100, n / CRAFT * 100) + '%'; p.append(bar);
-      mid.append(el('small', '', Math.min(n, CRAFT) + '/' + CRAFT + ' a következőhöz: ' + GUNS[i + 1].name), p);
-      if (n >= CRAFT) mid.append(el('small', 'craftNote', 'Craft: ' + CRAFT + ' db ' + gun.name + ' helyett 1 ' + GUNS[i + 1].name + '. A ' + gun.name + ' végleg a tiéd marad.'));
-      const cb = button(CRAFT + '× → 1× ' + GUNS[i + 1].name, () => { if (craft(i)) { sfx('craft'); $('won').textContent = 'Új fegyver: ' + GUNS[i + 1].name; changed(); } }, n < CRAFT);
-      if (n >= CRAFT && !craftMarked) { cb.id = 'craftBtn'; craftMarked = true; } // the first gun ready to craft: Luna points at it
-      btns.append(cb);
-    }
-    row.append(gunIcon(i, save.skin), mid, btns); return row;
-  });
-  const lo = baseGun(), hi = [0, 4, 8, 12, GUNS.length - 1][level()]; // on top only the chosen level's guns: its basic gun up to its strongest (the next level's basic gun)
-  const old = rows.filter((r, i) => i < lo || i > hi);
-  if (old.length) { // every other level's guns are folded away
-    rows = rows.filter(r => !old.includes(r)); const fold = el('details');
-    fold.open = pistolsOpen; fold.addEventListener('toggle', () => { pistolsOpen = fold.open; });
-    fold.append(el('summary', '', 'Fegyverek a többi pályáról'), ...old); rows.push(fold);
-  }
-  $('guns').replaceChildren(...rows);
+  $('open5').disabled = spinning || save.crates < 2; $('open5').textContent = Math.min(5, Math.max(2, save.crates)) + ' LÁDA NYITÁSA';
+  $('parts').textContent = num(save.parts || 0);
+  drawInvTabs(); retag(); // labels of the cards left on the strip follow what you own now
+  drawBonus(); drawGunTabs(); craftMarked = false;
+  const build = GUNS.slice(0, Math.min(gunCount(), RIFLES)).findIndex((g, j) => j > 0 && !full(j)); $('gunTip').hidden = build < 0 || !GUNS.some((g, i) => canStar(i));
+  if (build > 0) $('gunTip').textContent = 'Tipp: előbb ezt rakd össze: ' + GUNS[build].name + '. Azzal haladsz gyorsabban, a fejlesztés ráér.';
+  $('guns').replaceChildren(...tabGuns(gunTab).map(gunRow));
   setTimeout(craftTour, 300);
   $('skins').replaceChildren(...FINISH.map((f, i) => {
     const has = save.skins.includes(i), b = button('', () => { save.skin = i; changed(); }, !has);
     if (save.skin === i) b.classList.add('on');
-    b.append(gunIcon(save.gun, i), has ? f.name : f.name + ' (zárt)'); return b;
+    b.append(gunIcon(save.gun, i), f.name); if (!has) b.append(el('small', '', f.master ? 'mesterkészlet' : 'zárt')); return b;
   }));
   drawChars();
 }
@@ -2774,19 +3224,23 @@ function drawLook() { // KARAKTERED: < value > rows for the basic survivor, plus
   $('look').replaceChildren(charIcon(-1), ...rows, rnd);
 }
 function lootCard(l) {
-  const c = el('div', 'item'); c.style.borderBottomColor = RARITY[l.r][1];
+  const c = el('div', 'item'); c.style.borderBottomColor = rar(l.r)[1];
+  c.loot = l; // kept so retag() can relabel the card later
+  if (l.part && l.from !== undefined) { c.append(gunIcon(l.from, 0), GUNS[l.from].name, cardTag(l)); return c; } // a gun you have (or a stronger one): the gun shows, the corner says it comes as parts
+  if (l.part) { c.append(partIcon(), 'Alkatrész'); return c; } // the full name 'Fegyveralkatrész' does not fit the 96px card
   if (l.char !== undefined) { c.append(charIcon(l.char), CHARS[l.char].name.split(',')[0]); return c; }
   c.append(l.gun !== undefined ? gunIcon(l.gun, 0) : gunIcon(save.gun, l.skin), l.gun !== undefined ? GUNS[l.gun].name : FINISH[l.skin].name + ' skin');
   if (l.x > 1) c.append(el('span', 'multi', l.x + 'x')); // a bonus 2x, 3x or 5x in the top corner
+  const t = cardTag(l); if (t) c.append(t);
   return c;
 }
 function openCrate() {
   if (spinning || !save.crates) return;
   const win = rollLoot(), at = 40, strip = $('strip');
   // The prize is saved before the animation, so closing the page cannot lose it
-  save.crates--; cnt().crates++; const text = takeLoot(win); store();
+  save.crates--; cnt().crates++; const p0 = save.parts || 0; let text = takeLoot(win); store(); if (save.parts > p0) text += ' (+' + (save.parts - p0) + ' alkatrész)';
   spinning = true; $('crates').textContent = save.crates; $('open').disabled = true; $('won').textContent = '';
-  strip.replaceChildren(...Array.from({ length: at + 8 }, (_, i) => lootCard(i === at ? win : (l => (l.gun !== undefined && (l = { ...l, x: rollMulti() }), l))(rollLoot()))));
+  strip.replaceChildren(...Array.from({ length: at + 8 }, (_, i) => lootCard(i === at ? win : rawLoot())));
   const x = -(at * 96 + 10 + Math.random() * 76 - $('case').clientWidth / 2);
   strip.style.transform = `translateX(${x}px)`;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2801,20 +3255,50 @@ function openCrate() {
   if (!calm) ticking();
   a.onfinish = () => {
     sfx('win', win.r);
-    spinning = false; $('won').textContent = RARITY[win.r][0] + ': ' + text; $('won').style.color = RARITY[win.r][1]; drawInv();
+    spinning = false; $('won').textContent = rar(win.r)[0] + ': ' + text; $('won').style.color = rar(win.r)[1];
+    if (win.r >= 3) unlock('lucky'); // SZERENCSEFIA: a Legendás or Mitikus prize from a single spin (not the 5-crate opening); before drawInv so the +1 crate shows
+    drawInv();
+    if (win.part && win.from !== undefined) setTimeout(partTip, 400); // first gun that came as parts: Luna explains why
   };
 }
-function openInv() {
-  pistolsOpen = false;
+const INV_TABS = { lada: 'LÁDÁK', fegyver: 'FEGYVEREK', skin: 'SKINEK', kar: 'KARAKTEREK', sajat: 'SAJÁT' };
+let invPage = 'lada';
+function drawInvTabs() { // a yellow pulse: crates to open, or a gun you can build
+  const had = $('invTabs').contains(document.activeElement);
+  $('invTabs').replaceChildren(...Object.entries(INV_TABS).map(([k, n]) => {
+    const b = button(n + (k === 'lada' && save.crates ? ' (' + save.crates + ')' : ''), () => setInvPage(k));
+    b.classList.toggle('on', k === invPage); b.setAttribute('aria-pressed', String(k === invPage));
+    b.classList.toggle('pulse', k !== invPage && (k === 'lada' ? save.crates > 0 : k === 'fegyver' && anyBuy())); return b;
+  }));
+  if (had) $('invTabs').querySelector('.on').focus();
+}
+function setInvPage(p) {
+  invPage = p; document.querySelectorAll('#inv section').forEach(s => { s.hidden = s.dataset.p !== p; });
+  $('gunMsg').textContent = ''; drawInvTabs(); $('inv').scrollTop = 0; if (p === 'fegyver') setTimeout(craftTour, 300);
+}
+function openInv(page) {
+  setInvPage(INV_TABS[page] ? page : save.crates || !anyBuy() ? 'lada' : 'fegyver'); // from the pause and end screens: where there is something to do
+  gunTab = level(); const b = GUNS.slice(0, gunCount()).findIndex((g, j) => canBuy(j)); if (b > 0 && !tabGuns(gunTab).includes(b)) gunTab = gunLevel(b); // a gun you can build is always in sight
   $('won').textContent = ''; $('won').style.color = '';
   if (!$('strip').children.length) $('strip').replaceChildren(...Array.from({ length: 10 }, (_, i) => lootCard(LOOTS[level()][i % LOOTS[level()].length])));
   drawInv(); $('inv').hidden = false; $('invClose').focus();
 }
-function closeInv() { $('inv').hidden = true; badge(); $('btn').focus(); if (state !== 'paused') checkWin(); }
-$('invBtn').addEventListener('click', openInv);
+function closeInv() { $('gunPop').hidden = true; $('inv').hidden = true; badge(); backFocus(); if (state !== 'paused') checkWin(); }
+$('invBtn').addEventListener('click', () => openInv());
 $('invClose').addEventListener('click', closeInv);
 $('open').addEventListener('click', openCrate);
-$('odds').textContent = CRATE_EVERY + ' ölésenként jár egy láda. Esélyek: ' + RARITY.map((x, i) => x[0] + ' ' + LOOTS[1].filter(l => l.r === i).reduce((s, l) => s + l.p, 0) + '%').join(', ') + '.';
+$('open5').addEventListener('click', () => openAll(5));
+function openAll(max = Infinity) { // several crates (or all) at once, no spin: a summary of what came out, best rarity first
+  if (spinning || !save.crates) return;
+  const got = new Map(), p0 = save.parts || 0; let best = -1, n = 0, conv = false; // p0 before the loop, so the summary shows the parts won
+  while (save.crates > 0 && n < max) { const win = rollLoot(); save.crates--; cnt().crates++; n++; if (win.part && win.from !== undefined) conv = true; const text = takeLoot(win); best = Math.max(best, win.r); const k = got.get(text) || { r: win.r, n: 0 }; k.n++; got.set(text, k); }
+  store(); sfx('win', best); const gotParts = (save.parts || 0) - p0;
+  if (conv) setTimeout(partTip, 400);
+  const list = [...got].sort((a, b) => b[1].r - a[1].r || b[1].n - a[1].n).map(([t, k]) => k.n + '× ' + t);
+  $('won').textContent = n + ' láda: ' + list.join(', ') + (gotParts ? ' · +' + gotParts + ' alkatrész' : ''); $('won').style.color = rar(best)[1]; drawInv(); badge();
+}
+
+$('odds').textContent = CRATE_EVERY + ' ölésenként jár egy láda. Esélyek: ' + [GREY, ...RARITY].map((x, i) => x[0] + ' ' + +LOOTS[1].filter(l => l.r === i - 1).reduce((s, l) => s + l.p, 0).toFixed(2) + '%').join(', ') + '.';
 
 // ---------- Drawing ----------
 function blit(img, x, y, side) { // side -1: mirrored
@@ -2841,8 +3325,8 @@ function menuShoot(z) { // the hero in the background shoots a menu zombie: effe
   for (let i = 0; i < 12; i++) parts.push({ x: x + 13, y: y + 12, vx: z.side * (15 + Math.random() * 60), vy: -50 + Math.random() * 60, t: .5, floor: y + 29, c: '#a3242a' });
 }
 function menuStop() { // beside the menu buttons, never behind them or past the hero
-  const lo = playerX() + 40, hi = W * .36;
-  return Math.random() < .6 || lo >= hi ? W * (.62 + Math.random() * .2) : Math.min(hi, lo + Math.random() * W * .12);
+  const half = 235 / innerWidth, lo = playerX() + 40, hi = W * Math.min(.36, .48 - half), from = Math.max(.62, Math.min(.8, .5 + half));
+  return Math.random() < .6 || lo >= hi ? W * (from + Math.random() * (.84 - from)) : Math.min(hi, lo + Math.random() * W * .12);
 }
 function drawMenuLife() {
   if (state !== 'menu' || duel.on) { menuLast = 0; if (menuWalk.length) { menuWalk = []; menuAsh = []; } return; }
@@ -3035,19 +3519,13 @@ function render() {
 }
 // ---------- Menu tour: Luna shows what each main menu button is for; later only the buttons that just appeared ----------
 const TOUR = [
-  ['btn', '<b>START</b>: indul a játék. Gépeld be a zombik feletti szavakat, mielőtt elérnek!'],
-  ['lvlBtn', '<b>PÁLYA</b>: itt váltasz a már megnyitott pályák között.'],
-  ['endBtn', '<b>VÉGTELEN MÓD</b>: hullám hullám után, amíg bírod. A rekordod a ranglistára kerül.'],
-  ['pracBtn', '<b>GYAKORLÁS</b>: lassú zombik, nem halhatsz meg. Gyakorold a nehéz betűket vagy a saját szavaidat.'],
-  ['storyBtn', '<b>TÖRTÉNET</b>: újra megnézheted a már látott fejezeteket.'],
-  ['jatekBtn', '<b>JÁTÉKMÓDOK</b>: végtelen mód, gyakorlás, történet és párbaj.'],
-  ['profilBtn', '<b>PROFIL</b>: statisztika, teljesítmények és ranglista.'],
-  ['invBtn', '<b>FEGYVEREK</b>: ládanyitás, fegyverek, skinek és craft. Gyűjts ' + CRAFT + '-öt egy fegyverből, és végleg a tiéd.'],
-  ['mpBtn', '<b>PÁRBAJ</b>: játssz egy barátoddal szobakóddal. Minden 5. hibátlan szavad zombit küld neki.'],
-  ['statBtn', '<b>STATISZTIKA</b>: gépelési sebesség, pontosság és a legjobb eredményeid.'],
-  ['achBtn', '<b>TELJESÍTMÉNYEK</b>: kihívások, amikért ládát kapsz.'],
-  ['boardBtn', '<b>RANGLISTA</b>: a legjobb végtelen módos pontok. Itt adhatod meg a neved is.'],
-  ['setBtn', '<b>BEÁLLÍTÁSOK</b>: hang és teljes képernyő. Itt indíthatod újra ezt a bemutatót.']
+  ['m-play', '<b>JÁTÉK</b>: ezzel indulsz. Alatta látod, melyik pálya jön. Gépeld be a zombik feletti szavakat, mielőtt elérnek!'],
+  ['m-palyak', '<b>PÁLYÁK</b>: itt választasz helyszínt. A zárt pályáknál látod, mi nyitja ki őket.'],
+  ['m-modok', '<b>JÁTÉKMÓDOK</b>: végtelen mód, gyakorlás, játék egy baráttal és a történet.'],
+  ['m-felsz', '<b>FELSZERELÉS</b>: ládák, fegyverek, skinek, karakterek. Ha villog, van nyitatlan ládád, vagy összerakhatsz egy fegyvert.'],
+  ['m-ered', '<b>EREDMÉNYEIM</b>: mennyit fejlődtél, milyen kihívásokat teljesítettél, és hol állsz a ranglistán.'],
+  ['m-beall', '<b>BEÁLLÍTÁSOK</b>: hang, teljes képernyő, és hogy kellenek-e az ékezetek.'],
+  ['m-sugo', '<b>SÚGÓ</b>: hogyan játssz, melyik zombi mit tud. Innen engem is visszahívhatsz.']
 ];
 let tourSteps = [], tourI = 0, tourNew = false;
 const tourOn = () => !$('tour').hidden;
@@ -3055,8 +3533,8 @@ function tourCheck() {
   if (tourOn() || state !== 'menu' || $('overlay').hidden) return;
   if (['settings', 'inv', 'mp', 'prac', 'achs', 'stats', 'board'].some(id => $(id) && !$(id).hidden)) return; // a dialog is open
   const seen = save.tourSeen || [];
-  const steps = TOUR.filter(([id]) => !$(id).hidden && $(id).offsetParent && !seen.includes(id));
-  if (!steps.length && !seen.includes('invTip') && $('invBtn').classList.contains('pulse')) steps.push(['invBtn', '<b>FEGYVEREK</b> villog: van nyitatlan ládád vagy craftolható fegyvered. Nézd meg!', 'invTip']);
+  const steps = TOUR.filter(([id]) => $(id) && $(id).offsetParent && !seen.includes(id));
+  if (!steps.length && !seen.includes('invTip') && $('m-felsz') && $('m-felsz').classList.contains('pulse')) steps.push(['m-felsz', '<b>FELSZERELÉS</b> villog: van nyitatlan ládád, vagy elég alkatrészed egy új fegyverhez. Nézd meg!', 'invTip']);
   if (!steps.length) return;
   tourNew = !!save.tourSeen && !steps.some(s => s[2]); // first time: the whole tour; later: ÚJ! for each new button
   tourSteps = steps.sort((a, b) => $(a[0]).getBoundingClientRect().top - $(b[0]).getBoundingClientRect().top); tourI = 0;
@@ -3064,7 +3542,9 @@ function tourCheck() {
   $('tour').hidden = false; tourShow();
 }
 function tourShow() {
-  const [id, text] = tourSteps[tourI], r = $(id).getBoundingClientRect(), hole = $('tourHole').style, box = $('tourBox');
+  if (!tourSteps[tourI]) return; // closed before the short wait was over
+  const [id, text] = tourSteps[tourI]; $(id).scrollIntoView({ block: 'nearest' });
+  const r = $(id).getBoundingClientRect(), hole = $('tourHole').style, box = $('tourBox');
   hole.left = r.left - 6 + 'px'; hole.top = r.top - 6 + 'px'; hole.width = r.width + 6 + 'px'; hole.height = r.height + 6 + 'px';
   $('tourText').innerHTML = (tourNew ? '<b>ÚJ!</b> ' : '') + text;
   $('tourNext').textContent = tourI < tourSteps.length - 1 ? 'TOVÁBB' : 'KÉSZ';
@@ -3077,27 +3557,35 @@ function tourShow() {
 // Craft lesson: the first time a gun is ready to craft, Luna explains the button inside FEGYVEREK
 function craftTour() {
   const b = $('craftBtn');
-  if (!b || tourOn() || $('inv').hidden || (save.tourSeen || []).includes('craftTut')) return;
-  const fold = b.closest('details'); if (fold && !fold.open) fold.open = true; // the button may sit among the folded old guns
+  if (!b || tourOn() || $('inv').hidden || !$('gunPop').hidden || invPage !== 'fegyver' || (save.tourSeen || []).includes('craftTut')) return;
   b.scrollIntoView({ block: 'center' });
-  const row = b.closest('.gun'), from = row.querySelector('div').firstChild.textContent.split(' × ')[0], to = b.textContent.split('1× ')[1];
+  const to = b.dataset.to;
   tourSteps = [
-    ['craftBtn', '<b>CRAFT</b>: van ' + CRAFT + ' egyforma fegyvered: ' + from + '!', 'craftTut'],
-    ['craftBtn', 'Ezzel a gombbal az ' + CRAFT + ' darabot 1 erősebb fegyverre cseréled: <b>' + to + '</b>.', 'craftTut'],
-    ['craftBtn', 'Nem veszítesz semmit: a(z) ' + from + ' végleg a tiéd marad, a csere után is választhatod.', 'craftTut']
+    ['craftBtn', '<b>ALKATRÉSZ</b>: ebből rakod össze a következő fegyvert. A ládákból és a felesleges alapfegyverből jön.', 'craftTut'],
+    ['craftBtn', 'Most van elég alkatrészed: ezzel a gombbal összerakod a következő fegyvert, a(z) <b>' + to + '</b>-t.', 'craftTut'],
+    ['craftBtn', 'A régi fegyvereid végleg megmaradnak, bármikor választhatod őket.', 'craftTut']
   ];
   tourI = 0; tourNew = false;
   const c = $('tourCat').getContext('2d'); c.clearRect(0, 0, 18, 13); c.drawImage(CAT[0], 0, 0);
   $('tour').hidden = false; setTimeout(tourShow, 50);
 }
+// Parts lesson: the first time a crate gun comes as parts, Luna explains why (once, key partTip)
+function partTip() {
+  if (tourOn() || $('inv').hidden || invPage !== 'lada' || spinning || (save.tourSeen || []).includes('partTip')) return;
+  $('won').scrollIntoView({ block: 'center' });
+  tourSteps = [['won', 'Ezt a fegyvert <b>már megszerezted</b>, vagy <b>még zárva</b> van. Ilyenkor alkatrészt kapsz belőle, abból rakod össze a <b>▶ KÖVETKEZŐ</b> fegyvert. Egészben csak az <b>ÚJ!</b> jelű fegyver jöhet.', 'partTip']];
+  tourI = 0; tourNew = false;
+  const c = $('tourCat').getContext('2d'); c.clearRect(0, 0, 18, 13); c.drawImage(CAT[0], 0, 0);
+  $('tour').hidden = false; setTimeout(tourShow, 50);
+}
 function tourEnd() {
-  const craftTut = tourSteps.some(s => s[2] === 'craftTut');
+  const craftTut = tourSteps.some(s => s[2] === 'craftTut'), partT = tourSteps.some(s => s[2] === 'partTip');
   save.tourSeen = [...new Set([...(save.tourSeen || []), ...tourSteps.map(s => s[2] || s[0])])]; store(); // tips are kept by their own key
-  $('tour').hidden = true; tourSteps = []; (craftTut ? $('craftBtn') || $('btn') : $('btn')).focus();
+  $('tour').hidden = true; tourSteps = []; if (craftTut && $('craftBtn')) $('craftBtn').focus(); else if (partT) $('open').focus(); else { menuFrom = 'm-play'; backFocus(); }
 }
 function tourStep() { if (++tourI < tourSteps.length) tourShow(); else tourEnd(); }
 $('tourNext').addEventListener('click', tourStep);
-$('tourSkip').addEventListener('click', () => { if (!tourSteps.some(s => s[2] === 'craftTut')) tourSteps = [...tourSteps, ...TOUR.filter(([id]) => !$(id).hidden && $(id).offsetParent)]; tourEnd(); });
+$('tourSkip').addEventListener('click', () => { if (!tourSteps.some(s => s[2] === 'craftTut')) tourSteps = [...tourSteps, ...TOUR.filter(([id]) => $(id) && $(id).offsetParent)]; tourEnd(); });
 $('tour').addEventListener('click', e => { if (e.target === $('tour')) tourStep(); });
 addEventListener('keydown', e => { // while the tour is open, its keys only: the game must not start under it
   if (!tourOn()) return;
@@ -3105,7 +3593,6 @@ addEventListener('keydown', e => { // while the tour is open, its keys only: the
   if (e.key === 'Escape') $('tourSkip').click(); else if (['Enter', ' ', 'ArrowRight'].includes(e.key)) tourStep();
 }, true);
 addEventListener('resize', () => { if (tourOn()) tourShow(); });
-$('tourBtn').addEventListener('click', () => { closeSettings(); save.tourSeen = undefined; store(); setTimeout(tourCheck, 100); });
 
 let last = performance.now();
 function loop(now) {
@@ -3121,6 +3608,7 @@ function loop(now) {
   } catch (e) { console.error(e); }
 }
 addEventListener('resize', resize);
+if (window.ResizeObserver) new ResizeObserver(resize).observe($('stage')); // the HUD may grow by a row (the opponent in a duel)
 input.addEventListener('focus', () => setTimeout(resize, 50)); input.addEventListener('blur', () => setTimeout(resize, 50));
 if (window.visualViewport) { visualViewport.addEventListener('resize', resize); visualViewport.addEventListener('scroll', resize); }
 menu();
