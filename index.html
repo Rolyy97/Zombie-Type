@@ -246,7 +246,7 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
     <canvas id="game"></canvas>
     <div id="overlay">
       <canvas id="title"></canvas>
-      <p id="ver">v193</p>
+      <p id="ver">v196</p>
       <p id="msg"></p>
       <div id="card" hidden></div>
       <div id="nextGun" hidden></div>
@@ -527,7 +527,8 @@ const STAR_TEXT = [ // [star 2, star 3] for each gun; the rifles get theirs with
 ];
 const STAR_PUSH = 1.5, STAR_STREAK = [[4], [3], [3, 6], [2, 6, 12]], STAR_EXTRA = [n => +(n % 10 === 0), () => 0, n => +(n % 7 === 0), n => +(n % 4 === 0), n => n % 6 === 0 ? 2 : +(n % 3 === 0), n => n % 6 === 0 ? 2 : +(n % 2 === 0), n => +(n % 2 === 0), n => n % 4 === 0 ? 2 : 1, n => n % 2 === 0 ? 2 : 1];
 const starOf = i => full(i) || i === 0 ? Math.max(1, (save.stars && save.stars[i]) || 1) : 0; // 0: not built yet
-const star = () => starOf(save.gun); // of the gun in hand
+let starAs = null; // co-op host: the stars of the guest's gun while a shot of the guest is played
+const star = () => starAs ?? starOf(save.gun); // of the gun in hand
 const pushOf = (i, boss) => (boss ? BOSS_PUSH[i] * (star() > 1 ? STAR_PUSH : 1) : i === 0 ? star() > 1 ? .012 : 0 : PUSH[i] * (star() > 1 && i < SMGS ? STAR_PUSH : 1)) * (lasting(3) ? 1.1 : 1); // Desert Eagle at 3 stars: +10% with any gun
 // Collection: every built gun gives points for good, and a level's full set one more grenade on that level; not in duels and practice
 const GUN_BONUS = .02, SETS = [null, [0, 4], [5, 8], [9, 12], [13, 16]];
@@ -645,10 +646,12 @@ if (DUALTEST) { // LVL 1: points goal reached, Dual Beretta 4/5, Desert Eagle 5/
 if (CRATETEST) { // LVL 2: LVL 1 won, Revolver..Dual Beretta and Nova owned, 300 crates, no parts yet, menu tips seen
   Object.assign(save, { level: 2, won: true, storySeen: true, story2Seen: true, ranOnce: true, points: GOAL_POINTS, guns: GUNS.map((g, i) => i <= 5 ? CRAFT : 0), perm: [0, 1, 2, 3, 4, 5], gun: 5, crates: 300, parts: 0, partsFix: 1, seen: ['goal', 'runs', 'grenade', 'runner', 'fat', 'tongue', 'tank', 'kidobo', 'sides', 'armor', 'screamer'], tourSeen: ['m-play', 'm-palyak', 'm-modok', 'm-felsz', 'm-ered', 'm-beall', 'm-sugo', 'btn', 'lvlBtn', 'endBtn', 'pracBtn', 'storyBtn', 'invBtn', 'mpBtn', 'statBtn', 'achBtn', 'boardBtn', 'setBtn', 'invTip', 'goalTip', 'craftTut', 'jatekBtn', 'profilBtn'] });
 }
-function store() { settleParts(); save.guns.forEach((n, i) => { if (n >= CRAFT && !save.perm.includes(i)) save.perm.push(i); }); try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+let storeHold = false; // while the guest's gun is swapped in, nothing is saved
+function store() { if (storeHold) return; settleParts(); save.guns.forEach((n, i) => { if (n >= CRAFT && !save.perm.includes(i)) save.perm.push(i); }); try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 const unlocked = () => save.won || TEST; // LVL 2 and its weapons
 const full = i => save.perm.includes(i) || save.guns[i] >= CRAFT; // the strongest gun counts only at 5/5
 const unlocked3 = () => (save.won2 && full(8)) || TEST3; // LVL 3 and the SMGs: the boss of LVL 2 and its strongest gun, the XM1014
+const l3Done = () => save.won3 && full(12); // LVL 3 is complete: its boss and its strongest gun, the P90; only then comes chapter 4
 const LVL4_SOON = true; // LVL 4 is not released yet: locked with HAMAROSAN for everyone; ?lvl4 and ?minden still open it on localhost
 const unlocked4 = () => (!LVL4_SOON && save.won3 && full(12)) || TEST4 || (LVL4_SOON && ALL); // LVL 4 and the rifles: the boss of LVL 3 and its strongest gun, the P90
 const level = () => duel.on ? duel.lvl : save.level === 4 && unlocked4() ? 4 : save.level >= 3 && unlocked3() ? 3 : save.level >= 2 && unlocked() ? 2 : 1;
@@ -726,6 +729,7 @@ function buyGun(j) { // the missing pieces of gun j for parts: it becomes 5/5, y
   if (!canBuy(j)) return false;
   save.parts -= buyCost(j); save.guns[j] = CRAFT; store(); return true;
 }
+if (save.story4Seen && !l3Done()) { save.story4Seen = false; store(); } // chapter 4 used to play right after the boss, without the P90: it will play again at the right time
 if (!save.partsFix) { save.parts = 0; save.partsFix = 1; store(); } // once: parts given at the old basic-gun price (50) are taken back
 settleParts(); // old saves: spare pieces become parts right away
 grantMasters(); // a master set finished before: its skin
@@ -1295,20 +1299,20 @@ function explode() {
   for (let i = 0; i < 36; i++) parts.push({ x: x1, y: y1, vx: -110 + Math.random() * 220, vy: -140 + Math.random() * 110, t: .4 + Math.random() * .5, floor: y1 + 9, c: ['#ffb020', '#ff5a20', '#fff3a0', '#3a3a3a'][i % 4] });
   blasting = true;
   const near = zombies.filter(o => o === z || (o.side === z.side && Math.abs(o.d - z.d) < BLAST * (lasting(6) ? 1.6 : 1.3))).sort((a, b) => Math.abs(a.d - z.d) - Math.abs(b.d - z.d)).slice(0, lasting(6) ? 4 : 3); // at most 3 (4 with the Sawed-Off bonus), the closest ones
-  for (const o of near) if (zombies.includes(o)) { if (lastShield(o)) { o.broken = true; o.lockT = 0; parts.push({ x: x1 - 20, y: y1 - 40, vx: 0, vy: -10, t: 1.5, text: 'PAJZS LEROBBANT!', c: '#ffb020' }); continue; } if (isBoss(o)) { if (!shielded(o)) kill(o, true); } else { o.hp = 1; kill(o, true); } }
+  for (const o of near) if (zombies.includes(o)) { if (lastShield(o)) { o.broken = true; o.lockT = 0; parts.push({ x: x1 - 20, y: y1 - 40, vx: 0, vy: -10, t: 1.5, text: 'PAJZS LEROBBANT!', c: '#ffb020' }); continue; } if (isBoss(o)) { if (!shielded(o)) kill(o, true); } else { if (!duel.coop) o.hp = 1; kill(o, true); } }
   blasting = false; lostWord(); hud();
 }
 function callLuna(remote) { // remote: the co-op guest called her, the host only plays it
   if (!remote) { unlock('cat'); lunaUsed = true; clearInput(); }
   if (duel.coop && !isHost) { send({ t: 'luna' }); sfx('meow'); return; }
-  luna = { x: 2, t: 0 }; sfx('meow');
+  luna = { x: 2, t: 0, guest: !!remote }; sfx('meow');
   for (const [at, dx] of [[0, 0], [.6, 6]]) parts.push({ x: 8 + dx, y: groundY - 22 - dx, vx: 0, vy: -12, t: 1 + at, text: 'MIAU!', c: '#fff' });
 }
 function scratch(z) { // Luna's claws: a boss loses one word, everything else dies
   const [x, y] = zPos(z); z.scratched = true; sfx('scratch');
   for (let i = 0; i < 3; i++) parts.push({ x: x + 6 + i * 4, y: y + 6, vx: 30, vy: 60, t: .25, floor: y + 29, c: '#ffffff' });
-  if (!isBoss(z)) z.hp = 1;
-  kill(z, true); shot = null;
+  if (!isBoss(z) && !duel.coop) z.hp = 1;
+  remoteKill = !!(luna && luna.guest); try { kill(z, true); } finally { remoteKill = false; } shot = null; // co-op: she counts as the word of the player who called her
 }
 const ZFLASH =makeSprite(24, 31, drawZombie('', '', '', 0), '#ffffff');
 
@@ -1666,12 +1670,12 @@ function startWave() {
   if (round > WAVES.length && !endless) { // boss
     bossCame = true; spawn(['', 'kidobo', 'boss', 'doctor', 'director'][level()]); saleT = 4; cartT = 6; shutT = SHUTTER_EVERY;
     if (level() === 2) for (const [type, side] of BOSS2_ESCORT) spawn(type, undefined, side); // the Metrókirály arrives with 2 screamers (one from each side) and 2 plain zombies
-    parts.push({ x: W / 2 - 10, y: 30, vx: 0, vy: 0, t: 2, text: 'BOSS!', c: '#ff5a4d' });
+    parts.push({ x: W / 2 - 10, y: 30, vx: 0, vy: 0, t: 2, text: 'BOSS!', c: '#ff5a4d' }); tellText('BOSS!', '#ff5a4d', -10, 30, 2);
     if (level() === 1 && !practice && !save.seen.includes('kidobo')) introduce(KIDOBO_TUT); // once: who the first boss is
     return;
   }
   [waveLeft, spLeft] = waveSize(round - 1);
-  parts.push({ x: W / 2 - 18, y: 30, vx: 0, vy: 0, t: 1.8, text: round + '. HULLÁM' });
+  parts.push({ x: W / 2 - 18, y: 30, vx: 0, vy: 0, t: 1.8, text: round + '. HULLÁM' }); tellText(round + '. HULLÁM', '', -18, 30, 1.8);
   if (round === petWave) spawnCage();
   let next = null;
   if (practice) return; // no cards: the special zombies do not come here, and the infection is off
@@ -1689,8 +1693,8 @@ function endWave() {
   if (!duel.on) { oldBg = bg; walkT = WALK_TIME; [, pickScene, pickMetro, pickHospital, pickMall][level()](round); } // a new place after every wave, scrolled in
   petUsed = false;
   if (dogOn() && Math.random() < .25) { save.crates++; gotCrates++; store(); sfx('bark'); parts.push({ x: playerX(), y: groundY - 52, vx: 0, vy: -8, t: 2, text: 'NULDI HOZOTT EGY LÁDÁT!', c: '#e8c890' }); }
-  if (life < 100) { life = Math.min(100, life + WAVE_HEAL); parts.push({ x: W / 2 - 18, y: 44, vx: 0, vy: 0, t: 2, text: '+' + WAVE_HEAL + ' ÉLET', c: '#5fd04a' }); }
-  parts.push({ x: W / 2 - 30, y: 30, vx: 0, vy: 0, t: 2, text: 'HULLÁM TELJESÍTVE', c: '#5fd04a' });
+  if (life < 100) { life = Math.min(100, life + WAVE_HEAL); parts.push({ x: W / 2 - 18, y: 44, vx: 0, vy: 0, t: 2, text: '+' + WAVE_HEAL + ' ÉLET', c: '#5fd04a' }); tellText('+' + WAVE_HEAL + ' ÉLET', '#5fd04a', -18, 44, 2); }
+  parts.push({ x: W / 2 - 30, y: 30, vx: 0, vy: 0, t: 2, text: 'HULLÁM TELJESÍTVE', c: '#5fd04a' }); tellText('HULLÁM TELJESÍTVE', '#5fd04a', -30, 30, 2);
 }
 function spawn(type = '', at, side) { // side: force -1 (left) or 1 (right) on LVL 2
   const lanes = [0, 1, 2].sort(() => Math.random() - .5);
@@ -1703,7 +1707,7 @@ function spawn(type = '', at, side) { // side: force -1 (left) or 1 (right) on L
   let d = at ?? 1;
   if (at === undefined && level() === 3 && !isBoss({ type }) && zombies.length && Math.random() < DOOR_CHANCE) { // bursts out of a ward door
     const i = !type && Math.random() < NEAR_DOOR ? 0 : 1; d = DOORS[i]; // the nearer door: plain zombies only, and less often
-    doorOpen[i] = .7; sfx('door');
+    doorOpen[i] = .7; sfx('door'); tell('o', i);
     const x = doorX(d);
     for (let k = 0; k < 14; k++) parts.push({ x: x + 9, y: groundY - 30 + Math.random() * 20, vx: -40 + Math.random() * 80, vy: -40 + Math.random() * 30, t: .5, floor: groundY + 2, c: k % 2 ? '#6d7f77' : '#3e4c47' });
   }
@@ -1776,7 +1780,36 @@ function zPos(z) { // left top corner of the zombie sprite
   return [Math.round(z.side < 0 ? mirror - z.d * (mirror + 1) : near + z.d * (W - 23 - near)), groundY - 29 + (z.lane - 1) * 5];
 }
 let remoteKill = false; // co-op host: a kill the guest typed, so the host's own hero does not fire
-function coopKill(z) { remoteKill = true; try { kill(z); } finally { remoteKill = false; } }
+let netEv = []; // co-op host: what happened since the last message, so the guest sees it too
+const tell = (...e) => { if (duel.coop && isHost) netEv.push(e); };
+const tellText = (text, c, dx, y, t) => tell('t', text, c, dx, y, t); // dx: from the middle of the screen
+function asGuest(m, fn) { // co-op host: runs fn with the guest's gun, streak and shot number, then gives back the host's own
+  const own = [save.gun, streak, shots, ammo, shootT, shot, face], int = (v, max) => Math.max(0, Math.min(max, v | 0));
+  if (m.gun !== undefined) { save.gun = int(m.gun, GUNS.length - 1); starAs = int(m.star, 3); streak = int(m.streak, 9999); shots = int(m.shots, 99999); }
+  remoteKill = storeHold = true;
+  try { fn(); } finally { [save.gun, streak, shots, ammo, shootT, shot, face] = own; starAs = null; remoteKill = storeHold = false; store(); }
+  lostWord(); hud(); // the host may have been typing the word that is gone now: not a typo
+}
+const myShot = () => ({ gun: save.gun, star: star(), streak, shots });
+// co-op guest: killSeq numbers its messages, the host sends back the last one it has handled; until then the old state of that zombie is not shown again
+let killSeq = 0, killAck = 0, fuseSeq = 0, coWait = 0; // coWait: seconds since the last message of the host, 99+: the host paused
+const gone = new Map(); // id of a zombie the guest killed: { n, z }
+let mateAway = 0, mateT = 0, hiT = 0; // co-op host: 1 the guest has not started yet, 2 the guest paused; seconds since its last sign of life
+const coopWaits = () => duel.coop && !duel.over && (isHost ? mateAway > 0 || mateT > 2.5 : coWait > 1.5); // the other player paused or its connection hangs: both games stand still
+// Co-op rule: a zombie takes a hit only when both players have typed its word. z.got: 1 = the host has typed it, 2 = the guest
+const myBit = () => isHost ? 1 : 2, shotBit = () => isHost && !remoteKill ? 1 : 2;
+const mineDone = z => duel.coop && !!((z.got || 0) & myBit()), mateDone = z => duel.coop && !!((z.got || 0) & (3 - myBit()));
+const canMark = o => !duel.coop || !((o.got || 0) & shotBit()); // an extra hit of a gun goes to a zombie the shooter has not typed yet
+function credit(type, gain, x, y) { // what a kill pays into the save; in co-op both players get it
+  if (practice) return;
+  save.points += gain; save.total++; save.killFrac = (save.killFrac || 0) + (lasting(2) ? 1.05 : 1); if (save.killFrac >= KILLS_PER_PART) { save.killFrac -= KILLS_PER_PART; save.parts = (save.parts || 0) + 1; killParts++; } // every KILLS_PER_PART zombies give 1 weapon part (was: the basic gun of the level, 3 spare pieces = 1 part); practice gives nothing
+  let crate = false; save.crateKills = (save.crateKills ?? (save.total - 1) % CRATE_EVERY) + 1; if (save.crateKills >= (lasting(7) ? 45 : CRATE_EVERY)) { save.crateKills = 0; crate = true; } // MAG-7 at 3 stars: a crate every 45 kills
+  if (crate || type === 'tank') { save.crates++; gotCrates++; parts.push({ x: x - 4, y: y - 16, vx: 0, vy: -10, t: 1.6, text: '+1 LÁDA' }); }
+}
+function fallDown(z, x, y) { // co-op guest: a zombie dies on the screen
+  sfx('die', z.type);
+  if (z.type === 'fat') burst(x, y); else corpses.push({ x, y, z, t: 0 });
+}
 function gunExtras(z, long, x, y) { // what the gun does to the others when a typed word hits z; never to the boss, he takes typed words only
   const others = () => zombies.filter(o => o !== z && !isBoss(o) && o.side === z.side).sort((a, b) => a.d - b.d); // only the side the shot went (LVL 2)
   const push = pushOf(save.gun, isBoss(z)), both = save.gun === 6 && star() > 2; // the Sawed-Off with 3 stars pushes the other side a little too
@@ -1784,21 +1817,16 @@ function gunExtras(z, long, x, y) { // what the gun does to the others when a ty
   if (lasting(8) && lastWord.length >= 8) { const b = others().find(o => o.d > z.d); if (b) b.d = Math.min(1, b.d + .1); } // XM1014 at 3 stars: an 8+ letter word shoves the next one behind
   if (isBoss(z) && zombies.includes(z)) return; // hit, not killed: his helpers are only thrown back
   if (streakBonus(save.gun)) parts.push({ x: playerX(), y: groundY - 44, vx: 0, vy: -12, t: .8, text: 'SOROZAT ' + streak, c: '#5ab4ff' });
-  for (let n = extraKills(save.gun, shots); n > 0; n--) { const near = others()[0]; if (near) kill(near, true); }
+  for (let n = extraKills(save.gun, shots); n > 0; n--) { const near = others().find(canMark); if (near) kill(near, true); }
   if (save.gun >= RIFLES && long) { // the rifles shoot through the ones lined up behind
-    const behind = others().filter(o => o.d > z.d).slice(0, [1, 2, 2, 3][save.gun - RIFLES]);
+    const behind = others().filter(o => o.d > z.d && canMark(o)).slice(0, [1, 2, 2, 3][save.gun - RIFLES]);
     if (behind.length) parts.push({ x: x + 10, y: y - 14, vx: 0, vy: -10, t: .9, text: 'ÁTLÖVÉS!', c: '#ffb020' });
-    for (const o of behind) if (zombies.includes(o)) { if (save.gun >= 15 && o.type === 'police') o.hp = 1; kill(o, true); }
+    for (const o of behind) if (zombies.includes(o)) { if (save.gun >= 15 && o.type === 'police' && !duel.coop) o.hp = 1; kill(o, true); }
   }
 }
 function kill(z, second) {
-  if (duel.coop && !isHost) { // co-op guest: the host owns the zombies, so only tell it and show the shot
-    if (second) return;
-    send({ t: 'kill', id: z.id, side: z.side }); const [x, y] = zPos(z); zombies.splice(zombies.indexOf(z), 1);
-    shootT = .16; shot = { x: x + 10, y: y + 13, t: .09 }; sfx('shot', save.gun); sfx('hit'); face = z.side;
-    for (let i = 0; i < 12; i++) parts.push({ x: x + 13, y: y + 12, vx: z.side * (15 + Math.random() * 60), vy: -50 + Math.random() * 60, t: .5, floor: y + 29, c: '#a3242a' });
-    return;
-  }
+  if (second && duel.coop && !isHost) return; // only the host knows what else a shot hits
+  const own = !second && !remoteKill; // typed on this computer
   if (!second && !practice && !duel.on) { // deeds for the achievements
     if (z.word.length >= 12 && feat.clean) unlock('long');
     if (!loose() && ACCENT.test(z.word) && ++feat.accent >= 50) unlock('accent');
@@ -1806,23 +1834,43 @@ function kill(z, second) {
     if (z.hp <= 1) { const c = cnt(); if (!c.types.includes(z.type)) c.types.push(z.type); if (z.type === 'tank') c.tank++; if (z.type === 'boss' && !run.bad && grenades >= startGrenades()) unlock('king'); }
     feat.clean = true;
   }
-  if (!second && duel.coop && !remoteKill) send({ t: 'pshot', side: z.side }); // the other player sees you fire
-  if (!second) { face = z.side; streak++; if (duel.on && !duel.coop && streak % 5 === 0) sendZombie(streak % 10 === 0); }
-  if (!second && lasting(12) && level() === 3 && streak % 15 === 0 && infect > 0) { infect = Math.max(0, infect - INFECT_HIT); parts.push({ x: playerX() + 30, y: groundY - 72, vx: 0, vy: -8, t: 1.1, text: 'FERTŐZÉS CSÖKKENT', c: '#7dff5a' }); } // the P90 at 3 stars
-  if (!second && (streak + streakEx()) % COMBO_EVERY === 0 && combo() > 1 && streak + streakEx() <= COMBO_EVERY * (COMBO_MAX - 1)) { // the multiplier went up
+  if (duel.coop && isHost) z.got = (z.got || 0) | shotBit();
+  if (own && duel.coop && isHost) send({ t: 'pshot', side: z.side, gun: save.gun }); // the other player sees you fire
+  if (own) { face = z.side; streak++; if (duel.on && !duel.coop && streak % 5 === 0) sendZombie(streak % 10 === 0); }
+  if (own && lasting(12) && level() === 3 && streak % 15 === 0 && infect > 0) { infect = Math.max(0, infect - INFECT_HIT); parts.push({ x: playerX() + 30, y: groundY - 72, vx: 0, vy: -8, t: 1.1, text: 'FERTŐZÉS CSÖKKENT', c: '#7dff5a' }); } // the P90 at 3 stars
+  if (own && (streak + streakEx()) % COMBO_EVERY === 0 && combo() > 1 && streak + streakEx() <= COMBO_EVERY * (COMBO_MAX - 1)) { // the multiplier went up
     parts.push({ x: playerX() + 30, y: groundY - 60, vx: 0, vy: -8, t: 1.3, text: 'KOMBÓ x' + combo() + '!', c: '#ff8a2a' }); sfx('win', Math.min(4, combo() - 1));
   }
-  if (!second && level() === 4) ammo = Math.max(0, ammo - 1); // every shot uses a round
-  if (!second && level() === 4 && ammo === 0) sfx('dry'); // the magazine just ran dry: an empty click warns at once
-  if (!second && dogOn() && streak % 10 === 0) dogBite();
+  if (own && level() === 4) ammo = Math.max(0, ammo - 1); // every shot uses a round
+  if (own && level() === 4 && ammo === 0) sfx('dry'); // the magazine just ran dry: an empty click warns at once
+  if (own && dogOn() && streak % 10 === 0) dogBite();
+  if (duel.coop && !isHost) { // co-op guest: the host owns the zombies, so only tell it and show the shot
+    send({ t: 'kill', id: z.id, side: z.side, w: z.word, n: ++killSeq, ...myShot() }); shots++; const [x, y] = zPos(z), both = mateDone(z);
+    shootT = .16; shot = { x: x + 10, y: y + 13, t: .09 }; sfx('shot', save.gun); z.got = (z.got || 0) | 2; z.mine = killSeq;
+    if (both) { // the host has typed it already: this was the second half
+      sfx('hit');
+      for (let i = 0; i < 12; i++) parts.push({ x: x + 13, y: y + 12, vx: z.side * (15 + Math.random() * 60), vy: -50 + Math.random() * 60, t: .5, floor: y + 29, c: '#a3242a' });
+      if (z.hp > 1) { z.wait = killSeq; z.word = '…'; } // a big one stays: its next word comes from the host
+      else { zombies.splice(zombies.indexOf(z), 1); gone.set(z.id, { n: killSeq, z }); fallDown(z, x, y); }
+    }
+    hud(); return;
+  }
+  if (duel.coop && z.got !== 3) { // only one of the two has typed it: the shot is fired and the gun does its extras, but this zombie waits for the other player
+    if (!second) {
+      const [x, y] = zPos(z); lastWord = z.word; shootT = .16; shot = { x: x + 10, y: y + 13, t: .09 }; shots++; sfx('shot', save.gun);
+      if (z.type !== 'boss') gunExtras(z, z.word.length >= PIERCE_LEN, x, y);
+    }
+    hud(); return;
+  }
   const long = z.word.length >= PIERCE_LEN, [x, y] = zPos(z), plain = z.word.length * 10 * (save.gun >= 1 ? save.gun === 1 && star() > 2 ? 1.4 : 1.2 : 1) * (z.type ? 2 : 1) * (1 + heat() * .2) * combo() * (save.gun === 16 && long ? 2 : 1), gain = Math.round(plain * pointBonus()), t = typeOf(z);
   bonusScore += gain - Math.round(plain);
   if (z.hp > 1) { // the tank needs several words
-    z.hp--; lastWord = z.word; z.word = z.type === 'boss' ? BOSS_SAYS[t.hp - z.hp] : pickWord(t); if (z.type !== 'boss') z.d = Math.min(1, z.d + (second ? .08 : HIT_PUSH[save.gun] * (lasting(3) ? 1.1 : 1))); // the Metrókirály is not pushed back
+    z.hp--; z.got = 0; lastWord = z.word; z.word = z.type === 'boss' ? BOSS_SAYS[t.hp - z.hp] : pickWord(t); if (z.type !== 'boss') z.d = Math.min(1, z.d + (second ? .08 : HIT_PUSH[save.gun] * (lasting(3) ? 1.1 : 1))); // the Metrókirály is not pushed back
+    tell('h', z.id, gain);
     if (z.type === 'armor') { const [ax, ay] = zPos(z); for (let k = 0; k < 10; k++) parts.push({ x: ax + 14, y: ay + 14, vx: z.side * (20 + Math.random() * 60), vy: -60 + Math.random() * 50, t: .6, floor: ay + 29, c: k % 3 ? '#97a1af' : '#c3ccd8' }); } // the vest bursts: grey shards fly off
     if (z.type === 'boss') { // roars and calls 3 guards and 1 special: his shield is back; every 2nd hit a train rushes through and hides the words
       sfx('call', 'boss', .7 * z.side); for (let k = 0; k < 3; k++) spawn(''); spawn(Math.random() < .5 ? 'armor' : 'screamer');
-      if ((t.hp - z.hp) % 2 === 0) { trainT = TRAIN_TIME; sfx('step'); parts.push({ x: W / 2 - 40, y: 30, vx: 0, vy: 0, t: 1.4, text: 'SZERELVÉNY ÉRKEZIK!', c: '#ffd34d' }); }
+      if ((t.hp - z.hp) % 2 === 0) { trainT = TRAIN_TIME; sfx('step'); parts.push({ x: W / 2 - 40, y: 30, vx: 0, vy: 0, t: 1.4, text: 'SZERELVÉNY ÉRKEZIK!', c: '#ffd34d' }); tellText('SZERELVÉNY ÉRKEZIK!', '#ffd34d', -40, 30, 1.4); }
     }
     if (z.type === 'kidobo') { // roars when hit, and his new word cannot be typed for a moment; on his last life only a grenade breaks the shield
       sfx('call', 'kidobo', .7 * z.side); z.lockT = KIDOBO_LOCK;
@@ -1838,10 +1886,8 @@ function kill(z, second) {
   }
   zombies.splice(zombies.indexOf(z), 1);
   kills++; score += gain; lastWord = z.word;
-  if (!practice) { save.points += gain; save.total++; save.killFrac = (save.killFrac || 0) + (lasting(2) ? 1.05 : 1); if (save.killFrac >= KILLS_PER_PART) { save.killFrac -= KILLS_PER_PART; save.parts = (save.parts || 0) + 1; killParts++; } } // every KILLS_PER_PART zombies give 1 weapon part (was: the basic gun of the level, 3 spare pieces = 1 part); practice gives nothing
+  tell('d', z.id, gain); credit(z.type, gain, x, y);
   if (isBoss(z)) { bossDead = true; if (!practice && !duel.on && !endless) { save.bossWon = save.bossWon || []; save.bossWon[level()] = 1; } if (z.type !== 'kidobo' && !duel.on) { save.crates += 3; gotCrates += 3; } if (!practice && !duel.on) { const bp = Math.round(BOSS_PARTS[level()] * (lasting(2) ? 1.05 : 1)); save.parts = (save.parts || 0) + bp; parts.push({ x: x - 10, y: y - 28, vx: 0, vy: -10, t: 2.5, text: '+' + bp + ' ALKATRÉSZ', c: '#ffd34d' }); } } // every boss drops weapon parts (BOSS_PARTS), the bosses after the Kidobó also 3 crates
-  let crate = false; if (!practice) { save.crateKills = (save.crateKills ?? (save.total - 1) % CRATE_EVERY) + 1; if (save.crateKills >= (lasting(7) ? 45 : CRATE_EVERY)) { save.crateKills = 0; crate = true; } } // MAG-7 at 3 stars: a crate every 45 kills
-  if (!practice && (crate || z.type === 'tank')) { save.crates++; gotCrates++; parts.push({ x: x - 4, y: y - 16, vx: 0, vy: -10, t: 1.6, text: '+1 LÁDA' }); }
   store();
   danger = 0; if (!blasting) { shootT = .16; shot = { x: x + 10, y: y + 13, t: .09, also: second ? shot : null }; } // a grenade kills without a shot
   if (!second) sfx('shot', save.gun);
@@ -1874,9 +1920,10 @@ function blackout() {
   fuse = { fuse: true, word: free[Math.floor(Math.random() * free.length)] || FUSES[0] }; fuseT = DARK_MAX; sfx('dark');
 }
 function lightsOn(typed) {
+  if (duel.coop && !isHost) { send({ t: 'fuse', w: fuse.word, n: ++killSeq }); fuseSeq = killSeq; fuse = null; sfx('zap'); return; } // co-op guest: the host turns the lights on
   fuse = null; darkT = DARK_EVERY + Math.random() * 10;
   if (typed && !practice) {
-    stun = STUN_TIME; danger = 0; score += 100; save.points += 100; store(); sfx('zap');
+    stun = STUN_TIME; danger = 0; score += 100; save.points += 100; store(); sfx('zap'); tell('s', 100);
     if (++feat.lights >= 3) unlock('lights');
     parts.push({ x: W / 2 - 8, y: groundY - 50, vx: 0, vy: -10, t: 1, text: '+100' }); hud();
   } else if (!typed) lostWord();
@@ -1894,17 +1941,28 @@ function hud() {
   $('oppWrap').hidden = !duel.on || !opp; if (duel.on && opp) $('opp').textContent = Math.round(opp.hp * 100) + '% H' + (opp.wave > WAVES.length ? 'B' : opp.wave) + ' ' + opp.score;
   $('infWrap').hidden = level() !== 3; $('inf').style.width = infect * 100 + '%';
 }
+function sendCo() { // co-op host: everything the guest has to show
+  const r3 = v => Math.round(v * 1000) / 1000;
+  send({ t: 'co', life, round, score, kills, ack: killAck, ev: netEv, dg: r3(danger), fu: fuse ? fuse.word : '', st: r3(stun), sl: r3(slime), tr: r3(trainT), sh: r3(shutterT), lu: luna ? [r3(luna.x / W), r3(luna.t)] : 0, z: zombies.map(z => [z.id, z.type, z.hp, r3(z.d), z.lane, z.side, z.word, z.skin, r3(z.grab), z.broken ? 1 : 0, r3(z.lockT || 0), r3(z.scream || 0), z.got || 0]) });
+  netEv = [];
+}
 function update(dt) {
   time += dt; if (state === 'play') run.time += dt; if (infect > 0) feat.infected = true;
   graceT = Math.max(0, graceT - dt);
   if (duel.coop && !isHost) { // co-op guest: zombies, life and waves come from the host; the infection and the grenade are its own
+    if ((hiT -= dt) <= 0) { hiT = .5; send({ t: 'hi' }); } // a sign of life for the host
+    coWait += dt; if (coopWaits()) { if (matchLen) clearInput(); hud(); return; } // the host paused or its connection hangs: everything waits
+    for (const z of zombies) z.d = Math.abs(z.nd - z.d) < .002 ? z.nd : z.d + (z.nd - z.d) * Math.min(1, dt * 12); // glide between two messages
+    stun = Math.max(0, stun - dt); slime = Math.max(0, slime - dt); trainT = Math.max(0, trainT - dt); shutterT = Math.max(0, shutterT - dt);
+    if (luna && (luna.t += dt) > 1.3) luna.x += dt * 70;
     if (pickup) { if ((pickup.t -= dt) <= 0) { cureT = 6; pickup = null; } }
     else if (level() === 3 && infect >= CURE_FROM && (cureT -= dt) <= 0) spawnCure();
     shake = Math.max(0, shake - dt);
-    if (bomb && (bomb.t += dt) >= bomb.dur) { send({ t: 'gren', id: bomb.z.id }); burst(bomb.x1 - 12, bomb.y1 - 20); sfx('boom'); shake = .35; bomb = null; }
+    if (bomb && (bomb.t += dt) >= bomb.dur) { send({ t: 'gren', id: bomb.z.id, d: bomb.z.nd ?? bomb.z.d, side: bomb.z.side, ...myShot() }); burst(bomb.x1 - 12, bomb.y1 - 20); sfx('boom'); shake = .35; bomb = null; }
     lostWord(); hud(); return;
   }
-  if (duel.coop && (netT -= dt) <= 0) { netT = .1; send({ t: 'co', life, round, score, z: zombies.map(z => [z.id, z.type, z.hp, Math.round(z.d * 1000) / 1000, z.lane, z.side, z.word, z.skin, z.grab, z.broken ? 1 : 0, z.lockT || 0]) }); }
+  if (duel.coop) { mateT += dt; if (coopWaits()) { if (matchLen) clearInput(); hud(); return; } }
+  if (duel.coop && (netT -= dt) <= 0) { netT = .1; sendCo(); }
   else if (duel.on && !duel.coop && (netT -= dt) <= 0) { netT = .4; send({ t: 'state', hp: life / 100 * (1 - infect), wave: round, score }); }
   const walk = Math.max(LEVEL.walkTimeMin, LEVEL.walkTime - (Math.min(round, WAVES.length) - 1) / (WAVES.length - 1) * (LEVEL.walkTime - LEVEL.walkTimeMin)) / (1 + Math.min(.25, heat() * .05)) / endlessSpeed(); // heat and the endless mode: faster
   stun = Math.max(0, stun - dt);
@@ -1936,7 +1994,7 @@ function update(dt) {
       }
     }
     if (z.type === 'mutant' && !z.mutated && z.d < MUTATE_AT) { // changes its word once
-      z.mutated = true; const old = z.word; z.word = pickWord(t); lastWord = old; sfx('mutate');
+      z.mutated = true; z.got = 0; const old = z.was = z.word; z.word = pickWord(t); lastWord = old; sfx('mutate');
       const [x, y] = zPos(z);
       for (let i = 0; i < 12; i++) parts.push({ x: x + 12, y: y + 10, vx: -50 + Math.random() * 100, vy: -60 + Math.random() * 40, t: .5, floor: y + 29, c: '#c27fd0' });
       lostWord();
@@ -1944,7 +2002,7 @@ function update(dt) {
     if (z.lockT > 0 && (z.lockT -= dt) <= 0) lostWord(); // the Kidobó's word unlocks
     if (z.held > 0) { z.held -= dt; continue; } // Nuldi holds it by the leg
     if (z.type === 'director') { // sales on the speakers, trolleys, and the shutter when he is close
-      if ((saleT -= dt) <= 0) { saleT = SALE_EVERY; sfx('sale'); parts.push({ x: W / 2 - 30, y: 26, vx: 0, vy: 0, t: 1.8, text: 'AKCIÓ! -30%', c: '#ffb020' }); for (let k = 0; k < 3 && zombies.filter(o => o.type === 'cat').length < 3; k++) spawn('cat'); }
+      if ((saleT -= dt) <= 0) { saleT = SALE_EVERY; sfx('sale'); parts.push({ x: W / 2 - 30, y: 26, vx: 0, vy: 0, t: 1.8, text: 'AKCIÓ! -30%', c: '#ffb020' }); tellText('AKCIÓ! -30%', '#ffb020', -30, 26, 1.8); for (let k = 0; k < 3 && zombies.filter(o => o.type === 'cat').length < 3; k++) spawn('cat'); }
       if ((cartT -= dt) <= 0) { cartT = CART_EVERY; if (!zombies.some(o => o.type === 'cart')) spawn('cart'); }
       if (z.d < .45 && (shutT -= dt) <= 0) { shutT = SHUTTER_EVERY; shutterT = SHUTTER_TIME; sfx('shutter'); }
     }
@@ -1979,7 +2037,7 @@ function update(dt) {
       biteT = BITE_EVERY; sfx('bite');
       const dmg = biters.reduce((s, z) => s + (BITE[z.type] || BITE_HIT), 0), guard = !practice && master(2) && !run.guard; if (guard) run.guard = true; // the METRÓ master set: the first bite of a run does no harm
       if (!practice && !guard) { life = Math.max(0, life - dmg); feat.hurt = true; if (life < 10) feat.low = true; } // nobody dies while practising
-      parts.push({ x: playerX() + 4, y: groundY - 40, vx: 0, vy: -16, t: guard ? 1.1 : .7, text: guard ? 'KIVÉDVE!' : '-' + dmg, c: guard ? '#9fd8ff' : '#e8352c' });
+      parts.push({ x: playerX() + 4, y: groundY - 40, vx: 0, vy: -16, t: guard ? 1.1 : .7, text: guard ? 'KIVÉDVE!' : '-' + dmg, c: guard ? '#9fd8ff' : '#e8352c' }); tell('b', dmg);
       if (!life) { hud(); gameOver(); return; }
     }
   } else { danger = 0; biteT = .3; } // a short moment before the first bite
@@ -2002,7 +2060,7 @@ function updateEffects(dt) {
 // so after a typo the word can simply be typed again without deleting.
 function findMatch(text) {
   for (let i = 0; i < text.length; i++) {
-    const part = text.slice(i), z = targets().find(z => !shielded(z) && z.word.startsWith(part));
+    const part = text.slice(i), z = targets().find(z => !shielded(z) && !mineDone(z) && z.word.startsWith(part));
     if (z) return { z, part };
   }
   return null;
@@ -2011,7 +2069,7 @@ let graceT = 0; // seconds while wrong letters are forgiven
 function lostWord() { if (matchLen && !findMatch(input.value)) { clearInput(); graceT = 1; } } // the word being typed is gone (grenade, Mutáns, time ran out)
 function clearInput() { input.value = ''; matchLen = typedLen = 0; input.classList.remove('bad'); }
 function onType(e) {
-  if (state !== 'play') { clearInput(); return; }
+  if (state !== 'play' || coopWaits()) { clearInput(); return; }
   let raw = input.value.normalize('NFC').toLocaleLowerCase('hu').replace(/õ/g, 'ő').replace(/û/g, 'ű');
   let text = raw.trimEnd().split(/\s+/).pop();
   if (text && !/\s$/.test(raw)) { const fixed = accentFix(text); if (fixed !== text) { run.na = true; raw = raw.slice(0, raw.length - text.length) + fixed; text = fixed; input.value = raw; } } // without accents: shown and counted as the real word
@@ -2021,7 +2079,7 @@ function onType(e) {
   if (text === 'agy') unlock('brain'); // another one
   if (text === 'tölt' && level() === 4 && ammo < AMMO) { reload(); return; }
   if (text === 'nuldi' && dogOn() && !petUsed) { petNuldi(); return; }
-  if (text === 'gránát' && grenades > 0 && !bomb && zombies.some(o => !shielded(o) || lastShield(o))) { const ks = zombies.find(lastShield), pool = ks ? [ks] : zombies.filter(o => !shielded(o)); throwGrenade(pool[Math.floor(Math.random() * pool.length)]); return; } // thrown at a random zombie
+  if (text === 'gránát' && grenades > 0 && !bomb && zombies.some(o => !shielded(o) || lastShield(o))) { const ks = zombies.find(lastShield), open = zombies.filter(o => !shielded(o)), todo = open.filter(o => !mineDone(o)), pool = ks ? [ks] : todo.length ? todo : open; throwGrenade(pool[Math.floor(Math.random() * pool.length)]); return; } // thrown at a random zombie
   if (m && m.part === m.z.word && zombies.includes(m.z) && needAmmo()) { clearInput(); sfx('dry'); parts.push({ x: playerX() + 4, y: groundY - 46, vx: 0, vy: -10, t: .9, text: 'ÜRES A TÁR! tölt', c: '#ff5a4d' }); return; }
   if (m && m.part === m.z.word) { run.ok += m.part.length - matchLen; run.words++; clearInput(); if (m.z.cage) { rescueNuldi(); return; } if (armed && zombies.includes(m.z)) throwGrenade(m.z); else if (m.z.fuse) lightsOn(true); else if (m.z.antidote) takeCure(); else if (m.z.medkit) takeMed(); else kill(m.z); return; }
   if (/\s$/.test(raw)) { clearInput(); return; } // space = start again
@@ -2076,17 +2134,19 @@ function start() {
   if (level() === 4 && !save.seen.includes('reload')) introduce(RELOAD);
 }
 function resume() {
+  if (duel.coop && !isHost) send({ t: 'go' }); // the host may go on
   state = 'play'; slowT = RESUME_SLOW; $('overlay').hidden = true; // slow at first: time to get back to the keyboard
   input.focus({ preventScroll: true }); // inside the tap: opens the phone keyboard
 }
 function pause(force) {
   if (state !== 'play') return;
   if (duel.on && !duel.over && !force) return; // a duel never pauses: the opponent keeps going
-  state = 'paused'; show('', '', '', duel.on ? 'SZÜNET\nAz ellenfél nem áll meg! A kilépés feladásnak számít.' : 'SZÜNET', 'FOLYTATÁS');
+  if (duel.coop) send({ t: 'wait' }); // the other player's game waits too, and says why
+  state = 'paused'; show('', '', '', duel.coop ? 'SZÜNET\nA társad is megáll, amíg folytatod. A kilépés mindkettőtöknek véget vet a játéknak.' : duel.on ? 'SZÜNET\nAz ellenfél nem áll meg! A kilépés feladásnak számít.' : 'SZÜNET', 'FOLYTATÁS');
 }
 function gameOver(why) {
   if (!duel.on && !endless && save.heat[level()]) { save.heat[level()]--; store(); } // a death takes the heat one step back
-  if (duel.on && !duel.over) { send({ t: 'dead' }); endDuel(false); return; }
+  if (duel.on && !duel.over) { if (duel.coop && isHost) sendCo(); send({ t: 'dead' }); endDuel(false); return; }
   if (!practice && !endless && !duel.on) { save.ranOnce = true; store(); } // the first run is over: the next start explains runs and waves
   sfx('over'); state = 'over'; overAt = performance.now(); clearInput(); input.blur();
   show('GAME OVER', '#e8352c', '#5c0f12', `${endless ? record() : ''}${why ? why + '\n' : ''}Megölt zombik: ${kills}\nPontszám: ${score}${bonusScore ? ' (bónuszok: +' + num(bonusScore).replace(/ /g, ' ') + ')' : ''}\nSzerzett: ${killParts} alkatrész a zombiktól, ${gotCrates} láda${statLine()}${endless ? '' : lvl1Progress()}`, 'ÚJRA');
@@ -2118,7 +2178,7 @@ function menu() {
 function setLevel(n) { save.level = n; store(); LEVEL = LEVELS[level()]; buildBackground(); hud(); badge(); }
 function chooseLevel(n) { save.level = n; store(); LEVEL = LEVELS[level()]; menu(); buildBackground(); }
 function finishRun() { // all 5 waves (and the boss on LVL 2-3) are done: the run ends with a win
-  if (duel.on) { if (!duel.over) { send({ t: 'done' }); endDuel(true); } return; }
+  if (duel.on) { if (!duel.over) { if (duel.coop && isHost) sendCo(); send({ t: 'done' }); endDuel(true); } return; }
   const lv = level(), first = (lv === 2 && !save.won2) || (lv === 3 && !save.won3) || (lv === 4 && !save.won4);
   const h = heat(); // the run was played at this heat
   if (lv === 2) save.won2 = true; if (lv === 3) save.won3 = true; if (lv === 4) save.won4 = true;
@@ -2131,7 +2191,7 @@ function finishRun() { // all 5 waves (and the boss on LVL 2-3) are done: the ru
   store(); sfx('win', 3); state = 'done'; overAt = performance.now(); clearInput(); input.blur();
   const how = ['', 'Legyőzted a Kidobót.', 'Legyőzted a Metrókirályt. Jutalmad 3 láda.', 'Legyőzted a Főorvost. Jutalmad 3 láda.', 'Legyőzted az Áruházigazgatót. Jutalmad 3 láda.'][lv];
   show('LVL ' + lv, '#ffd34d', '#a3731c', (first ? 'PÁLYA TELJESÍTVE!\n' : 'TÚLÉLTED!\n') + how + (lv === 2 && first ? (unlocked3() ? '\nMegnyílt a kórház és az SMG-k!' : '\nA kórházhoz rakd össze az XM1014-et!') : '') + (lv === 3 && first ? (unlocked4() ? '\nMegnyílt a pláza és a puskák!' : '\nA plázához rakd össze a P90-et!') : '') +
-    `\nMegölt zombik: ${kills}\nPontszám: ${score}${bonusScore ? ' (bónuszok: +' + num(bonusScore).replace(/ /g, ' ') + ')' : ''}\nSzerzett: ${killParts} alkatrész a zombiktól, ${gotCrates} láda${h ? ' (+' + h + ' bónusz a nehézségért)' : ''}${bossP ? ', +' + bossP + ' alkatrész a bosstól' : ''}${statLine()}${flawlessMsg}${lv === 1 ? lvl1Progress() : ''}`, (toHospital = lv === 2 && unlocked3()) ? '3. PÁLYA' : (toEnd = lv === 3 && !save.story4Seen) ? 'TOVÁBB' : (toMall = lv === 3 && unlocked4()) ? '4. PÁLYA' : 'ÚJRA');
+    `\nMegölt zombik: ${kills}\nPontszám: ${score}${bonusScore ? ' (bónuszok: +' + num(bonusScore).replace(/ /g, ' ') + ')' : ''}\nSzerzett: ${killParts} alkatrész a zombiktól, ${gotCrates} láda${h ? ' (+' + h + ' bónusz a nehézségért)' : ''}${bossP ? ', +' + bossP + ' alkatrész a bosstól' : ''}${statLine()}${flawlessMsg}${lv === 1 ? lvl1Progress() : ''}`, (toHospital = lv === 2 && unlocked3()) ? '3. PÁLYA' : (toEnd = lv === 3 && l3Done() && !save.story4Seen) ? 'TOVÁBB' : (toMall = lv === 3 && unlocked4()) ? '4. PÁLYA' : 'ÚJRA');
   if (lv === 1 && !practice) checkWin(); // LVL 1 may be complete at once
 }
 function bar10(v, max) { const n = Math.round(10 * Math.min(v, max) / max); return '█'.repeat(n) + '░'.repeat(10 - n); }
@@ -2164,7 +2224,7 @@ function checkWin() {
 }
 function action() { if (state === 'story') nextPanel(); else if (state === 'menu' && !duel.on && !save.storySeen) startStory(); else if (state === 'duelEnd') leaveDuel(); else if (state === 'won' && backToRun) resume(); else if (state === 'won') { if (save.story2Seen) { chooseLevel(2); start(); } else startStory(1); } else if (state === 'done' && toHospital) { toHospital = false; if (save.story3Seen) { chooseLevel(3); start(); } else startStory(2); } else if (state === 'done' && toEnd) { toEnd = false; startStory(3); } else if (state === 'done' && toMall) { toMall = false; if (save.story5Seen) { chooseLevel(4); start(); } else startStory(4); } else if (state === 'intro') endIntro(); else if (state === 'paused') resume(); else if (state === 'menu' && !duel.on && storyDue()) startStory(storyDue()); else start(); }
 // the chapter that opens a level, if it was never seen: a level can open outside the end screen too (a gun built in the inventory after the boss), and starting it from the menu plays the chapter first
-const storyDue = () => { const l = level(); return l === 2 && !save.story2Seen ? 1 : l === 3 && !save.story3Seen ? 2 : l === 4 && !save.story5Seen ? 4 : 0; };
+const storyDue = () => { const l = level(); return l >= 3 && l3Done() && !save.story4Seen ? 3 : l === 2 && !save.story2Seen ? 1 : l === 3 && !save.story3Seen ? 2 : l === 4 && !save.story5Seen ? 4 : 0; };
 $('btn').addEventListener('click', () => { if (!['over', 'won', 'done', 'duelEnd'].includes(state) || performance.now() - overAt > 400) action(); });
 addEventListener('keydown', e => {
   if (!$('settings').hidden) { if (e.key === 'Escape') closeSettings(); return; }
@@ -2245,7 +2305,7 @@ const MENUS = { // key: [title, the screen above it, its items]
   })],
   barat: ['JÁTÉK BARÁTTAL', 'modok', () => [
     doIt('parbaj', 'PÁRBAJ', 'Egymás ellen. Minden 5. hibátlan szavad zombit küld neki.', () => openMp(false), { mark: '›' }),
-    doIt('egyutt', 'EGYÜTT (BÉTA)', 'Egy csapatban, közös zombik ellen.', () => openMp(true), { mark: '›' })
+    doIt('egyutt', 'EGYÜTT (BÉTA)', 'Egy csapatban: minden szót mindketten beírtok.', () => openMp(true), { mark: '›' })
   ]],
   tort: ['TÖRTÉNET ÚJRANÉZÉSE', 'modok', () => [
     ...CHAPTER_AT.map((t, i) => chapterSeen(i) ? doIt('ch' + i, i + 1 + '. FEJEZET', t, () => startStory(i, 'one')) : locked('ch' + i, i + 1 + '. FEJEZET', i === 4 && LVL4_SOON ? 'Hamarosan.' : t)),
@@ -2385,7 +2445,7 @@ const SECRETS = ['luna', 'gránát', 'tölt', 'nuldi', 'agy'];
 function accentFix(text) { // the typed letters get the accents of the word they begin, so the rest of the game sees the real word
   if (!loose() || !text) return text;
   for (let i = 0; i < text.length; i++) {
-    const part = fold(text.slice(i)), z = targets().find(z => !shielded(z) && fold(z.word).startsWith(part)), w = z ? z.word : SECRETS.find(s => i === 0 && fold(s).startsWith(part));
+    const part = fold(text.slice(i)), z = targets().find(z => !shielded(z) && !mineDone(z) && fold(z.word).startsWith(part)), w = z ? z.word : SECRETS.find(s => i === 0 && fold(s).startsWith(part));
     if (w) return text.slice(0, i) + w.slice(0, text.length - i);
   }
   return text;
@@ -2862,7 +2922,7 @@ const wpm = (ok, time) => time > 5 ? Math.round(ok / 5 / (time / 60)) : 0; // 5 
 const accuracy = (ok, bad) => ok + bad ? Math.round(ok / (ok + bad) * 100) : 100;
 function missed(text) { // a typo: which letter should it have been? (the word that the letters before it began)
   const pre = text.slice(0, -1); if (!pre) return;
-  const t = targets().find(o => o.word && o.word.startsWith(pre) && o.word.length > pre.length); if (!t) return;
+  const t = targets().find(o => o.word && !mineDone(o) && o.word.startsWith(pre) && o.word.length > pre.length); if (!t) return;
   const ch = t.word[pre.length], m = ST().miss; m[ch] = (m[ch] || 0) + 1;
 }
 function statLine() { // closes the run's numbers: shown on the end screen, added to the totals
@@ -3081,34 +3141,77 @@ function startDuel(lvl, fromNet, noAcc, coop) {
   practice = null; endless = false;
   duel.coop = !!coop; duel.on = true; duel.over = false; duel.lvl = lvl; duel.loose = !!noAcc; // the host's accent setting counts for both players
   opp = coop ? null : { hp: 1, wave: 1, score: 0 };
+  netEv = []; gone.clear(); killSeq = killAck = fuseSeq = coWait = netT = mateT = hiT = 0; trainT = 0; mateAway = 1; // the host waits until the guest has tapped FOLYTATÁS
   LEVEL = LEVELS[lvl]; buildBackground(); $('mp').hidden = true; start();
   parts.push({ x: W / 2 - 40, y: 60, vx: 0, vy: 0, t: 3, text: (duel.coop ? 'EGYÜTT' : 'PÁRBAJ') + (duel.loose ? ': ÉKEZET NÉLKÜL' : ': ÉKEZETTEL'), c: '#ffd34d' });
+  if (coop) parts.push({ x: W / 2 - 40, y: 45, vx: 0, vy: 0, t: 5, text: 'MINDEN SZÓT KETTEN!', c: '#5ab4ff' });
   if (fromNet) { pause(true); input.blur(); } // no user gesture here: the FOLYTATÁS tap opens the phone keyboard
 }
 function sendZombie(special) {
   const list = SEND[level()], type = special ? list[Math.floor(Math.random() * list.length)] : '';
   send({ t: 'send', type }); parts.push({ x: playerX() + 4, y: groundY - 52, vx: 0, vy: -12, t: 1, text: special ? 'KÜLÖNLEGES KÜLDVE!' : 'ZOMBI KÜLDVE!', c: '#ff8fa8' });
 }
+const hostOn = () => duel.coop && isHost && !duel.over && (state === 'play' || state === 'paused'); // words typed just before a pause count too
+function onCo(m) { // co-op guest: the state of the host's game
+  const num = (v, max) => Math.max(0, Math.min(max, +v || 0)), ack = m.ack === undefined ? killSeq : m.ack | 0; // an older version sends no ack
+  coWait = 0;
+  for (const e of Array.isArray(m.ev) ? m.ev.slice(0, 60) : []) if (Array.isArray(e)) onCoEvent(e, num);
+  for (const [id, g] of gone) if (g.n <= ack) gone.delete(id);
+  const old = new Map(zombies.map(z => [z.id, z])); // keep the old objects so they do not flicker
+  zombies = m.z.filter(a => Array.isArray(a) && !gone.has(a[0]) && (a[1] === '' || TYPES[a[1]] !== undefined)).map(a => {
+    const o = old.get(a[0]), z = o || { ph: Math.random() * 4, heal: 0, call: 0, d: num(a[3], 1) };
+    if (z.wait <= ack) z.wait = 0;
+    z.got = ((a[12] | 0) & 3) | (z.mine > ack && (z.wait || z.word === a[6]) ? 2 : 0); // my own word counts at once, also before the host has answered
+    Object.assign(z, { id: a[0], type: a[1], hp: +a[2] || 1, nd: num(a[3], 1), lane: a[4] | 0, side: a[5] < 0 ? -1 : 1, word: z.wait ? '…' : String(a[6] || ''), skin: (a[7] | 0) % SKINS.length, grab: +a[8] || 0, broken: !!a[9], lockT: +a[10] || 0, scream: +a[11] || 0 });
+    if (!o && z.type) { sfx('call', z.type, .7 * z.side); parts.push({ x: z.side > 0 ? W - 50 : 4, y: 14 + 12 * parts.filter(p => p.text && p.c).length, vx: 0, vy: 0, t: 1.8, text: typeOf(z).name + '!', c: typeOf(z).color }); }
+    if (lastShield(z) && !z.gave) { z.gave = true; if (!grenades && !bomb) grenades = 1; } // the last shield needs a grenade: the guest gets one too
+    return z;
+  });
+  life = num(m.life, 100); round = +m.round || 1; score = +m.score || 0; kills = m.kills === undefined ? kills : m.kills | 0;
+  danger = num(m.dg, 99); stun = num(m.st, STUN_TIME); slime = num(m.sl, SLIME_TIME); trainT = num(m.tr, TRAIN_TIME); shutterT = num(m.sh, SHUTTER_TIME);
+  luna = Array.isArray(m.lu) ? { x: num(m.lu[0], 2) * W, t: num(m.lu[1], 99) } : null;
+  const fw = fuseSeq > ack ? '' : String(m.fu || ''); if (!fw) fuse = null; else if (!fuse || fuse.word !== fw) { fuse = { fuse: true, word: fw }; sfx('dark'); }
+  lostWord();
+}
+function onCoEvent(e, num) {
+  const gain = num(e[2], 9999);
+  if (e[0] === 'd' || e[0] === 'h') { // a zombie died / was hit
+    const g = gone.get(e[1]), z = g ? g.z : zombies.find(o => o.id === e[1]), [x, y] = z ? zPos(z) : [W / 2, groundY - 40];
+    if (e[0] === 'd') { credit(z ? z.type : '', gain, x, y); store(); if (z && !g) { sfx('hit'); fallDown(z, x, y); } } else if (!practice) { save.points += gain; store(); }
+    if (z && !g) for (let i = 0; i < 10; i++) parts.push({ x: x + 13, y: y + 12, vx: z.side * (15 + Math.random() * 60), vy: -50 + Math.random() * 60, t: .5, floor: y + 29, c: '#a3242a' });
+    parts.push({ x: x + 6, y: y - 2, vx: 0, vy: -14, t: .9, text: '+' + gain });
+  }
+  else if (e[0] === 't') parts.push({ x: W / 2 + (+e[3] || 0), y: +e[4] || 30, vx: 0, vy: 0, t: num(e[5], 3), text: String(e[1]).slice(0, 40), c: /^#[0-9a-f]{6}$/.test(e[2]) ? e[2] : undefined });
+  else if (e[0] === 'b') { sfx('bite'); parts.push({ x: playerX() + 4, y: groundY - 40, vx: 0, vy: -16, t: .7, text: '-' + num(e[1], 100), c: '#e8352c' }); }
+  else if (e[0] === 's') { save.points += num(e[1], 100); store(); parts.push({ x: W / 2 - 8, y: groundY - 50, vx: 0, vy: -10, t: 1, text: '+' + num(e[1], 100) }); }
+  else if (e[0] === 'o' && (e[1] === 0 || e[1] === 1)) { doorOpen[e[1]] = .7; sfx('door'); }
+}
 function onNet(m) {
   if (!m || typeof m !== 'object') return;
-  if (m.t === 'start' && !isHost) { if (state === 'menu' || !$('mp').hidden) startDuel([1, 2, 3, 4].includes(m.lvl) ? m.lvl : 1, true, m.na === true, m.coop === true); }
+  mateT = 0;
+  if (m.t === 'start' && !isHost) { if (state === 'menu' || state === 'duelEnd' || !$('mp').hidden) startDuel([1, 2, 3, 4].includes(m.lvl) ? m.lvl : 1, true, m.na === true, m.coop === true); }
   else if (m.t === 'look' && m.look && typeof m.look === 'object') { const lk = {}; for (const [k, , o] of LOOK_OPT) lk[k] = Math.max(0, Math.min(o.length - 1, m.look[k] | 0)); PARTNER = [false, true].map(f => makeSprite(38, 31, drawPlayer(f, -1, false, lk))); }
-  else if (m.t === 'kill' && duel.coop && isHost && state === 'play') { partnerShot = .16; partnerFace = m.side < 0 ? -1 : 1; sfx('shot', 0); const z = zombies.find(o => o.id === m.id); if (z) coopKill(z); }
-  else if (m.t === 'pshot' && duel.coop) { partnerShot = .16; partnerFace = m.side < 0 ? -1 : 1; sfx('shot', 0); }
-  else if (m.t === 'co' && duel.coop && !isHost && Array.isArray(m.z)) { // the host's zombies: keep the old objects so they do not flicker
-    const old = new Map(zombies.map(z => [z.id, z]));
-    zombies = m.z.filter(a => Array.isArray(a) && (a[1] === '' || TYPES[a[1]] !== undefined)).map(a => Object.assign(old.get(a[0]) || { ph: Math.random() * 4, heal: 0, call: 0, scream: 0 }, { id: a[0], type: a[1], hp: +a[2] || 1, d: +a[3] || 0, lane: a[4] | 0, side: a[5] < 0 ? -1 : 1, word: String(a[6] || ''), skin: (a[7] | 0) % SKINS.length, grab: +a[8] || 0, broken: !!a[9], lockT: +a[10] || 0 }));
-    life = Math.max(0, Math.min(100, +m.life || 0)); round = +m.round || 1; score = +m.score || 0;
-    lostWord();
+  else if (m.t === 'kill' && hostOn()) {
+    killAck = Math.max(killAck, m.n | 0); partnerShot = .16; partnerFace = m.side < 0 ? -1 : 1;
+    const z = zombies.find(o => o.id === m.id);
+    if (z && !shielded(z) && (m.w === undefined || m.w === z.word || m.w === z.was)) asGuest(m, () => kill(z)); else sfx('shot', 0); // the word may be gone already: the host was faster
   }
+  else if (m.t === 'fuse' && hostOn()) { killAck = Math.max(killAck, m.n | 0); if (fuse && fuse.word === m.w) { lightsOn(true); lostWord(); } }
+  else if (m.t === 'wait' && duel.coop) { if (isHost) mateAway = mateAway === 1 ? 1 : 2; else coWait = 99; }
+  else if (m.t === 'go' && duel.coop && isHost) { if (mateAway && state === 'play') slowT = RESUME_SLOW; mateAway = 0; }
+  else if (m.t === 'pshot' && duel.coop) { partnerShot = .16; partnerFace = m.side < 0 ? -1 : 1; sfx('shot', Math.max(0, Math.min(GUNS.length - 1, m.gun | 0))); }
+  else if (m.t === 'co' && duel.coop && !isHost && !duel.over && Array.isArray(m.z)) onCo(m);
   else if (m.t === 'state') opp = { hp: +m.hp || 0, wave: +m.wave || 1, score: +m.score || 0 };
   else if (m.t === 'send' && duel.on && !duel.over && state === 'play' && zombies.length < 9 && (m.type === '' || SEND[level()].includes(m.type))) {
     spawn(m.type); parts.push({ x: W / 2 - 30, y: 46, vx: 0, vy: 0, t: 1.4, text: 'AZ ELLENFÉL KÜLDÖTT!', c: '#ff8fa8' });
   }
   else if (m.t === 'dead' && duel.on && !duel.over) endDuel(!duel.coop); // in co-op the host's death is everyone's
   else if (m.t === 'done' && duel.on && !duel.over) endDuel(!!duel.coop); // a duel: the other one finished first; together: both won
-  else if (m.t === 'gren' && duel.coop && isHost && state === 'play') { const z = zombies.find(o => o.id === m.id); if (z) { const mine = bomb, [x, y] = zPos(z); bomb = { z, x1: x + 12, y1: y + 20 }; explode(); bomb = mine; } } // the guest's grenade lands here
-  else if (m.t === 'luna' && duel.coop && isHost && state === 'play' && !luna) callLuna(true);
+  else if (m.t === 'gren' && hostOn()) { // the guest's grenade lands here, also when its target has died meanwhile
+    const z = zombies.find(o => o.id === m.id) || { type: '', lane: 1, side: m.side < 0 ? -1 : 1, d: Math.max(0, Math.min(1, +m.d || 0)) }, mine = bomb, [x, y] = zPos(z);
+    asGuest(m, () => { bomb = { z, x1: x + 12, y1: y + 20 }; explode(); }); bomb = mine;
+  }
+  else if (m.t === 'luna' && hostOn() && !luna) callLuna(true);
 }
 function endDuel(won) { // won: true, false, or null when the connection broke
   duel.over = true; sfx(won ? 'win' : 'over', 3);
@@ -3118,7 +3221,7 @@ function endDuel(won) { // won: true, false, or null when the connection broke
 function leaveDuel() { duel.on = duel.coop = false; LEVEL = LEVELS[level()]; buildBackground(); menu(); }
 function openMp(team) {
   mpTeam = team; $('mpTitle').textContent = team ? 'EGYÜTT (BÉTA)' : 'PÁRBAJ';
-  $('mpInfo').textContent = team ? 'Két játékos, mindenki a saját gépén, közös zombik ellen, közös élettel. Egyikőtök létrehozza a szobát, a másik beírja a kódját.' : 'Két játékos, ugyanaz a pálya, mindenki a saját gépén. Minden 5. hibátlan szó után egy zombit küldesz az ellenfélnek, a 10. után különlegeset. Az nyer, aki tovább bírja, vagy előbb végez.';
+  $('mpInfo').textContent = team ? 'Két játékos, mindenki a saját gépén, közös zombik ellen, közös élettel. Egy zombi csak akkor hal meg, ha mindketten beírtátok a szavát: ✓ = te már beírtad, ▶ = a társad beírta, te jössz. Egyikőtök létrehozza a szobát, a másik beírja a kódját.' : 'Két játékos, ugyanaz a pálya, mindenki a saját gépén. Minden 5. hibátlan szó után egy zombit küldesz az ellenfélnek, a 10. után különlegeset. Az nyer, aki tovább bírja, vagy előbb végez.';
   drawLevels('mpLevels', 'Pálya (a szoba gazdája dönt):'); mpButtons();
   $('mp').hidden = false; $('mpClose').focus(); if (!conn) mpStatus('');
 }
@@ -3528,7 +3631,7 @@ function render() {
     if (shutterT > 0 && !isBoss(z)) continue; // behind the shutter
     if (trainT > .2 && trainT < TRAIN_TIME - .2) continue; // the train hides every word
     if (fuse && z.d > .45 && !isBoss(z) && !(typed && typed.z === z)) continue; // too dark to read
-    const hide = z.type === 'crawler' && z.d > CRAWL_SEE && !(typed && typed.z === z), word = hide ? '???' : z.word; // the crawler's word shows only up close
+    const hide = z.type === 'crawler' && z.d > CRAWL_SEE && !(typed && typed.z === z), mine = mineDone(z), mark = mine ? '✓ ' : mateDone(z) ? '▶ ' : '', word = mark + (hide ? '???' : z.word), mw = mark ? ctx.measureText(mark).width : 0; // co-op: ✓ typed by me, ▶ typed by the other player, my turn // the crawler's word shows only up close
     const [x, y] = zPos(z), w = ctx.measureText(word).width + pad * 2;
     const bx = Math.max(2, Math.min(cv.width - w - 2, (x + 13) * S - w / 2));
     const t = typeOf(z);
@@ -3540,17 +3643,22 @@ function render() {
     const on = typed && typed.z === z;
     const edge = Math.round((t.color ? 3 : 2) * Math.max(1, dpr / 1.5));
     const lock = shielded(z); // grey and locked while his guards live
-    ctx.fillStyle = lock ? '#3a3f52' : on ? '#ffd34d' : t.color || (z.d < .25 ? '#e8352c' : '#56607e'); ctx.fillRect(bx - edge, by - edge, w + edge * 2, lh + edge * 2);
+    ctx.fillStyle = lock ? '#3a3f52' : on ? '#ffd34d' : mine ? '#3d7a35' : mark ? '#5ab4ff' : t.color || (z.d < .25 ? '#e8352c' : '#56607e'); ctx.fillRect(bx - edge, by - edge, w + edge * 2, lh + edge * 2);
     ctx.fillStyle = '#05060a'; ctx.fillRect(bx, by, w, lh);
     const done = on ? typed.part : '';
-    ctx.fillStyle = '#ffd34d'; ctx.fillText(done, bx + pad, by + lh / 2);
-    ctx.fillStyle = lock ? '#5c6378' : '#fff'; ctx.fillText(word.slice(done.length), bx + pad + ctx.measureText(done).width, by + lh / 2);
+    if (mark) { ctx.fillStyle = mine ? '#5fd04a' : '#5ab4ff'; ctx.fillText(mark, bx + pad, by + lh / 2); }
+    ctx.fillStyle = '#ffd34d'; ctx.fillText(done, bx + pad + mw, by + lh / 2);
+    ctx.fillStyle = lock || mine ? '#5c6378' : '#fff'; ctx.fillText(word.slice(mark.length + done.length), bx + pad + mw + ctx.measureText(done).width, by + lh / 2);
     if (lock) { ctx.fillStyle = '#8a93ad'; ctx.fillText('PAJZS', bx + w / 2 - ctx.measureText('PAJZS').width / 2, by - lh * .9); }
     if (slime > 0 && !hide) { // hides one letter that is not typed yet
       const i = Math.max(1, done.length), cw = ctx.measureText('a').width;
-      if (i < z.word.length) { ctx.fillStyle = '#7d9a2a'; ctx.fillRect(bx + pad + i * cw, by + 1, cw, lh - 2); }
+      if (i < z.word.length) { ctx.fillStyle = '#7d9a2a'; ctx.fillRect(bx + pad + mw + i * cw, by + 1, cw, lh - 2); }
     }
     for (let i = 0; i < (t.hp > 1 ? z.hp : 0); i++) { ctx.fillStyle = t.color; ctx.fillRect(bx + i * fs * .6, by - edge - fs * .45, fs * .45, fs * .35); } // words left
+  }
+  if (state === 'play' && coopWaits()) { // co-op: why nothing moves
+    const msg = (isHost ? mateAway === 2 : coWait >= 99) ? 'A TÁRSAD SZÜNETET TART' : 'VÁRUNK A TÁRSADRA...', w = ctx.measureText(msg).width + pad * 2, x = (cv.width - w) / 2, y = cv.height * .4;
+    ctx.fillStyle = '#ffd34d'; ctx.fillRect(x - 4, y - 4, w + 8, lh + 8); ctx.fillStyle = '#05060a'; ctx.fillRect(x, y, w, lh); ctx.fillStyle = '#fff'; ctx.fillText(msg, x + pad, y + lh / 2);
   }
   const kShield = state === 'play' && zombies.some(lastShield) && !bomb; // the Kidobó's last shield: a big blinking banner until a grenade is on its way
   if ((tutHold() || kShield) && Math.sin(time * 6) > -.5) { // the reload tutorial banner, or the grenade hint
