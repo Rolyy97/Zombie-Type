@@ -11,7 +11,7 @@ html, body { height: 100%; overflow: hidden; background: #0b0d14; overscroll-beh
 body { font: bold 16px "Courier New", monospace; color: #e8e4d0; }
 #app { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display: flex; flex-direction: column; touch-action: manipulation; }
 #hud { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left)); background: #141722; border-bottom: 3px solid #2b3042; white-space: nowrap; font-size: clamp(12px, 3.4vw, 18px); }
-#mute, #pauseBtn, #fsBtn { font: bold 18px "Courier New", monospace; width: 34px; height: 30px; margin: -4px 0; color: #ffd34d; background: #2b3042; border: 2px solid #56607e; border-radius: 0; cursor: pointer; }
+#mute, #pauseBtn, #fsBtn { font: bold 18px "Courier New", monospace; width: 34px; height: 30px; padding: 0; margin: -4px 0; color: #ffd34d; background: #2b3042; border: 2px solid #56607e; border-radius: 0; cursor: pointer; }
 #mute.off { color: #7b849f; text-decoration: line-through; }
 #hud b { color: #ffd34d; }
 @media (min-width: 701px) and (max-width: 1100px) { #hud { flex-wrap: wrap; gap: 8px; font-size: 13px; } #hud > .hbtn { margin-left: auto; } #hpbar { width: 80px; } #infbar { width: 64px; } } /* phones on their side: one tighter row, the buttons move down only when a duel needs the room */
@@ -250,7 +250,7 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
     <canvas id="game"></canvas>
     <div id="overlay">
       <canvas id="title"></canvas>
-      <button id="ver" type="button" aria-label="Újdonságok, v197">v197</button>
+      <button id="ver" type="button" aria-label="Újdonságok, v198">v198</button>
       <p id="msg"></p>
       <div id="card" hidden></div>
       <div id="nextGun" hidden></div>
@@ -1957,7 +1957,7 @@ function update(dt) {
   if (duel.coop && !isHost) { // co-op guest: zombies, life and waves come from the host; the infection and the grenade are its own
     if ((hiT -= dt) <= 0) { hiT = .5; send({ t: 'hi' }); } // a sign of life for the host
     coWait += dt; if (coopWaits()) { if (matchLen) clearInput(); hud(); return; } // the host paused or its connection hangs: everything waits
-    for (const z of zombies) z.d = Math.abs(z.nd - z.d) < .002 ? z.nd : z.d + (z.nd - z.d) * Math.min(1, dt * 12); // glide between two messages
+    for (const z of zombies) if (z.nd !== undefined) z.d = Math.abs(z.nd - z.d) < .002 ? z.nd : z.d + (z.nd - z.d) * Math.min(1, dt * 12); // glide between two messages
     stun = Math.max(0, stun - dt); slime = Math.max(0, slime - dt); trainT = Math.max(0, trainT - dt); shutterT = Math.max(0, shutterT - dt);
     if (luna && (luna.t += dt) > 1.3) luna.x += dt * 70;
     if (pickup) { if ((pickup.t -= dt) <= 0) { cureT = 6; pickup = null; } }
@@ -2285,11 +2285,27 @@ function zombieItems() { // the same texts as on the cards; a zombie not met yet
   }));
   return list;
 }
-// What changed, newest first: [version, date, lines]; only what a player notices. A new version with something to tell gets a new entry here
+// What changed, one entry for each day, newest first: [the day's last version, date, lines]; only what a player notices
+// Another release on the same day: put its lines at the top of that day's entry and raise the version there (the ÚJ badge follows the version)
 const NEWS = [
-  ['v197', '2026. december 21.', ['EGYÜTT mód: mindenki a saját ékezetbeállításával játszik.', 'Többjátékos mód: megadhatod a neved, és látod a társad nevét a szobában és játék közben is.', 'A ládában a ritkább szín mindig több alkatrészt ad.', 'Új menüpont: itt látod, mi változott a játékban.']],
-  ['v196', '2026. december 21.', ['EGYÜTT mód: egy zombi csak akkor hal meg, ha mindketten beírjátok a szavát.', 'EGYÜTT mód: a szünet mindkettőtöket megállítja.', 'EGYÜTT mód: a vendég is kap pontot és alkatrészt, és a saját fegyverével lő.', 'A 4. fejezet csak a P90 összerakása után indul el. Ha korábban láttad, akkor újra lejátszódik.']],
-  ['v193', '2026. december 20.', ['Új főmenü.', 'Fegyverfejlesztés: ★2 és ★3, örök bónuszokkal.', '11 új fegyverskin a ládákban.', 'A ládában csak olyan jön, ami még nincs meg.', 'Nuldi új külsőt kapott.']]
+  ['v198', '2026. december 21.', [
+    'EGYÜTT mód: a vendég már az első zombit is látja.',
+    'EGYÜTT mód: mindenki a saját ékezetbeállításával játszik.',
+    'Többjátékos mód: megadhatod a neved, és látod a társad nevét a szobában és játék közben is.',
+    'A ládában a ritkább szín mindig több alkatrészt ad.',
+    'Új menüpont: itt látod, mi változott a játékban.',
+    'EGYÜTT mód: egy zombi csak akkor hal meg, ha mindketten beírjátok a szavát.',
+    'EGYÜTT mód: a szünet mindkettőtöket megállítja.',
+    'EGYÜTT mód: a vendég is kap pontot és alkatrészt, és a saját fegyverével lő.',
+    'A 4. fejezet csak a P90 összerakása után indul el. Ha korábban láttad, akkor újra lejátszódik.'
+  ]],
+  ['v193', '2026. december 20.', [
+    'Új főmenü.',
+    'Fegyverfejlesztés: ★2 és ★3, örök bónuszokkal.',
+    '11 új fegyverskin a ládákban.',
+    'A ládában csak olyan jön, ami még nincs meg.',
+    'Nuldi új külsőt kapott.'
+  ]]
 ];
 if (!save.storySeen) save.newsSeen = NEWS[0][0]; // for a new player nothing is news
 const freshNews = () => save.newsSeen !== NEWS[0][0];
@@ -2319,7 +2335,7 @@ const MENUS = { // key: [title, the screen above it, its items]
   })],
   barat: ['JÁTÉK BARÁTTAL', 'modok', () => [
     doIt('parbaj', 'PÁRBAJ', 'Egymás ellen. Minden 5. hibátlan szavad zombit küld neki.', () => openMp(false), { mark: '›' }),
-    doIt('egyutt', 'EGYÜTT (BÉTA)', 'Egy csapatban: minden szót mindketten beírtok.', () => openMp(true), { mark: '›' })
+    doIt('egyutt', 'EGYÜTT (BÉTA 0.5)', 'Egy csapatban: minden szót mindketten beírtok.', () => openMp(true), { mark: '›' })
   ]],
   tort: ['TÖRTÉNET ÚJRANÉZÉSE', 'modok', () => [
     ...CHAPTER_AT.map((t, i) => chapterSeen(i) ? doIt('ch' + i, i + 1 + '. FEJEZET', t, () => startStory(i, 'one')) : locked('ch' + i, i + 1 + '. FEJEZET', i === 4 && LVL4_SOON ? 'Hamarosan.' : t)),
@@ -2337,7 +2353,7 @@ const MENUS = { // key: [title, the screen above it, its items]
     doIt('kih', 'KIHÍVÁSOK', 'Titkos feladatok, ládát kapsz értük.', openAch, { mark: '›' }),
     doIt('rang', 'RANGLISTA', 'A legjobb végtelen módos pontok.', openBoard, { mark: '›' })
   ]],
-  ujdonsag: ['ÚJDONSÁGOK', 'sugo', () => NEWS.map(([v, d, t]) => note('n-' + v, v + ' · ' + d, t.map(x => '• ' + x).join('\n'), { cls: 'news' }))],
+  ujdonsag: ['ÚJDONSÁGOK', 'sugo', () => NEWS.map(([v, d, t]) => note('n-' + v, d + ' · ' + v, t.map(x => '• ' + x).join('\n'), { cls: 'news' }))],
   sugo: ['SÚGÓ', '', () => [
     doIt('ujdonsag', 'ÚJDONSÁGOK', freshNews() ? 'Frissült a játék! Nézd meg, mi változott.' : 'Mi változott a játékban?', openNews, { mark: '›', cls: freshNews() ? 'hot' : '' }),
     toSub('hogyan', 'HOGYAN JÁTSSZ?', 'A legfontosabbak röviden.'),
@@ -3175,6 +3191,7 @@ function startDuel(lvl, fromNet, noAcc, coop) {
   opp = coop ? null : { hp: 1, wave: 1, score: 0 };
   netEv = []; gone.clear(); killSeq = killAck = fuseSeq = coWait = netT = mateT = hiT = 0; trainT = 0; mateAway = 1; // the host waits until the guest has tapped FOLYTATÁS
   LEVEL = LEVELS[lvl]; buildBackground(); $('mp').hidden = true; start();
+  if (coop && !isHost) zombies = []; // the guest's zombies come only from the host; its own first one shared an id with the host's and stayed invisible
   parts.push({ x: W / 2 - 40, y: 60, vx: 0, vy: 0, t: 3, text: (duel.coop ? 'EGYÜTT' : 'PÁRBAJ') + (loose() ? ': ÉKEZET NÉLKÜL' : ': ÉKEZETTEL'), c: '#ffd34d' });
   if (coop) parts.push({ x: W / 2 - 40, y: 45, vx: 0, vy: 0, t: 5, text: 'MINDEN SZÓT KETTEN!', c: '#5ab4ff' });
   if (fromNet) { pause(true); input.blur(); } // no user gesture here: the FOLYTATÁS tap opens the phone keyboard
@@ -3252,7 +3269,7 @@ function endDuel(won) { // won: true, false, or null when the connection broke
 }
 function leaveDuel() { duel.on = duel.coop = false; LEVEL = LEVELS[level()]; buildBackground(); menu(); }
 function openMp(team) {
-  mpTeam = team; $('mpTitle').textContent = team ? 'EGYÜTT (BÉTA)' : 'PÁRBAJ';
+  mpTeam = team; $('mpTitle').textContent = team ? 'EGYÜTT (BÉTA 0.5)' : 'PÁRBAJ';
   $('mpInfo').textContent = team ? 'Két játékos, mindenki a saját gépén, közös zombik ellen, közös élettel. Egy zombi csak akkor hal meg, ha mindketten beírtátok a szavát: ✓ = te már beírtad, ▶ = a társad beírta, te jössz. Az ékezeteknél mindenkinek a saját beállítása számít. Egyikőtök létrehozza a szobát, a másik beírja a kódját.' : 'Két játékos, ugyanaz a pálya, mindenki a saját gépén. Minden 5. hibátlan szó után egy zombit küldesz az ellenfélnek, a 10. után különlegeset. Az nyer, aki tovább bírja, vagy előbb végez.';
   $('mpName').value = save.mpName || save.nick || ''; drawLevels('mpLevels', 'Pálya (a szoba gazdája dönt):'); mpButtons();
   $('mp').hidden = false; $('mpClose').focus(); if (!conn) mpStatus('');
