@@ -53,7 +53,8 @@ button.alt:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 #card b { color: #ffd34d; }
 #goal { font-size: 14px; line-height: 1.5; color: #a9b0c8; white-space: pre-line; }
 #goal[hidden] { display: none; }
-#ver { display: none; position: absolute; right: 8px; bottom: 6px; font-size: 12px; color: #6b7390; }
+#ver { display: none; position: absolute; right: 2px; bottom: 0; padding: 6px; font: bold 12px "Courier New", monospace; color: #8e96ad; background: none; border: 0; box-shadow: none; text-decoration: underline; cursor: pointer; }
+#ver:hover, #ver:focus-visible { color: #ffd34d; }
 #overlay.main #ver { display: block; }
 #board { position: absolute; inset: 0; z-index: 5; overflow: auto; padding: 12px; background: #0b0d14; }
 #board[hidden] { display: none; }
@@ -90,7 +91,8 @@ button.alt:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .miss span { text-align: right; color: #a9b0c8; }
 #mpJoin { display: flex; gap: 8px; }
 #mpCode { flex: 1; min-width: 0; height: 44px; padding: 0 10px; font: bold 22px "Courier New", monospace; letter-spacing: 6px; text-transform: uppercase; color: #ffd34d; background: #05060a; border: 2px solid #56607e; border-radius: 0; }
-#mpCode:focus { outline: none; border-color: #ffd34d; }
+#mpName { height: 44px; padding: 0 10px; font: bold 18px "Courier New", monospace; color: #ffd34d; background: #05060a; border: 2px solid #56607e; border-radius: 0; }
+#mpName:focus, #mpCode:focus { outline: none; border-color: #ffd34d; }
 #mpStatus { min-height: 3em; line-height: 1.45; white-space: pre-line; user-select: text; }
 #mp p { line-height: 1.45; color: #a9b0c8; font-size: 14px; }
 #oppWrap b { color: #ff8fa8; }
@@ -191,6 +193,8 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
 #menu .it > span { flex: 1; min-width: 0; }
 #menu .it b { display: block; font-size: 17px; }
 #menu .it small { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.3; font-weight: normal; color: #b4bfaa; }
+#menu .it.news { align-items: flex-start; } #menu .it.news small { white-space: pre-line; }
+#menu .new { margin-left: 8px; padding: 1px 5px; font-size: 12px; color: #14060a; background: #ffd34d; }
 #menu .it i { flex: none; font-style: normal; color: #a3e36b; }
 #menu .it canvas { flex: none; width: 48px; image-rendering: pixelated; }
 #menu .it.play { margin-bottom: 5px; color: #14060a; background: #ffd34d; border-color: #ffd34d; box-shadow: 0 5px 0 #a3731c; }
@@ -238,7 +242,7 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
     <b id="kills" hidden>0</b>
     <span class="r1">PONT <b id="score">0</b><b id="combo" hidden></b></span>
     <span>ÉLET <span id="hpbar"><div id="hp"></div></span></span>
-    <span id="oppWrap" hidden>ELLENFÉL <b id="opp"></b></span>
+    <span id="oppWrap" hidden><span id="oppName">ELLENFÉL</span> <b id="opp"></b></span>
     <span id="infWrap" hidden>FERT <span id="infbar"><div id="inf"></div></span></span>
     <span class="hbtn"><button id="pauseBtn" type="button" aria-label="Szünet">II</button> <button id="mute" type="button" aria-label="Hang">♪</button> <button id="fsBtn" type="button" aria-label="Teljes képernyő" title="Teljes képernyő"><svg viewBox="0 0 10 10" width="14" height="14" fill="#ffd34d"><path d="M0 0h4v1.5H1.5V4H0zM6 0h4v4H8.5V1.5H6zM0 6h1.5v2.5H4V10H0zM8.5 6H10v4H6V8.5h2.5z"/></svg></button></span>
   </div>
@@ -246,7 +250,7 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
     <canvas id="game"></canvas>
     <div id="overlay">
       <canvas id="title"></canvas>
-      <p id="ver">v196</p>
+      <button id="ver" type="button" aria-label="Újdonságok, v197">v197</button>
       <p id="msg"></p>
       <div id="card" hidden></div>
       <div id="nextGun" hidden></div>
@@ -307,6 +311,8 @@ button.alt.pulse { animation: pulse 1.2s ease-in-out infinite; border-color: #ff
     <header><span id="mpTitle">PÁRBAJ</span> <button id="mpClose" class="alt" type="button">VISSZA</button></header>
     <p id="mpInfo"></p>
     <div id="mpLevels" class="levels"></div>
+    <label for="mpName">Neved (a társad ezt látja, nem kötelező)</label>
+    <input id="mpName" type="text" maxlength="12" placeholder="a neved (2-12 betű)" autocomplete="off" spellcheck="false">
     <button id="mpHost" class="alt" type="button">SZOBA LÉTREHOZÁSA</button>
     <label for="mpCode">Barátod szobakódja</label>
     <form id="mpJoin"><input id="mpCode" type="text" maxlength="4" placeholder="ABCD" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"><button class="alt" type="submit">CSATLAKOZÁS</button></form>
@@ -678,10 +684,11 @@ function rawLoot() { // a crate item straight from the table: the spin strip sho
 const CHAR_STORY = { 0: 'story2Seen', 4: 'story2Seen', 2: 'story3Seen', 3: 'story3Seen', 1: 'story4Seen', 6: 'story5Seen', 7: 'story5Seen' }; // a story character can be won only after the scene where you meet them (Kata: only her shadow in chapter 3, met in chapter 4)
 const charMet = c => !CHAR_STORY[c] || !!save[CHAR_STORY[c]];
 function rollLoot() { return rawLoot(); } // what you get is what the strip shows (v191)
-// Only what you can really get spins: the next gun (whole), skins and characters you do not have yet. Anything else (a gun you have, a locked stronger gun, a skin you have) is a parts pack of the same rarity, worth what it used to give; a character you have or have not met yet is 5 crates (v191, user)
+// Only what you can really get spins: the next gun (whole), skins and characters you do not have yet. Anything else (a gun you have, a locked stronger gun, a skin you have) is a parts pack of the same rarity, its size by the colour (PACK); a character you have or have not met yet is 5 crates (v191, user)
 function liveLoot(l) {
-  if (l.gun !== undefined) return canWhole(l.gun) ? { ...l, x: 1 } : { pack: l.gun === baseGun() ? SKIN_PARTS[0] : Math.round((SKIN_PARTS[Math.max(0, l.r)] || SKIN_PARTS[0]) * LEVEL_MUL[gunLevel(l.gun)]), r: l.r };
-  if (l.skin !== undefined && save.skins.includes(l.skin)) return { pack: SKIN_PARTS[Math.max(0, l.r)] || SKIN_PARTS[0], r: l.r };
+  if (l.gun !== undefined) return canWhole(l.gun) ? { ...l, x: 1 } : { pack: packSize(l.r), r: l.r };
+  if (l.part) return { pack: packSize(l.r), r: l.r };
+  if (l.skin !== undefined && save.skins.includes(l.skin)) return { pack: packSize(l.r), r: l.r };
   if (l.char !== undefined && (save.chars.includes(l.char) || !charMet(l.char))) return { boxes: 5, r: l.r };
   return { ...l };
 }
@@ -750,14 +757,12 @@ const endlessSpeed = () => practice ? .7 : endless ? 1 + Math.min(1.5, Math.max(
 const waveSize = i => { const h = heat(), x = Math.max(0, i - WAVES.length + 1), [n, sp] = [(LEVEL.waveN || WAVES.map(w => w[0]))[Math.min(i, WAVES.length - 1)], WAVES[Math.min(i, WAVES.length - 1)][1]].map((v, k) => v + x * (k ? 2 : 5)); return [Math.round(n * (1 + Math.min(.5, h * .1))), Math.min(n, sp + Math.min(4, h))]; };
 const MULTI = [[5, .5], [3, 4], [2, 10]]; // gun crates: [amount, chance in percent]; 5x is very rare
 const rollMulti = (bonus = 0) => { let p = Math.random() * 100; for (const [x, c] of MULTI) { const e = c + (x === 2 ? 2 : x === 3 ? 1 : 0) * bonus; if (p < e) return x; p -= e; } return 1; }; // bonus: heat, for the basic gun
-const SKIN_PARTS = [3, 5, 10, 20]; // parts for a skin you already have, by rarity: Gyakori, Ritka, Epikus, Legendás
-const gunParts = l => Math.round((SKIN_PARTS[Math.max(0, l.r)] || SKIN_PARTS[0]) * LEVEL_MUL[gunLevel(l.from)]); // a crate gun you have (or a locked one) by rarity, like skins, times the level multiplier (bot sims 2026-12-18: the full piece price let a locked Dual Beretta give ~78)
-const PART_ROLL = [[80, 1, 3], [17, 4, 6], [3, 7, 10]]; // weapon part from a crate: [chance %, least, most]
-const partRoll = () => { let p = Math.random() * 100; for (const [c, lo, hi] of PART_ROLL) { if ((p -= c) < 0) return lo + Math.floor(Math.random() * (hi - lo + 1)); } return 1; };
+const PACK = { '-1': [1, 3], 0: [4, 6], 1: [7, 10], 2: [11, 18], 3: [20, 30] }; // parts from a crate by rarity (grey, blue, purple, red, gold), the same on every level: a rarer colour always gives more (v197, user)
+const packSize = r => { const [lo, hi] = PACK[Math.min(3, r)]; return lo + Math.floor(Math.random() * (hi - lo + 1)); };
 function takeLoot(l) { // returns the text to show
   if (l.pack) { save.parts = (save.parts || 0) + l.pack; return 'Alkatrész-csomag'; } // the amount shows in the (+N alkatrész) note
   if (l.boxes) { save.crates += l.boxes; return '+' + l.boxes + ' láda'; }
-  if (l.part) { const n = l.fromSkin !== undefined ? SKIN_PARTS[Math.max(0, l.r)] || SKIN_PARTS[0] : l.from !== undefined && l.from !== baseGun() ? gunParts(l) : partRoll(); save.parts = (save.parts || 0) + n; return l.from !== undefined ? GUNS[l.from].name + (full(l.from) ? ' már megvan' : ' még zárva') + ' → alkatrész lett belőle' : 'Fegyveralkatrész'; } // the least valuable item; the amount shows in the (+N alkatrész) note
+  if (l.part) { const n = packSize(l.r); save.parts = (save.parts || 0) + n; return l.from !== undefined ? GUNS[l.from].name + (full(l.from) ? ' már megvan' : ' még zárva') + ' → alkatrész lett belőle' : 'Fegyveralkatrész'; } // the least valuable item; the amount shows in the (+N alkatrész) note
   if (l.char !== undefined) {
     if (save.chars.includes(l.char)) { save.crates += 5; return CHARS[l.char].name + ' már megvan: +5 láda'; }
     save.chars.push(l.char); return 'Karakter: ' + CHARS[l.char].name;
@@ -770,7 +775,7 @@ function takeLoot(l) { // returns the text to show
     return x > 1 ? x + 'x ' + ['', '', 'DUPLA', 'TRIPLA', '', 'ÖTSZÖRÖS'][x] + '! ' + x + ' db ' + GUNS[l.gun].name : GUNS[l.gun].name;
   }
   if (save.skins.includes(l.skin)) {
-    const n = SKIN_PARTS[Math.max(0, l.r)] || SKIN_PARTS[0]; save.parts = (save.parts || 0) + n; // a skin you have comes apart into parts, more for a rarer one
+    const n = packSize(l.r); save.parts = (save.parts || 0) + n; // a skin you have comes apart into parts, more for a rarer one
     return FINISH[l.skin].name + ' skin már megvan → alkatrész';
   }
   save.skins.push(l.skin); return FINISH[l.skin].name + ' skin';
@@ -2280,6 +2285,15 @@ function zombieItems() { // the same texts as on the cards; a zombie not met yet
   }));
   return list;
 }
+// What changed, newest first: [version, date, lines]; only what a player notices. A new version with something to tell gets a new entry here
+const NEWS = [
+  ['v197', '2026. december 21.', ['EGYÜTT mód: mindenki a saját ékezetbeállításával játszik.', 'Többjátékos mód: megadhatod a neved, és látod a társad nevét a szobában és játék közben is.', 'A ládában a ritkább szín mindig több alkatrészt ad.', 'Új menüpont: itt látod, mi változott a játékban.']],
+  ['v196', '2026. december 21.', ['EGYÜTT mód: egy zombi csak akkor hal meg, ha mindketten beírjátok a szavát.', 'EGYÜTT mód: a szünet mindkettőtöket megállítja.', 'EGYÜTT mód: a vendég is kap pontot és alkatrészt, és a saját fegyverével lő.', 'A 4. fejezet csak a P90 összerakása után indul el. Ha korábban láttad, akkor újra lejátszódik.']],
+  ['v193', '2026. december 20.', ['Új főmenü.', 'Fegyverfejlesztés: ★2 és ★3, örök bónuszokkal.', '11 új fegyverskin a ládákban.', 'A ládában csak olyan jön, ami még nincs meg.', 'Nuldi új külsőt kapott.']]
+];
+if (!save.storySeen) save.newsSeen = NEWS[0][0]; // for a new player nothing is news
+const freshNews = () => save.newsSeen !== NEWS[0][0];
+function openNews() { save.newsSeen = NEWS[0][0]; store(); setSub('ujdonsag'); $('m-back').focus({ preventScroll: true }); }
 const MENUS = { // key: [title, the screen above it, its items]
   '': ['MENÜ', null, () => [
     doIt('play', 'JÁTÉK', (save.storySeen ? 'Folytatás: ' : 'Kezdés: ') + level() + '. pálya, ' + LVL_NAME[level()], action, { cls: 'play' }),
@@ -2323,7 +2337,9 @@ const MENUS = { // key: [title, the screen above it, its items]
     doIt('kih', 'KIHÍVÁSOK', 'Titkos feladatok, ládát kapsz értük.', openAch, { mark: '›' }),
     doIt('rang', 'RANGLISTA', 'A legjobb végtelen módos pontok.', openBoard, { mark: '›' })
   ]],
+  ujdonsag: ['ÚJDONSÁGOK', 'sugo', () => NEWS.map(([v, d, t]) => note('n-' + v, v + ' · ' + d, t.map(x => '• ' + x).join('\n'), { cls: 'news' }))],
   sugo: ['SÚGÓ', '', () => [
+    doIt('ujdonsag', 'ÚJDONSÁGOK', freshNews() ? 'Frissült a játék! Nézd meg, mi változott.' : 'Mi változott a játékban?', openNews, { mark: '›', cls: freshNews() ? 'hot' : '' }),
     toSub('hogyan', 'HOGYAN JÁTSSZ?', 'A legfontosabbak röviden.'),
     toSub('zombik', 'ZOMBIK', 'Melyik mit tud?'),
     doIt('bemutato', 'MENÜBEMUTATÓ', 'Luna újra végigvezet a menün.', () => { save.tourSeen = undefined; store(); setSub(''); setTimeout(tourCheck, 100); })
@@ -2356,7 +2372,7 @@ function drawMenu() {
     if (k === 'palyak') out.push(el('p', 'note', $('goal').textContent));
   } else {
     const f = el('div', 'foot');
-    for (const [id, n, go] of [['beall', 'BEÁLLÍTÁSOK', openSettings], ['sugo', 'SÚGÓ', () => setSub('sugo')]]) { const b = el('button', '', n); b.type = 'button'; b.id = 'm-' + id; b.onclick = () => { menuFrom = b.id; go(); }; f.append(b); }
+    for (const [id, n, go] of [['beall', 'BEÁLLÍTÁSOK', openSettings], ['sugo', 'SÚGÓ', () => setSub('sugo')]]) { const b = el('button', '', n); b.type = 'button'; b.id = 'm-' + id; b.onclick = () => { menuFrom = b.id; go(); }; if (id === 'sugo' && freshNews()) b.append(el('span', 'new', 'ÚJ')); f.append(b); }
     out.push(f);
   }
   m.replaceChildren(...out);
@@ -2369,6 +2385,7 @@ function setSub(s) { // '' = the main menu, otherwise a key of MENUS
   drawMenu(); o.scrollTop = 0;
   if (s) ($('menu').querySelector('button.it') || $('m-back')).focus({ preventScroll: true });
 }
+$('ver').addEventListener('click', openNews);
 function menuBack() { const was = $('overlay').dataset.sub; setSub(MENUS[was][1]); menuFrom = 'm-' + was; backFocus(); }
 function backFocus() { if (state === 'menu') ($(menuFrom) || $('menu').querySelector('button')).focus(); else $('btn').focus(); } // after a dialog closes
 function drawLevels(id, label) { // the level buttons inside a dialog; nothing to choose while only one is open
@@ -2439,7 +2456,7 @@ $('mute').addEventListener('click', toggleSound);
 $('soundBtn').addEventListener('click', () => toggleSound());
 // ---------- Without accents: "a" also counts for "á" and so on; on by default on touch screens, in a duel the host decides ----------
 const TOUCH = matchMedia('(pointer: coarse)').matches;
-const loose = () => duel.on ? !!duel.loose : save.noAccent ?? TOUCH;
+const loose = () => duel.on && !duel.coop ? !!duel.loose : save.noAccent ?? TOUCH; // a duel: the host's setting for both, so it stays fair; together: everybody plays with their own
 const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
 const SECRETS = ['luna', 'gránát', 'tölt', 'nuldi', 'agy'];
 function accentFix(text) { // the typed letters get the accents of the word they begin, so the rest of the game sees the real word
@@ -3106,7 +3123,21 @@ const mpStatus = t => { $('mpStatus').textContent = t; };
 function resetPeer() { try { if (conn) conn.close(); if (peer) peer.destroy(); } catch (e) {} peer = conn = null; mpButtons(); }
 let mpTeam = false; // true: EGYÜTT was picked in the menu, false: PÁRBAJ
 function mpButtons() { const ok = !!(conn && conn.open && isHost); $('mpStart').hidden = !ok || mpTeam; $('mpCoop').hidden = !ok || !mpTeam; }
+let mateName = ''; // the other player's name, '' when none was given
+const mpNameOk = n => /^[\p{L}\p{N} _.-]{2,12}$/u.test(n) && !badName(n), up = t => t.toLocaleUpperCase('hu');
+function sendLook() { send({ t: 'look', look: save.look || {}, n: save.mpName || '' }); } // the other player sees your KARAKTERED survivor and your name
+function takeName() { // reads the name field; false: it cannot be used
+  const n = $('mpName').value.trim().replace(/\s+/g, ' ');
+  if (n && !mpNameOk(n)) { toast(badName(n) ? 'Ez a név nem engedélyezett. Válassz másikat!' : 'A név 2-12 betű vagy szám legyen.'); return false; }
+  if (n !== (save.mpName || '')) { save.mpName = n; store(); sendLook(); }
+  return true;
+}
+function mateStatus() {
+  if (!conn || !conn.open) return;
+  mpStatus(isHost ? (mateName || 'A barátod') + ' csatlakozott! Indíthatod a játékot.' : 'Csatlakoztál' + (mateName ? ' ' + mateName + ' szobájához' : '') + '! Várd meg, amíg a szoba gazdája elindítja.');
+}
 async function hostRoom() {
+  if (!takeName()) return;
   resetPeer(); mpStatus('Szoba létrehozása...');
   try { await loadPeer(); } catch (e) { mpStatus('Nem sikerült betölteni a párbaj modult. Ellenőrizd az internetet!'); return; }
   const code = Array.from({ length: 4 }, () => CODE_CHARS[Math.floor(Math.random() * 31)]).join('');
@@ -3116,6 +3147,7 @@ async function hostRoom() {
   peer.on('error', e => mpStatus(e.type === 'unavailable-id' ? 'Ez a kód épp foglalt, próbáld újra!' : 'Kapcsolódási hiba (' + e.type + ').'));
 }
 async function joinRoom(code) {
+  if (!takeName()) return;
   if (code.length !== 4) { mpStatus('A szobakód 4 karakter.'); return; }
   resetPeer(); mpStatus('Csatlakozás...');
   try { await loadPeer(); } catch (e) { mpStatus('Nem sikerült betölteni a párbaj modult. Ellenőrizd az internetet!'); return; }
@@ -3124,11 +3156,11 @@ async function joinRoom(code) {
   peer.on('error', e => mpStatus(e.type === 'peer-unavailable' ? 'Nincs ilyen szoba. Ellenőrizd a kódot!' : 'Kapcsolódási hiba (' + e.type + ').'));
 }
 function setConn(c) {
-  conn = c;
+  conn = c; mateName = '';
   c.on('open', () => {
-    mpStatus(isHost ? 'A barátod csatlakozott! Indíthatod a játékot.' : 'Csatlakoztál! Várd meg, amíg a szoba gazdája elindítja.');
+    mateStatus();
     mpButtons();
-    send({ t: 'look', look: save.look || {} }); // the other player sees your KARAKTERED survivor
+    sendLook();
   });
   c.on('data', onNet);
   c.on('close', () => {
@@ -3139,11 +3171,11 @@ function setConn(c) {
 const send = m => { try { if (conn && conn.open) conn.send(m); } catch (e) {} };
 function startDuel(lvl, fromNet, noAcc, coop) {
   practice = null; endless = false;
-  duel.coop = !!coop; duel.on = true; duel.over = false; duel.lvl = lvl; duel.loose = !!noAcc; // the host's accent setting counts for both players
+  duel.coop = !!coop; duel.on = true; duel.over = false; duel.lvl = lvl; duel.loose = !!noAcc; // the host's accent setting counts for both players in a duel
   opp = coop ? null : { hp: 1, wave: 1, score: 0 };
   netEv = []; gone.clear(); killSeq = killAck = fuseSeq = coWait = netT = mateT = hiT = 0; trainT = 0; mateAway = 1; // the host waits until the guest has tapped FOLYTATÁS
   LEVEL = LEVELS[lvl]; buildBackground(); $('mp').hidden = true; start();
-  parts.push({ x: W / 2 - 40, y: 60, vx: 0, vy: 0, t: 3, text: (duel.coop ? 'EGYÜTT' : 'PÁRBAJ') + (duel.loose ? ': ÉKEZET NÉLKÜL' : ': ÉKEZETTEL'), c: '#ffd34d' });
+  parts.push({ x: W / 2 - 40, y: 60, vx: 0, vy: 0, t: 3, text: (duel.coop ? 'EGYÜTT' : 'PÁRBAJ') + (loose() ? ': ÉKEZET NÉLKÜL' : ': ÉKEZETTEL'), c: '#ffd34d' });
   if (coop) parts.push({ x: W / 2 - 40, y: 45, vx: 0, vy: 0, t: 5, text: 'MINDEN SZÓT KETTEN!', c: '#5ab4ff' });
   if (fromNet) { pause(true); input.blur(); } // no user gesture here: the FOLYTATÁS tap opens the phone keyboard
 }
@@ -3190,7 +3222,7 @@ function onNet(m) {
   if (!m || typeof m !== 'object') return;
   mateT = 0;
   if (m.t === 'start' && !isHost) { if (state === 'menu' || state === 'duelEnd' || !$('mp').hidden) startDuel([1, 2, 3, 4].includes(m.lvl) ? m.lvl : 1, true, m.na === true, m.coop === true); }
-  else if (m.t === 'look' && m.look && typeof m.look === 'object') { const lk = {}; for (const [k, , o] of LOOK_OPT) lk[k] = Math.max(0, Math.min(o.length - 1, m.look[k] | 0)); PARTNER = [false, true].map(f => makeSprite(38, 31, drawPlayer(f, -1, false, lk))); }
+  else if (m.t === 'look' && m.look && typeof m.look === 'object') { const lk = {}; for (const [k, , o] of LOOK_OPT) lk[k] = Math.max(0, Math.min(o.length - 1, m.look[k] | 0)); PARTNER = [false, true].map(f => makeSprite(38, 31, drawPlayer(f, -1, false, lk))); const n = String(m.n || '').trim(); mateName = mpNameOk(n) ? n : ''; $('oppName').textContent = up(mateName || 'Ellenfél'); if (!duel.on) mateStatus(); }
   else if (m.t === 'kill' && hostOn()) {
     killAck = Math.max(killAck, m.n | 0); partnerShot = .16; partnerFace = m.side < 0 ? -1 : 1;
     const z = zombies.find(o => o.id === m.id);
@@ -3216,18 +3248,19 @@ function onNet(m) {
 function endDuel(won) { // won: true, false, or null when the connection broke
   duel.over = true; sfx(won ? 'win' : 'over', 3);
   state = 'duelEnd'; overAt = performance.now(); clearInput(); input.blur();
-  show('', '', '', (won === null ? 'A KAPCSOLAT MEGSZAKADT' : duel.coop ? (won ? 'GYŐZTETEK!' : 'ELESTETEK!') : won ? 'NYERTÉL!' : 'VESZTETTÉL!') + `\nMegölt zombik: ${kills}\nPontszám: ${score}` + (opp && won !== null ? `\nEllenfél pontszáma: ${opp.score}` : ''), 'MENÜ');
+  show('', '', '', (won === null ? 'A KAPCSOLAT MEGSZAKADT' : duel.coop ? (won ? 'GYŐZTETEK!' : 'ELESTETEK!') + (save.mpName && mateName ? '\n' + save.mpName + ' és ' + mateName : '') : won ? 'NYERTÉL!' : 'VESZTETTÉL!') + `\nMegölt zombik: ${kills}\nPontszám: ${score}` + (opp && won !== null ? `\n${mateName || 'Ellenfél'} pontszáma: ${opp.score}` : ''), 'MENÜ');
 }
 function leaveDuel() { duel.on = duel.coop = false; LEVEL = LEVELS[level()]; buildBackground(); menu(); }
 function openMp(team) {
   mpTeam = team; $('mpTitle').textContent = team ? 'EGYÜTT (BÉTA)' : 'PÁRBAJ';
-  $('mpInfo').textContent = team ? 'Két játékos, mindenki a saját gépén, közös zombik ellen, közös élettel. Egy zombi csak akkor hal meg, ha mindketten beírtátok a szavát: ✓ = te már beírtad, ▶ = a társad beírta, te jössz. Egyikőtök létrehozza a szobát, a másik beírja a kódját.' : 'Két játékos, ugyanaz a pálya, mindenki a saját gépén. Minden 5. hibátlan szó után egy zombit küldesz az ellenfélnek, a 10. után különlegeset. Az nyer, aki tovább bírja, vagy előbb végez.';
-  drawLevels('mpLevels', 'Pálya (a szoba gazdája dönt):'); mpButtons();
+  $('mpInfo').textContent = team ? 'Két játékos, mindenki a saját gépén, közös zombik ellen, közös élettel. Egy zombi csak akkor hal meg, ha mindketten beírtátok a szavát: ✓ = te már beírtad, ▶ = a társad beírta, te jössz. Az ékezeteknél mindenkinek a saját beállítása számít. Egyikőtök létrehozza a szobát, a másik beírja a kódját.' : 'Két játékos, ugyanaz a pálya, mindenki a saját gépén. Minden 5. hibátlan szó után egy zombit küldesz az ellenfélnek, a 10. után különlegeset. Az nyer, aki tovább bírja, vagy előbb végez.';
+  $('mpName').value = save.mpName || save.nick || ''; drawLevels('mpLevels', 'Pálya (a szoba gazdája dönt):'); mpButtons();
   $('mp').hidden = false; $('mpClose').focus(); if (!conn) mpStatus('');
 }
 function closeMp() { $('mp').hidden = true; backFocus(); if (!duel.on) resetPeer(); }
 $('mpClose').addEventListener('click', closeMp);
 $('mpHost').addEventListener('click', hostRoom);
+$('mpName').addEventListener('change', takeName);
 $('mpJoin').addEventListener('submit', e => { e.preventDefault(); $('mpCode').blur(); joinRoom(cleanCode($('mpCode').value)); });
 $('mpStart').addEventListener('click', () => { const lvl = level(), na = loose(); send({ t: 'start', lvl, na }); startDuel(lvl, false, na); });
 $('mpCoop').addEventListener('click', () => { const lvl = level(), na = loose(); send({ t: 'start', lvl, na, coop: true }); startDuel(lvl, false, na, true); });
@@ -3450,7 +3483,7 @@ function openAll(max = Infinity) { // several crates (or all) at once, no spin: 
   $('won').textContent = n + ' láda: ' + list.join(', ') + (gotParts ? ' · +' + gotParts + ' alkatrész' : ''); $('won').style.color = rar(best)[1]; drawInv(); badge();
 }
 
-$('odds').textContent = CRATE_EVERY + ' ölésenként jár egy láda. Esélyek: ' + [GREY, ...RARITY].map((x, i) => x[0] + ' ' + +LOOTS[1].filter(l => l.r === i - 1).reduce((s, l) => s + l.p, 0).toFixed(2) + '%').join(', ') + '.';
+$('odds').textContent = CRATE_EVERY + ' ölésenként jár egy láda. Esélyek: ' + [GREY, ...RARITY].map((x, i) => x[0] + ' ' + +LOOTS[1].filter(l => l.r === i - 1).reduce((s, l) => s + l.p, 0).toFixed(2) + '%').join(', ') + '. Alkatrész-csomag: ' + [GREY, ...RARITY.slice(0, 4)].map((x, i) => x[0] + ' ' + PACK[i - 1].join('–')).join(', ') + '.';
 
 // ---------- Drawing ----------
 function blit(img, x, y, side) { // side -1: mirrored
@@ -3656,8 +3689,18 @@ function render() {
     }
     for (let i = 0; i < (t.hp > 1 ? z.hp : 0); i++) { ctx.fillStyle = t.color; ctx.fillRect(bx + i * fs * .6, by - edge - fs * .45, fs * .45, fs * .35); } // words left
   }
+  if (duel.coop && state !== 'duelEnd') { // the names under the two heroes; on a low screen (phone keyboard open) side by side
+    const names = [[save.mpName, '#ffd34d'], [mateName, '#5ab4ff']].filter(x => x[0]).map(([n, c]) => ({ n, c, w: ctx.measureText(n).width + 8 })), top = (groundY + 6) * S;
+    const row = top + names.length * lh * 1.05 > cv.height, all = names.reduce((t, x) => t + x.w + 6, -6), left = w => Math.max(4, Math.min(cv.width - w - 4, (playerX() + 8) * S - w / 2));
+    let x = left(all), y = row ? Math.min(top, cv.height - lh - 2) : top;
+    for (const o of names) {
+      if (!row) x = left(o.w);
+      ctx.fillStyle = 'rgba(5,6,10,.7)'; ctx.fillRect(x, y, o.w, lh); ctx.fillStyle = o.c; ctx.fillText(o.n, x + 4, y + lh / 2);
+      if (row) x += o.w + 6; else y += lh * 1.05;
+    }
+  }
   if (state === 'play' && coopWaits()) { // co-op: why nothing moves
-    const msg = (isHost ? mateAway === 2 : coWait >= 99) ? 'A TÁRSAD SZÜNETET TART' : 'VÁRUNK A TÁRSADRA...', w = ctx.measureText(msg).width + pad * 2, x = (cv.width - w) / 2, y = cv.height * .4;
+    const msg = (isHost ? mateAway === 2 : coWait >= 99) ? up(mateName || 'A társad') + ' SZÜNETET TART' : 'VÁRUNK: ' + up(mateName || 'a társad') + '...', w = ctx.measureText(msg).width + pad * 2, x = (cv.width - w) / 2, y = cv.height * .4;
     ctx.fillStyle = '#ffd34d'; ctx.fillRect(x - 4, y - 4, w + 8, lh + 8); ctx.fillStyle = '#05060a'; ctx.fillRect(x, y, w, lh); ctx.fillStyle = '#fff'; ctx.fillText(msg, x + pad, y + lh / 2);
   }
   const kShield = state === 'play' && zombies.some(lastShield) && !bomb; // the Kidobó's last shield: a big blinking banner until a grenade is on its way
