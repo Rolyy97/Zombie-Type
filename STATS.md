@@ -1,9 +1,10 @@
 # Zombie Type - players per day
 
-Different players (devices) who started at least one run, last 60 days. Updated 2026-12-22 23:38 UTC.
+Different players (devices) who started at least one run, last 60 days. Updated 2026-12-23 23:40 UTC.
 
 | Day | Players | zombie.flongyo.com | itch.io | Runs |
 |---|---:|---:|---:|---:|
+| 2026-12-23 | 1 | 1 | 0 | 1 |
 | 2026-12-22 | 3 | 3 | 0 | 3 |
 | 2026-12-21 | 3 | 3 | 0 | 16 |
 | 2026-12-20 | 4 | 4 | 0 | 17 |
@@ -11,4 +12,4 @@ Different players (devices) who started at least one run, last 60 days. Updated 
 | 2026-12-18 | 1 | 1 | 0 | 2 |
 | 2026-12-17 | 2 | 2 | 0 | 7 |
 
-All time: 8 different players, 46 runs.
+All time: 8 different players, 47 runs.
